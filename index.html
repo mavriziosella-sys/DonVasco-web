@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F2A44">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DonVasco">
+<title>DonVasco</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script src="config.js"></script>
+<style>
+  :root {
+    --ink: #1F2A44; --ground: #EEF1F5; --surface: #FFFFFF; --deal: #0E7C66;
+    --warn: #C98A12; --muted: #5F6B85; --line: #D6DCE6; --bad: #B3261E;
+    --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+    --text: "Atkinson Hyperlegible", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.5 var(--text); }
+  a { color: var(--ink); }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--deal); outline-offset: 2px; }
+  main:focus, main:focus-visible { outline: none; }
+  .hidden { display: none !important; }
+
+  /* --- struttura --- */
+  .app { display: grid; grid-template-columns: 1fr; min-height: 100dvh; }
+  nav.tabs { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: var(--ink);
+    padding-bottom: env(safe-area-inset-bottom); z-index: 10; }
+  nav.tabs a { flex: 1; text-align: center; color: #C9D2E3; text-decoration: none; padding: 10px 2px 8px;
+    font: 600 15px/1.1 var(--display); letter-spacing: .02em; }
+  nav.tabs a[aria-current="page"] { color: #fff; box-shadow: inset 0 3px 0 var(--deal); }
+  main { padding: 18px 16px 96px; max-width: 760px; width: 100%; }
+  header.page { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 4px 0 14px; }
+  h1 { font: 700 34px/1 var(--display); margin: 0; }
+  h2 { font: 600 22px/1.1 var(--display); margin: 22px 0 8px; }
+  .sub { color: var(--muted); font-size: 14px; }
+  @media (min-width: 900px) {
+    .app { grid-template-columns: 200px 1fr; }
+    nav.tabs { position: sticky; top: 0; height: 100dvh; flex-direction: column; justify-content: flex-start; padding: 22px 0; }
+    nav.tabs a { text-align: left; padding: 12px 24px; font-size: 19px; flex: 0; }
+    nav.tabs a[aria-current="page"] { box-shadow: inset 4px 0 0 var(--deal); }
+    nav.tabs .brand { display: block; }
+    main { padding: 28px 40px 40px; }
+  }
+  nav.tabs .brand { display: none; color: #fff; font: 700 30px/1 var(--display); padding: 0 24px 22px; }
+
+  /* --- cartellino del prezzo: l'elemento di DonVasco --- */
+  .tag { position: relative; display: inline-flex; align-items: center; gap: 6px; flex: none;
+    background: var(--ink); color: #fff; font: 700 22px/1 var(--display); padding: 7px 12px 7px 22px;
+    clip-path: polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%); }
+  .tag::before { content: ""; position: absolute; left: 9px; top: 50%; width: 6px; height: 6px; margin-top: -3px;
+    border-radius: 50%; background: var(--ground); }
+  .tag.deal { background: var(--deal); }
+  .tag.warn { background: var(--warn); }
+  .tag.small { font-size: 17px; padding: 5px 9px 5px 18px; clip-path: polygon(9px 0,100% 0,100% 100%,9px 100%,0 50%); }
+  .tag.small::before { left: 6px; width: 5px; height: 5px; margin-top: -2.5px; }
+
+  /* --- feed annunci --- */
+  .feed { list-style: none; margin: 0; padding: 0; background: var(--surface); border-top: 2px solid var(--ink); }
+  .feed li { display: grid; grid-template-columns: 76px 1fr; gap: 12px; padding: 14px 12px; border-bottom: 1px solid var(--line); }
+  .feed img, .feed .noimg { width: 76px; height: 76px; object-fit: cover; background: var(--ground); }
+  .feed .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .feed .title { font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+  .feed .meta { color: var(--muted); font-size: 14px; display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; }
+  .feed .market { font-size: 14px; margin-top: 6px; }
+  .feed .actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .feed .actions .btn.quiet { padding: 6px 9px; }
+
+  .btn { border: 2px solid var(--ink); background: var(--surface); padding: 6px 12px; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; }
+  .btn.primary { background: var(--ink); color: #fff; }
+  .btn.quiet { border-color: var(--line); font-weight: 400; }
+  .btn.danger { border-color: var(--bad); color: var(--bad); }
+  .btn[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+  /* --- avvisi --- */
+  .watch { background: var(--surface); padding: 14px 14px; border-left: 6px solid var(--deal); margin-bottom: 10px; }
+  .watch.off { border-left-color: var(--line); opacity: .75; }
+  .watch .row { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+  .watch .name { font: 600 22px/1.1 var(--display); }
+  .watch .rules { color: var(--muted); font-size: 14px; margin-top: 6px; }
+  form.edit { background: var(--surface); padding: 16px; border-top: 3px solid var(--ink); display: grid; gap: 12px; }
+  label { display: grid; gap: 4px; font-weight: 700; font-size: 14px; }
+  label small { font-weight: 400; color: var(--muted); }
+  input[type=text], input[type=number], input[type=email], input[type=password], select, textarea {
+    border: 2px solid var(--line); background: #fff; padding: 9px 10px; width: 100%; }
+  input:focus, select:focus, textarea:focus { border-color: var(--ink); outline: none; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .check { display: flex; gap: 8px; align-items: center; font-weight: 400; }
+
+  /* --- mercato e build --- */
+  .stats { display: flex; flex-wrap: wrap; gap: 1px; margin: 10px 0; }
+  .stats div { flex: 1 1 30%; min-width: 105px; background: var(--surface); padding: 10px 12px; }
+  .stats b { display: block; font: 700 26px/1 var(--display); }
+  .stats span { color: var(--muted); font-size: 13px; line-height: 1.3; display: block; margin-top: 4px; }
+  .chartbox { background: var(--surface); padding: 12px; height: 300px; }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); }
+  th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font: 600 16px/1.2 var(--display); border-bottom: 2px solid var(--ink); }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  .verdict { padding: 14px 16px; margin: 14px 0; color: #fff; font: 600 22px/1.2 var(--display); }
+  .verdict.ok { background: var(--deal); } .verdict.mid { background: var(--warn); } .verdict.no { background: var(--bad); }
+  .note { color: var(--muted); font-size: 14px; }
+  .seg { display: inline-flex; border: 2px solid var(--ink); }
+  .seg button { border: 0; background: var(--surface); padding: 6px 12px; cursor: pointer; font-weight: 700; font-size: 14px; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .controls select { width: auto; min-width: 220px; flex: 1; }
+
+  /* --- accesso --- */
+  .login { min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
+  .login form { width: min(380px, 100%); display: grid; gap: 14px; }
+  .login .wordmark { font: 700 64px/0.9 var(--display); margin: 0 0 4px; }
+  .msg { padding: 10px 12px; background: #FBEAE9; color: var(--bad); font-size: 14px; }
+  .empty { background: var(--surface); padding: 22px 16px; color: var(--muted); }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; background: var(--deal); }
+  .dot.err { background: var(--bad); }
+</style>
+</head>
+<body>
+
+<section id="login" class="login hidden" aria-labelledby="login-title">
+  <form id="login-form">
+    <p class="wordmark" id="login-title">DonVasco</p>
+    <p class="sub">Scova le occasioni al posto tuo. Accedi con l'account creato su Supabase.</p>
+    <label>Email <input type="email" id="email" autocomplete="username" required></label>
+    <label>Password <input type="password" id="password" autocomplete="current-password" required></label>
+    <div id="login-msg" class="msg hidden" role="alert"></div>
+    <button class="btn primary" type="submit">Accedi</button>
+  </form>
+</section>
+
+<div id="app" class="app hidden">
+  <nav class="tabs" aria-label="Sezioni">
+    <span class="brand">DonVasco</span>
+    <a href="#annunci">Annunci</a>
+    <a href="#avvisi">Avvisi</a>
+    <a href="#mercato">Mercato</a>
+    <a href="#build">Build</a>
+    <a href="#cerca">Cerca</a>
+    <a href="#stato">Stato</a>
+  </nav>
+  <main id="view" tabindex="-1"></main>
+</div>
+
+<script>
+"use strict";
+const cfg = window.DONVASCO || {};
+const sb = window.supabase.createClient(cfg.supabaseUrl || "https://invalid.local", cfg.supabaseAnonKey || "x");
+const $ = (s, el = document) => el.querySelector(s);
+const view = $("#view");
+let watches = [];
+let chart = null;
+
+/* ---------- utilità ---------- */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl = u => /^https?:\/\//i.test(u || "") ? u : "#";
+const eur = n => { if (n == null) return "–"; const v = Number(n);
+  return v.toLocaleString("it-IT", Number.isInteger(v) ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "\u00a0€"; };
+const list = s => String(s || "").split(",").map(x => x.trim()).filter(Boolean);
+const ago = iso => {
+  const m = Math.round((Date.now() - new Date(iso)) / 60000);
+  if (m < 1) return "adesso"; if (m < 60) return `${m} min fa`;
+  const h = Math.round(m / 60); if (h < 24) return `${h} h fa`;
+  return new Date(iso).toLocaleDateString("it-IT", { day: "numeric", month: "short" });
+};
+const pct = (s, p) => { const k = (s.length - 1) * p / 100, lo = Math.floor(k), hi = Math.min(lo + 1, s.length - 1);
+  return Math.round((s[lo] + (s[hi] - s[lo]) * (k - lo)) * 100) / 100; };
+const clean = vals => { const s = [...vals].sort((a, b) => a - b); if (s.length < 5) return s;
+  const m = pct(s, 50); return s.filter(v => v >= m * 0.25 && v <= m * 4); };
+const tagClass = market => /🔥|👍|sotto/.test(market || "") ? "deal" : /⚠️|sopra/.test(market || "") ? "warn" : "";
+const watchName = id => (watches.find(w => w.id === id) || {}).name || `Avviso ${id}`;
+async function loadWatches() {
+  const { data, error } = await sb.from("watches").select("*").order("id");
+  if (error) throw error; watches = data || []; return watches;
+}
+function fail(e) { view.innerHTML = `<div class="msg" role="alert">Errore: ${esc(e.message || e)}. Controlla la connessione e ricarica la pagina.</div>`; }
+
+/* ---------- accesso ---------- */
+async function boot() {
+  if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) {
+    document.body.innerHTML = `<main><h1>DonVasco</h1><p class="msg">Manca la configurazione: compila <code>config.js</code> con URL e chiave anon di Supabase.</p></main>`;
+    return;
+  }
+  const { data } = await sb.auth.getSession();
+  data.session ? showApp() : showLogin();
+}
+function showLogin() { $("#app").classList.add("hidden"); $("#login").classList.remove("hidden"); $("#email").focus(); }
+async function showApp() {
+  $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
+  try { await loadWatches(); } catch (e) { return fail(e); }
+  route();
+}
+$("#login-form").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const msg = $("#login-msg"); msg.classList.add("hidden");
+  const { error } = await sb.auth.signInWithPassword({ email: $("#email").value, password: $("#password").value });
+  if (error) { msg.textContent = "Email o password non corrette."; msg.classList.remove("hidden"); return; }
+  showApp();
+});
+
+/* ---------- navigazione ---------- */
+const pages = { annunci: pageAnnunci, avvisi: pageAvvisi, mercato: pageMercato, build: pageBuild, cerca: pageCerca, stato: pageStato };
+function route() {
+  const [name, arg] = (location.hash.slice(1) || "annunci").split("/");
+  document.querySelectorAll("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.hash === "#" + name ? "page" : "false"));
+  if (chart) { chart.destroy(); chart = null; }
+  (pages[name] || pageAnnunci)(arg).catch(fail);
+  view.focus({ preventScroll: true });
+}
+window.addEventListener("hashchange", route);
+
+/* ---------- Annunci ---------- */
+async function pageAnnunci(filter) {
+  const wid = filter ? Number(filter) : null;
+  view.innerHTML = `<header class="page"><h1>Annunci</h1><span class="sub">notificati da DonVasco</span></header>
+    <div class="controls"><select id="f" aria-label="Filtra per avviso"><option value="">Tutti gli avvisi</option>
+    ${watches.map(w => `<option value="${w.id}" ${w.id === wid ? "selected" : ""}>${esc(w.name)}</option>`).join("")}</select></div>
+    <ul class="feed" id="feed" aria-live="polite"><li class="empty">Carico…</li></ul>`;
+  $("#f").onchange = e => location.hash = e.target.value ? `annunci/${e.target.value}` : "annunci";
+  let q = sb.from("listings").select("*").order("notified_at", { ascending: false }).limit(80);
+  if (wid) q = q.eq("watch_id", wid);
+  const { data, error } = await q; if (error) throw error;
+  const feed = $("#feed");
+  if (!data.length) { feed.innerHTML = `<li class="empty">Ancora nessun annuncio. Appena DonVasco ne trova uno che passa i filtri, compare qui e su Telegram.</li>`; return; }
+  feed.innerHTML = data.map(l => `<li>
+      ${l.image ? `<img src="${esc(safeUrl(l.image))}" alt="" loading="lazy">` : `<span class="noimg" aria-hidden="true"></span>`}
+      <div>
+        <div class="top"><span class="title">${esc(l.title)}</span><span class="tag small ${tagClass(l.market)}">${eur(l.price)}</span></div>
+        <div class="meta"><span>${esc(l.source)}</span>${l.location ? `<span>${esc(l.location)}</span>` : ""}<span>${ago(l.notified_at)}</span><span>${esc(watchName(l.watch_id))}</span>${l.is_auction ? `<span>asta, chiude ${esc(l.auction_end || "")}</span>` : ""}</div>
+        ${l.market ? `<div class="market">${esc(l.market)}</div>` : ""}
+        <div class="actions">
+          <a class="btn primary" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">Apri l'annuncio</a>
+          <button class="btn quiet" data-fb="ok" data-id="${l.id}" aria-pressed="${l.feedback === "ok"}" aria-label="Annuncio utile" title="Utile">👍</button>
+          <button class="btn quiet" data-fb="no" data-id="${l.id}" aria-pressed="${l.feedback === "no"}" aria-label="Annuncio sbagliato, da filtrare" title="Sbagliato">👎</button>
+        </div>
+      </div></li>`).join("");
+  feed.onclick = async e => {
+    const b = e.target.closest("button[data-fb]"); if (!b) return;
+    const on = b.getAttribute("aria-pressed") !== "true";
+    const { error } = await sb.from("listings").update({ feedback: on ? b.dataset.fb : null }).eq("id", b.dataset.id);
+    if (error) return alert("Feedback non salvato: " + error.message);
+    b.parentElement.querySelectorAll("button[data-fb]").forEach(x => x.setAttribute("aria-pressed", "false"));
+    b.setAttribute("aria-pressed", String(on));
+  };
+}
+
+/* ---------- Avvisi ---------- */
+async function pageAvvisi(editId) {
+  await loadWatches();
+  if (editId) return editWatch(editId === "nuovo" ? null : watches.find(w => w.id === Number(editId)));
+  view.innerHTML = `<header class="page"><h1>Avvisi</h1><a class="btn primary" href="#avvisi/nuovo">Nuovo avviso</a></header>
+    ${watches.length ? "" : `<p class="empty">Nessun avviso. Creane uno: DonVasco comincia a cercare al giro successivo.</p>`}
+    <div id="ws">${watches.map(w => `<article class="watch ${w.active ? "" : "off"}">
+      <div class="row"><span class="name">${esc(w.name)}</span><span class="tag small">${eur(w.price_min)} – ${eur(w.price_max)}</span></div>
+      <div class="rules">Cerca: ${esc((w.queries || []).join(", "))}${(w.exclude || []).length ? `<br>Esclude: ${esc(w.exclude.join(", "))}` : ""}${w.exclude_broken ? "<br>Solo oggetti funzionanti" : ""}</div>
+      <div class="actions" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button class="btn" data-toggle="${w.id}">${w.active ? "Metti in pausa" : "Riattiva"}</button>
+        <a class="btn quiet" href="#avvisi/${w.id}">Modifica</a>
+        <a class="btn quiet" href="#mercato/${w.id}">Prezzi</a>
+        <a class="btn quiet" href="#annunci/${w.id}">Annunci</a>
+      </div></article>`).join("")}</div>`;
+  $("#ws").onclick = async e => {
+    const b = e.target.closest("button[data-toggle]"); if (!b) return;
+    const w = watches.find(x => x.id === Number(b.dataset.toggle));
+    const { error } = await sb.from("watches").update({ active: !w.active }).eq("id", w.id);
+    if (error) return alert("Non salvato: " + error.message);
+    pageAvvisi();
+  };
+}
+function editWatch(w) {
+  const v = w || { name: "", queries: [], price_min: 0, price_max: 100, require_any: [], require_also: [], exclude: [],
+    exclude_buyers: true, exclude_broken: false, active: true, sources: ["tutte"] };
+  view.innerHTML = `<header class="page"><h1>${w ? "Modifica avviso" : "Nuovo avviso"}</h1><a class="btn quiet" href="#avvisi">Annulla</a></header>
+  <form class="edit" id="wf">
+    <label>Nome <input type="text" name="name" required value="${esc(v.name)}"></label>
+    <label>Cosa cercare <small>più ricerche separate da virgola, es. "rx 9070 xt, 9070xt"</small>
+      <input type="text" name="queries" required value="${esc((v.queries || []).join(", "))}"></label>
+    <div class="two">
+      <label>Prezzo minimo € <input type="number" name="price_min" min="0" step="1" value="${v.price_min}"></label>
+      <label>Prezzo massimo € <input type="number" name="price_max" min="0" step="1" value="${Math.min(v.price_max, 999999)}"></label>
+    </div>
+    <label>Il titolo deve contenere almeno una di queste <small>vuoto = nessun vincolo</small>
+      <input type="text" name="require_any" value="${esc((v.require_any || []).join(", "))}"></label>
+    <label>Escludi se il titolo contiene <input type="text" name="exclude" value="${esc((v.exclude || []).join(", "))}"></label>
+    <label class="check"><input type="checkbox" name="exclude_broken" ${v.exclude_broken ? "checked" : ""}> Solo oggetti funzionanti (scarta guasti e "per ricambi")</label>
+    <label class="check"><input type="checkbox" name="exclude_buyers" ${v.exclude_buyers ? "checked" : ""}> Scarta chi compra ("cerco", "compro", anche camuffati)</label>
+    <label class="check"><input type="checkbox" name="active" ${v.active ? "checked" : ""}> Attivo</label>
+    ${(v.require_also || []).length ? `<p class="note">Regole avanzate mantenute: ${esc(v.require_also.map(g => g.join("/")).join(" + "))}</p>` : ""}
+    <div id="wmsg" class="msg hidden" role="alert"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn primary" type="submit">${w ? "Salva modifiche" : "Crea avviso"}</button>
+      ${w ? `<button class="btn danger" type="button" id="del">Elimina avviso</button>` : ""}
+    </div>
+  </form>`;
+  $("#wf").onsubmit = async ev => {
+    ev.preventDefault();
+    const f = new FormData(ev.target);
+    const row = { name: f.get("name").trim(), queries: list(f.get("queries")), price_min: Number(f.get("price_min") || 0),
+      price_max: Number(f.get("price_max") || 999999), require_any: list(f.get("require_any")), exclude: list(f.get("exclude")),
+      exclude_broken: f.has("exclude_broken"), exclude_buyers: f.has("exclude_buyers"), active: f.has("active") };
+    if (row.price_min > row.price_max) [row.price_min, row.price_max] = [row.price_max, row.price_min];
+    const { error } = w ? await sb.from("watches").update(row).eq("id", w.id)
+                        : await sb.from("watches").insert({ ...row, sources: ["tutte"] });
+    if (error) { const m = $("#wmsg"); m.textContent = "Non salvato: " + error.message; m.classList.remove("hidden"); return; }
+    location.hash = "avvisi";
+  };
+  if (w) $("#del").onclick = async () => {
+    if (!confirm(`Eliminare "${w.name}"? Gli annunci già notificati restano, ma DonVasco smette di cercare.`)) return;
+    const { error } = await sb.from("watches").delete().eq("id", w.id);
+    if (error) return alert("Non eliminato: " + error.message);
+    location.hash = "avvisi";
+  };
+}
+
+/* ---------- Mercato ---------- */
+async function pageMercato(arg) {
+  const wid = Number(arg) || (watches[0] || {}).id;
+  view.innerHTML = `<header class="page"><h1>Mercato</h1><span class="sub">prezzi richiesti, ultimi 30 giorni</span></header>
+    <div class="controls">
+      <select id="mw" aria-label="Avviso">${watches.map(w => `<option value="${w.id}" ${w.id === wid ? "selected" : ""}>${esc(w.name)}</option>`).join("")}</select>
+      <span class="seg" role="group" aria-label="Condizione"><button data-c="funzionante" aria-pressed="true">Funzionante</button><button data-c="guasto" aria-pressed="false">Guasto</button></span>
+    </div>
+    <div id="mstats"></div><div class="chartbox"><canvas id="mc" aria-label="Grafico dei prezzi nel tempo"></canvas></div>
+    <p class="note">Ogni punto è un annuncio, la linea è la mediana settimanale, la linea tratteggiata è il tuo prezzo massimo. Sono prezzi richiesti, non di vendita.</p>`;
+  if (!wid) { $("#mstats").innerHTML = `<p class="empty">Crea un avviso per vedere i prezzi.</p>`; return; }
+  $("#mw").onchange = e => location.hash = `mercato/${e.target.value}`;
+  let cond = "funzionante";
+  const draw = async () => {
+    const since = new Date(Date.now() - 30 * 864e5).toISOString();
+    const { data, error } = await sb.from("prices").select("price,source,seen_at,title")
+      .eq("watch_id", wid).eq("condition", cond).gte("seen_at", since).order("seen_at").limit(5000);
+    if (error) throw error;
+    const w = watches.find(x => x.id === wid) || {};
+    const vals = clean(data.map(r => Number(r.price)));
+    if (chart) { chart.destroy(); chart = null; }
+    if (vals.length < 5) { $("#mstats").innerHTML = `<p class="empty">${data.length} annunci raccolti: ne servono almeno 5 per le statistiche. L'osservatorio aggiunge dati ogni ora.</p>`; return; }
+    const inside = vals.filter(v => v >= w.price_min && v <= w.price_max).length;
+    const p = x => pct(vals, x);
+    $("#mstats").innerHTML = `<div class="stats">
+      <div><b>${eur(p(50))}</b><span>mediana su ${vals.length}</span></div>
+      <div><b>${eur(p(25))}</b><span>il 25% costa meno</span></div>
+      <div><b>${eur(p(10))}</b><span>il 10% costa meno</span></div>
+      <div><b>${eur(vals[0])}</b><span>minimo</span></div>
+      <div><b>${Math.round(100 * inside / vals.length)}%</b><span>dentro il tuo budget di ${eur(w.price_max)}</span></div></div>
+      ${inside / vals.length < 0.1 ? `<p class="note">Budget poco realistico: con circa ${eur(p(25))} rientreresti nel 25% più economico.</p>` : ""}`;
+    const lo = Math.min(...vals) * 0.25, hi = Math.max(...vals) * 4;
+    const pts = data.filter(r => r.price >= lo && r.price <= hi).map(r => ({ x: new Date(r.seen_at).getTime(), y: Number(r.price), t: r.title, s: r.source }));
+    const weeks = {};
+    pts.forEach(q => { const k = Math.floor((Date.now() - q.x) / 6048e5); (weeks[k] ||= []).push(q.y); });
+    const line = Object.entries(weeks).filter(([, v]) => v.length >= 3)
+      .map(([k, v]) => ({ x: Date.now() - (Number(k) + 0.5) * 6048e5, y: pct(v.sort((a, b) => a - b), 50) })).sort((a, b) => a.x - b.x);
+    const xs = pts.map(q => q.x);
+    chart = new Chart($("#mc"), {
+      data: { datasets: [
+        { type: "scatter", label: "Annunci", data: pts, backgroundColor: "rgba(31,42,68,.45)", pointRadius: 3 },
+        { type: "line", label: "Mediana settimanale", data: line, borderColor: "#0E7C66", backgroundColor: "#0E7C66", borderWidth: 3, pointRadius: 4 },
+        { type: "line", label: "Il tuo massimo", data: [{ x: Math.min(...xs), y: w.price_max }, { x: Math.max(...xs), y: w.price_max }],
+          borderColor: "#C98A12", borderDash: [6, 5], borderWidth: 2, pointRadius: 0 } ] },
+      options: { maintainAspectRatio: false, animation: false,
+        scales: { x: { type: "linear", ticks: { callback: v => new Date(v).toLocaleDateString("it-IT", { day: "numeric", month: "short" }), maxTicksLimit: 6 } },
+                  y: { ticks: { callback: v => v + " €" } } },
+        plugins: { legend: { labels: { boxWidth: 12 } },
+          tooltip: { callbacks: { label: c => c.raw.t ? `${eur(c.raw.y)} · ${c.raw.s} · ${c.raw.t}` : `${c.dataset.label}: ${eur(c.raw.y)}` } } } }
+    });
+  };
+  view.querySelector(".seg").onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    cond = b.dataset.c; view.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    draw().catch(fail);
+  };
+  await draw();
+}
+
+/* ---------- Build ---------- */
+async function pageBuild() {
+  const { data, error } = await sb.from("status").select("build,updated_at").eq("id", 1).maybeSingle();
+  if (error) throw error;
+  const b = data && data.build;
+  if (!b) { view.innerHTML = `<header class="page"><h1>Build</h1></header><p class="empty">Nessun dato della build: DonVasco sul PC lo invia a ogni giro (serve build.yaml).</p>`; return; }
+  const t = b.totali, ref = b.riferimento.prezzo;
+  const v = !t.complete ? null : t.best < b.soglia ? ["ok", "Conviene assemblare"] : t.best < ref ? ["mid", "Più economico del preassemblato, ma sopra la soglia"] : ["no", "Il preassemblato conviene ancora"];
+  view.innerHTML = `<header class="page"><h1>${esc(b.nome)}</h1></header>
+    <p class="sub">Riferimento: ${esc(b.riferimento.descrizione)} <span class="tag small">${eur(ref)}</span> · conviene assemblare sotto ${eur(b.soglia)}</p>
+    ${v ? `<div class="verdict ${v[0]}">${v[1]}: pezzi a ${eur(t.best)} (${t.best - ref >= 0 ? "+" : "−"}${eur(Math.abs(t.best - ref))})</div>`
+        : `<div class="verdict mid">Mancano prezzi per: ${esc(t.missing.map(m => m.replace("Build · ", "")).join(", "))}</div>`}
+    <table><thead><tr><th>Pezzo</th><th class="num">Miglior prezzo (7 gg)</th><th class="num">Mediana 30 gg</th><th class="num">Budget</th></tr></thead><tbody>
+    ${b.componenti.map(c => `<tr><td>${esc(c.nome.replace("Build · ", ""))}${c.best ? `<br><span class="note">${esc(c.best.source)}: ${esc((c.best.title || "").slice(0, 60))}</span>` : ""}</td>
+      <td class="num">${c.best ? `<a href="${esc(safeUrl(c.best.url))}" target="_blank" rel="noopener"><span class="tag small ${c.best.price <= c.budget ? "deal" : ""}">${eur(c.best.price)}</span></a>` : "–"}</td>
+      <td class="num">${eur(c.median)}</td><td class="num">${eur(c.budget)}</td></tr>`).join("")}
+    </tbody></table>
+    ${t.median ? `<p class="note">Totale con le mediane di mercato: ${eur(t.median)}.</p>` : ""}
+    <p class="note">Aggiornato ${ago(data.updated_at)}. I migliori prezzi possono riferirsi ad annunci già venduti: apri il link prima di decidere.</p>`;
+}
+
+/* ---------- Cerca ---------- */
+async function pageCerca() {
+  view.innerHTML = `<header class="page"><h1>Cerca</h1><span class="sub">su tutti i siti, ora</span></header>
+    <form id="sf" class="controls"><input type="text" id="sq" placeholder="es. rx 9070 xt 500-850 -mining" aria-label="Cosa cercare" required style="flex:1;min-width:220px">
+    <button class="btn primary" type="submit">Cerca</button></form>
+    <p class="note">Prezzo: 40-100, max 100, 100€. Escludi con -parola. La ricerca la esegue il PC di casa: serve che DonVasco sia acceso.</p>
+    <ul class="feed hidden" id="sr" aria-live="polite"></ul>`;
+  $("#sf").onsubmit = async ev => {
+    ev.preventDefault();
+    const out = $("#sr"); out.classList.remove("hidden"); out.innerHTML = `<li class="empty">Richiesta inviata al PC…</li>`;
+    const { data, error } = await sb.from("search_requests").insert({ query: $("#sq").value.trim() }).select().single();
+    if (error) { out.innerHTML = `<li class="empty">Richiesta non inviata: ${esc(error.message)}</li>`; return; }
+    const started = Date.now();
+    while (Date.now() - started < 150000) {
+      await new Promise(r => setTimeout(r, 3000));
+      const { data: r } = await sb.from("search_requests").select("*").eq("id", data.id).single();
+      if (r.state === "running") out.innerHTML = `<li class="empty">Il PC sta cercando…</li>`;
+      if (r.state === "error") { out.innerHTML = `<li class="empty">Ricerca non riuscita: ${esc(r.error)}</li>`; return; }
+      if (r.state === "done") {
+        const items = r.results.items || [];
+        out.innerHTML = (items.length ? items.map(l => `<li>${l.image ? `<img src="${esc(safeUrl(l.image))}" alt="" loading="lazy">` : `<span class="noimg" aria-hidden="true"></span>`}
+          <div><div class="top"><span class="title">${esc(l.title)}</span><span class="tag small">${eur(l.price)}</span></div>
+          <div class="meta"><span>${esc(l.source)}</span>${l.location ? `<span>${esc(l.location)}</span>` : ""}</div>
+          <div class="actions"><a class="btn primary" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">Apri l'annuncio</a></div></div></li>`).join("")
+          : `<li class="empty">Nessun risultato che passi i filtri.</li>`)
+          + ((r.results.errors || []).length ? `<li class="empty">Non hanno risposto: ${esc(r.results.errors.join(", "))}</li>` : "");
+        return;
+      }
+    }
+    out.innerHTML = `<li class="empty">Il PC non ha risposto entro 2 minuti: controlla che DonVasco sia acceso (sezione Stato).</li>`;
+  };
+  $("#sq").focus();
+}
+
+/* ---------- Stato ---------- */
+async function pageStato() {
+  const { data, error } = await sb.from("status").select("*").eq("id", 1).maybeSingle();
+  if (error) throw error;
+  const fresh = data && Date.now() - new Date(data.updated_at) < 15 * 60000;
+  view.innerHTML = `<header class="page"><h1>Stato</h1><button class="btn quiet" id="out">Esci</button></header>
+    ${!data ? `<p class="empty">Nessun segnale dal PC: avvia DonVasco con <code>py main.py</code> e compila la sezione supabase di config.yaml.</p>` : `
+    <div class="stats">
+      <div><b>${fresh ? "Acceso" : "Fermo"}</b><span>ultimo segnale ${ago(data.updated_at)}</span></div>
+      <div><b>${data.last_run ? new Date(data.last_run).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) : "–"}</b><span>ultimo giro${data.paused ? ", in pausa" : ""}</span></div>
+      <div><b>${Number(data.apify_spent || 0).toFixed(2)} $</b><span>Apify questo mese, automatico fino a ${data.apify_budget} $</span></div>
+    </div>
+    <h2>Siti</h2>
+    <table><tbody>${Object.entries(data.sources || {}).map(([s, st]) => `<tr><td><span class="dot ${st === "ok" ? "" : "err"}"></span>${esc(s)}</td><td class="num">${st === "ok" ? "risponde" : "in errore"}</td></tr>`).join("")}</tbody></table>`}`;
+  $("#out").onclick = async () => { await sb.auth.signOut(); location.hash = ""; showLogin(); };
+}
+
+boot();
+</script>
+</body>
+</html>
