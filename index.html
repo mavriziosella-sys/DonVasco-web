@@ -204,7 +204,7 @@ nav.tabbar .brand { display: none; }
 .bar .mark.top span { top: -28px; transform: translateX(-100%); padding-right: 4px; }
 .bar .mark.end span { transform: translateX(-90%); }
 .parts { display: grid; gap: 10px; }
-.part { padding: 14px 16px; display: flex; align-items: center; gap: 14px; }
+.part { padding: 14px 16px; display: flex; align-items: center; gap: 14px; color: var(--text); font: inherit; cursor: pointer; }
 .part .ico { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--card2); color: var(--muted); flex: none; }
 .part .ico.ok { background: color-mix(in srgb, var(--deal) 16%, transparent); color: var(--deal); }
 .part .txt { flex: 1; min-width: 0; }
@@ -253,6 +253,7 @@ nav.tabbar .brand { display: none; }
   <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
   <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6 2h12M6 22h12M7 2c0 6 10 6 10 12v8M17 2c0 6-10 6-10 12v8"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
   <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
 </svg>
 
@@ -545,34 +546,110 @@ async function pageMercato(arg) {
 }
 
 /* ---------------- Build ---------------- */
+let buildData = null;
 async function pageBuild() {
+  const gear = `<button class="icon-btn" id="bset" aria-label="Impostazioni della build">${icon("gear")}</button>`;
   view.innerHTML = topbar("Build", "") + skeleton(2);
   const { data, error } = await sb.from("status").select("build,updated_at").eq("id", 1).maybeSingle();
   if (error) throw error;
-  const b = data && data.build;
-  if (!b) { view.innerHTML = topbar("Build", "") + `<div class="card empty"><div class="big">🖥️</div><b>Nessun dato della build</b>DonVasco sul PC lo invia a ogni giro, se c'è build.yaml.</div>`; return; }
+  const b = data && data.build; buildData = b;
+  if (!b) {
+    view.innerHTML = topbar("Build", "Il tuo PC da gaming, pezzo per pezzo") + `<div class="card empty"><div class="big">🖥️</div><b>In attesa dei primi dati</b>
+      La build la calcola DonVasco sul PC di casa e la invia qui a ogni giro.<br>Se è appena stato avviato, aspetta qualche minuto.<br><br>
+      <a class="btn primary" href="#stato">Controlla se il PC è attivo</a></div>`;
+    return;
+  }
   const t = b.totali, ref = b.riferimento.prezzo, soglia = b.soglia;
-  const v = !t.complete ? ["mid", `Mancano: ${t.missing.map(shortName).join(", ")}`] : t.best < soglia ? ["ok", "Conviene assemblare"] : t.best < ref ? ["mid", "Più economico del preassemblato, ma sopra la soglia"] : ["no", "Il preassemblato conviene ancora"];
-  const max = Math.max(ref, t.best) * 1.08, pos = x => Math.min(100, 100 * x / max);
+  const v = !t.complete ? ["mid", `Mancano ancora ${t.missing.length} pezzi`] : t.best < soglia ? ["ok", "Conviene assemblare"] : t.best < ref ? ["mid", "Più economico del preassemblato, ma sopra la soglia"] : ["no", "Il preassemblato conviene ancora"];
+  const max = Math.max(ref, t.best, soglia) * 1.08, pos = x => Math.min(100, 100 * x / max);
   const fillCol = v[0] === "ok" ? "var(--deal)" : v[0] === "mid" ? "var(--warn)" : "var(--bad)";
-  view.innerHTML = topbar(esc(b.nome), `Riferimento: ${esc(b.riferimento.descrizione)}`) +
+  const okCount = b.componenti.filter(c => c.best && c.best.price <= c.budget).length;
+  view.innerHTML = topbar(esc(b.nome), `Confronto con: ${esc(b.riferimento.descrizione)}`, gear) +
     `<section class="card gauge">
-      <div class="note">${t.complete ? "Totale dei migliori prezzi degli ultimi 7 giorni" : "Totale parziale"}</div>
+      <div class="note">${t.complete ? "Totale dei migliori prezzi degli ultimi 7 giorni" : "Totale parziale dei pezzi trovati"}</div>
       <div class="total num">${eur(t.best)}</div>
-      <div class="verdict ${v[0]}">${v[1]}${t.complete ? `: ${t.best - ref >= 0 ? "+" : "−"}${eur(Math.abs(t.best - ref))} rispetto al CSL` : ""}</div>
+      <div class="verdict ${v[0]}">${v[1]}${t.complete ? `: ${t.best - ref >= 0 ? "+" : "−"}${eur(Math.abs(t.best - ref))} rispetto al preassemblato` : ""}</div>
       <div class="bar" role="img" aria-label="Totale ${eur(t.best)}, soglia ${eur(soglia)}, preassemblato ${eur(ref)}">
         <div class="fill" style="width:${pos(t.best)}%;background:${fillCol}"></div>
         <div class="mark top" style="left:${pos(soglia)}%"><span>soglia ${eur(soglia)}</span></div>
-        <div class="mark end" style="left:${pos(ref)}%"><span>CSL ${eur(ref)}</span></div>
+        <div class="mark end" style="left:${pos(ref)}%"><span>preassemblato ${eur(ref)}</span></div>
       </div>
-      ${t.median ? `<p class="note">Con i prezzi tipici (mediane) il totale sarebbe ${eur(t.median)}.</p>` : ""}
+      <p class="note">${okCount} pezzi su ${b.componenti.length} trovati entro il budget.${t.median ? ` Con i prezzi tipici il totale sarebbe ${eur(t.median)}.` : ""}</p>
     </section>
-    <div class="parts">${b.componenti.map(c => { const ok = c.best && c.best.price <= c.budget; return `<a class="card part" ${c.best ? `href="${esc(safeUrl(c.best.url))}" target="_blank" rel="noopener"` : ""}>
+    <div class="section-title">Pezzi <span class="note" style="font-weight:600">tocca per dettagli e budget</span></div>
+    <div class="parts" id="parts">${b.componenti.map((c, i) => { const ok = c.best && c.best.price <= c.budget; return `<button class="card part" data-i="${i}" style="border:0;width:100%;text-align:left">
       <span class="ico ${ok ? "ok" : ""}">${icon(c.best ? (ok ? "check" : "chart") : "hourglass")}</span>
       <span class="txt"><b>${esc(shortName(c.nome))}</b><span>${c.best ? `${esc(c.best.source)} · ${esc(c.best.title || "")}` : "nessun prezzo negli ultimi 7 giorni"}</span></span>
-      <span class="val">${c.best ? `<span class="price">${eur(c.best.price)}</span>` : ""}<span>budget ${eur(c.budget)}</span></span>
-    </a>`; }).join("")}</div>
-    <p class="note" style="margin-top:14px">Aggiornato ${ago(data.updated_at)}. I migliori prezzi possono riferirsi ad annunci già venduti: aprili prima di decidere.</p>`;
+      <span class="val">${c.best ? `<span class="price">${eur(c.best.price)}</span>` : `<span class="price" style="color:var(--muted)">–</span>`}<span>budget ${eur(c.budget)}</span></span>
+    </button>`; }).join("")}</div>
+    <p class="note" style="margin-top:14px">Aggiornato ${ago(data.updated_at)}. I migliori prezzi possono riferirsi ad annunci già venduti.</p>`;
+  $("#parts").onclick = e => { const btn = e.target.closest("[data-i]"); if (btn) partSheet(b.componenti[Number(btn.dataset.i)]); };
+  $("#bset").onclick = () => buildSettingsSheet(b);
+}
+function openSheet(html) {
+  $("#sheet-root").innerHTML = `<div class="sheet-wrap" id="sw"><div class="sheet" role="dialog" aria-modal="true">${'<div class="grabber"></div>'}${html}</div></div>`;
+  $("#sw").onclick = e => { if (e.target.id === "sw") closeSheet(); };
+  document.addEventListener("keydown", function esck(e) { if (e.key === "Escape") { closeSheet(); document.removeEventListener("keydown", esck); } });
+}
+function partSheet(c) {
+  const ok = c.best && c.best.price <= c.budget;
+  openSheet(`<h2>${esc(shortName(c.nome))}</h2>
+    ${c.best ? `<a class="card lcard" href="${esc(safeUrl(c.best.url))}" target="_blank" rel="noopener" style="margin-bottom:14px">
+        <div class="body"><span class="note">Miglior prezzo degli ultimi 7 giorni · ${esc(c.best.source)}</span>
+        <div class="title">${esc(c.best.title || "")}</div>
+        <div><span class="price" style="font-size:28px">${eur(c.best.price)}</span> <span class="badge ${ok ? "deal" : "warn"}">${ok ? "entro il budget" : "sopra il budget"}</span></div>
+        <span class="btn primary">Apri l'annuncio ${icon("ext")}</span></div></a>`
+      : `<div class="card empty" style="padding:24px;margin-bottom:14px"><b>Nessun prezzo negli ultimi 7 giorni</b>DonVasco lo cerca su tutti i siti a ogni giro.</div>`}
+    <div class="tiles" style="margin-top:0">
+      <div class="card tile"><b class="num">${eur(c.median)}</b><span>prezzo tipico (30 gg)</span></div>
+      <div class="card tile"><b class="num">${eur(c.riferimento)}</b><span>prezzo nuovo di riferimento</span></div></div>
+    <form class="form" id="bf">
+      <label class="field">Budget per questo pezzo € <small>ti avviso quando trovo annunci fino a questa cifra</small>
+        <input type="number" name="budget" min="1" step="5" inputmode="numeric" value="${c.budget}" required></label>
+      ${c.watch_id ? `<button class="btn primary block" type="submit">Salva budget</button>` : `<p class="note">Avviso non ancora creato sul PC: riavvia DonVasco.</p>`}
+    </form>
+    ${c.watch_id ? `<div class="row2" style="margin-top:12px"><a class="btn" href="#annunci/${c.watch_id}">Annunci</a><a class="btn" href="#mercato/${c.watch_id}">Prezzi</a></div>` : ""}
+    <button class="btn block" type="button" id="cancel" style="margin-top:12px">Chiudi</button>`);
+  $("#cancel").onclick = closeSheet;
+  document.querySelectorAll("#sheet-root a[href^='#']").forEach(a => a.addEventListener("click", closeSheet));
+  if (c.watch_id) $("#bf").onsubmit = async ev => {
+    ev.preventDefault(); const budget = Number(new FormData(ev.target).get("budget"));
+    const { error } = await sb.from("watches").update({ price_max: budget }).eq("id", c.watch_id);
+    if (error) return toast("Non salvato: " + error.message, true);
+    closeSheet(); toast(`Budget ${shortName(c.nome)}: ${eur(budget)}. Il PC lo applica al prossimo giro`);
+    c.budget = budget; pageBuild();
+  };
+}
+function buildSettingsSheet(b) {
+  openSheet(`<h2>Impostazioni build</h2>
+    <form class="form" id="sf2">
+      <label class="field">Preassemblato di riferimento <small>l'offerta da battere</small>
+        <input type="text" name="descr" value="${esc(b.riferimento.descrizione)}" required></label>
+      <label class="field">Prezzo del preassemblato € <input type="number" name="ref" step="0.01" min="1" inputmode="decimal" value="${b.riferimento.prezzo}" required></label>
+      <label class="field">Soglia per assemblare € <small>sotto questo totale dei pezzi conviene comprarli separati</small>
+        <input type="number" name="soglia" step="10" min="1" inputmode="numeric" value="${b.soglia}" required></label>
+      <label class="toggle-row">Ridistribuisci i budget dei pezzi sulla soglia <span class="switch"><input type="checkbox" name="redistribute"><span></span></span></label>
+      <p class="note">Ogni pezzo riceve una quota della soglia proporzionale al suo prezzo nuovo di riferimento.</p>
+      <button class="btn primary block" type="submit">Salva</button>
+      <button class="btn block" type="button" id="cancel">Annulla</button>
+    </form>`);
+  $("#cancel").onclick = closeSheet;
+  $("#sf2").onsubmit = async ev => {
+    ev.preventDefault(); const f = new FormData(ev.target);
+    const row = { id: 1, riferimento_descrizione: f.get("descr").trim(), riferimento_prezzo: Number(f.get("ref")), soglia: Number(f.get("soglia")), updated_at: new Date().toISOString() };
+    const { error } = await sb.from("build_settings").upsert(row);
+    if (error) return toast("Non salvato: " + error.message, true);
+    if (f.has("redistribute")) {
+      const tot = b.componenti.reduce((a, c) => a + Number(c.riferimento || 0), 0);
+      for (const c of b.componenti) {
+        if (!c.watch_id || !tot) continue;
+        const nb = Math.max(5, Math.round(Number(c.riferimento) * row.soglia / tot / 5) * 5);
+        const { error: e2 } = await sb.from("watches").update({ price_max: nb }).eq("id", c.watch_id);
+        if (e2) return toast("Budget non aggiornati: " + e2.message, true);
+      }
+    }
+    closeSheet(); toast("Impostazioni salvate: la build si aggiorna al prossimo giro del PC");
+  };
 }
 
 /* ---------------- Cerca ---------------- */
