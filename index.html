@@ -998,6 +998,14 @@ async function pageCerca() {
 }
 
 /* ---------------- Stato ---------------- */
+function versionCard(v) {
+  if (!v) return "";
+  const t = x => new Date(x).toLocaleString("it-IT", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  const state = v.aggiornamento_in_attesa ? "Codice nuovo trovato: riavvio al termine del giro"
+    : v.automatico ? "Si riavvia da solo quando il codice cambia" : "Riavvio automatico disattivato";
+  return `<div class="card statusrow" style="margin-top:10px"><span class="dot ${v.aggiornamento_in_attesa ? "err" : ""}"></span>
+    <span class="nm">Versione del ${esc(t(v.codice))}</span><span class="note">avviata ${esc(t(v.avviato))} · ${esc(state)}</span></div>`;
+}
 async function pageStato() {
   view.innerHTML = topbar("Stato", "") + skeleton(2);
   const { data, error } = await sb.from("status").select("*").eq("id", 1).maybeSingle();
@@ -1011,8 +1019,9 @@ async function pageStato() {
       <div class="card tile"><b class="num">${data.last_run ? new Date(data.last_run).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) : "–"}</b><span>ultimo giro</span></div>
       <div class="card tile"><b class="num">${spent.toFixed(2)} $</b><span>Apify questo mese, su ${budget} $</span></div>
     </div>
+    ${versionCard((data.sources || {})._versione)}
     <div class="section-title">Siti</div>
-    <div class="card">${Object.entries(data.sources || {}).map(([s, st]) => `<div class="statusrow"><span class="dot ${st === "ok" ? "" : "err"}"></span><span class="nm">${esc(s)}</span><span class="note">${st === "ok" ? "risponde" : "in errore"}</span></div>`).join("")}</div>`);
+    <div class="card">${Object.entries(data.sources || {}).filter(([s]) => !s.startsWith("_")).map(([s, st]) => `<div class="statusrow"><span class="dot ${st === "ok" ? "" : "err"}"></span><span class="nm">${esc(s)}</span><span class="note">${st === "ok" ? "risponde" : "in errore"}</span></div>`).join("")}</div>`);
   $("#out").onclick = async () => { await sb.auth.signOut(); location.hash = ""; showLogin(); };
 }
 
