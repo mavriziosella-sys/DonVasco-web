@@ -118,6 +118,26 @@ nav.tabbar .brand { display: none; }
 .feed { display: grid; gap: 14px; }
 @media (min-width: 700px) { .feed { grid-template-columns: 1fr 1fr; } }
 .lcard { overflow: hidden; display: flex; flex-direction: column; }
+/* Aste */
+.arow { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; align-items: center; padding: 12px; }
+.arow + .arow { border-top: 1px solid var(--line); }
+.arow img, .arow .ph { width: 64px; height: 64px; border-radius: 14px; object-fit: cover; background: var(--card2); display: grid; place-items: center; color: var(--muted); }
+.arow .t { font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.arow .m { color: var(--muted); font-size: 13px; margin-top: 3px; }
+.arow .p { text-align: right; display: grid; justify-items: end; gap: 4px; }
+.arow .p b { font-size: 18px; font-variant-numeric: tabular-nums; display: block; }
+.arow .cd { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.arow .cd.soon { color: var(--bad); }
+.sec { font-size: 15px; font-weight: 800; margin: 22px 2px 10px; }
+.bands { display: grid; gap: 10px; padding: 16px; }
+.band { display: grid; grid-template-columns: 92px 1fr 88px; gap: 10px; align-items: center; font-size: 14px; }
+.band .hbar { height: 12px; border-radius: 999px; background: var(--card2); overflow: hidden; }
+.band .hbar i { display: block; height: 100%; border-radius: 999px; background: var(--primary); }
+.band.best .hbar i { background: var(--deal); }
+.band .v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+.bands .note, .band .note { display: inline; margin: 0; }
+.bands > span.note { display: block; margin-top: 4px; }
+@media (max-width: 420px) { nav.tabbar a { font-size: 10px; } }
 .lcard .photo { position: relative; aspect-ratio: 16 / 10; background: var(--card2); display: block; }
 .lcard .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .lcard .photo .ph { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
@@ -280,6 +300,7 @@ nav.tabbar .brand { display: none; }
   <nav class="tabbar" aria-label="Sezioni">
     <span class="brand"><span class="logo" aria-hidden="true">DV</span>DonVasco</span>
     <a href="#annunci"><svg class="i"><use href="#i-bell"/></svg>Annunci</a>
+    <a href="#aste"><svg class="i"><use href="#i-hourglass"/></svg>Aste</a>
     <a href="#avvisi"><svg class="i"><use href="#i-radar"/></svg>Avvisi</a>
     <a href="#mercato"><svg class="i"><use href="#i-chart"/></svg>Mercato</a>
     <a href="#build"><svg class="i"><use href="#i-cpu"/></svg>Build</a>
@@ -405,7 +426,7 @@ function subscribeLive() {
 }
 
 /* ---------------- navigazione ---------------- */
-const pages = { annunci: pageAnnunci, avvisi: pageAvvisi, mercato: pageMercato, build: pageBuild, cerca: pageCerca, stato: pageStato };
+const pages = { aste: pageAste, annunci: pageAnnunci, avvisi: pageAvvisi, mercato: pageMercato, build: pageBuild, cerca: pageCerca, stato: pageStato };
 function route() {
   const [name, arg] = (location.hash.slice(1) || "annunci").split("/");
   document.querySelectorAll("nav.tabbar a").forEach(a => a.setAttribute("aria-current", a.hash === "#" + name ? "page" : "false"));
@@ -500,6 +521,65 @@ async function pageAnnunci(filter) {
     b.setAttribute("aria-pressed", String(on));
     toast(on ? (b.dataset.fb === "ok" ? "Segnato come utile" : "Segnato come sbagliato: servirà a tarare i filtri") : "Valutazione tolta");
   };
+}
+
+/* ---------------- Aste ---------------- */
+const BANDS = [["Notte", 0, 7], ["Mattina", 7, 13], ["Pomeriggio", 13, 19], ["Sera", 19, 24]];
+const romeHour = iso => Number(new Date(iso).toLocaleString("it-IT", { timeZone: "Europe/Rome", hour: "2-digit", hour12: false }));
+const countdown = iso => { const m = Math.round((new Date(iso) - Date.now()) / 60000);
+  if (m <= 0) return "in chiusura"; return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`; };
+const hhmm = iso => new Date(iso).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+let asteTimer = null;
+async function pageAste(filter) {
+  const wid = filter ? Number(filter) : null;
+  view.innerHTML = topbar("Aste", "eBay: quelle in chiusura e quando conviene comprare") +
+    `<div class="chips" role="group" aria-label="Filtra per avviso">
+       <a class="chip" href="#aste" aria-pressed="${!wid}">Tutte</a>
+       ${watches.map(w => `<a class="chip" href="#aste/${w.id}" aria-pressed="${w.id === wid}">${esc(shortName(w.name))}</a>`).join("")}
+     </div><div id="aste">${skeleton(2)}</div>`;
+  const since = new Date(Date.now() - 60 * 864e5).toISOString();
+  let q = sb.from("auctions").select("*").gte("end_at", since).order("end_at", { ascending: true }).limit(1000);
+  if (wid) q = q.eq("watch_id", wid);
+  const { data, error } = await q;
+  const out = $("#aste");
+  if (error) { out.innerHTML = `<div class="err-box" role="alert">Aste non disponibili: ${esc(error.message)}<br><span class="note">Se dice che la tabella non esiste, esegui in Supabase la parte "auctions" di schema.sql.</span></div>`; return; }
+  const now = Date.now(), wById = Object.fromEntries(watches.map(w => [w.id, w]));
+  const live = data.filter(a => new Date(a.end_at) > now && (!wById[a.watch_id] || stillValid(wById[a.watch_id], a.title)));
+  // chiuse e viste entro 90 minuti dalla fine: l'ultima offerta vista è vicina a quella finale
+  const closed = data.filter(a => new Date(a.end_at) <= now && new Date(a.end_at) - new Date(a.seen_at) <= 90 * 60000
+                                  && (!wById[a.watch_id] || stillValid(wById[a.watch_id], a.title)));
+  if (!data.length) { out.innerHTML = `<div class="card empty"><div class="big">⏱</div><b>Ancora nessuna asta</b>Le aste arrivano da eBay appena le chiavi sono attive. Qui vedrai quelle che chiudono nelle prossime 6 ore e, col tempo, in che fascia oraria conviene comprare.</div>`; return; }
+  const row = (a, open) => { const w = wById[a.watch_id], over = w && a.last_price > w.price_max;
+    return `<a class="arow" href="${esc(safeUrl(a.url))}" target="_blank" rel="noopener">
+      ${a.image ? `<img src="${esc(safeUrl(a.image))}" alt="" loading="lazy">` : `<span class="ph">${icon("img")}</span>`}
+      <span><span class="t">${esc(a.title)}</span>
+        <span class="m">${esc(watchName(a.watch_id))}${a.bids != null ? ` · ${a.bids} offert${a.bids === 1 ? "a" : "e"}` : ""} · ${open ? `chiude alle ${hhmm(a.end_at)}` : `chiusa il ${new Date(a.end_at).toLocaleDateString("it-IT", { day: "numeric", month: "short" })} alle ${hhmm(a.end_at)}`}</span></span>
+      <span class="p"><b>${eur(a.last_price)}</b>${open ? `<span class="cd${new Date(a.end_at) - now < 30 * 60000 ? " soon" : ""}" data-end="${esc(a.end_at)}">${countdown(a.end_at)}</span>` : ""}
+        ${over ? `<span class="badge warn">sopra budget</span>` : open ? `<span class="badge deal">nel budget</span>` : ""}</span></a>`; };
+  let html = `<h2 class="sec">In chiusura (${live.length})</h2>` + (live.length
+    ? `<div class="card">${live.map(a => row(a, true)).join("")}</div><p class="note">Offerta vista dal PC all'ultimo controllo (ogni 30 minuti): negli ultimi minuti apri l'asta su eBay.</p>`
+    : `<div class="card empty" style="padding:22px"><b>Nessuna asta in chiusura</b>DonVasco segnala quelle che finiscono nelle prossime 6 ore.</div>`);
+  // quando conviene: mediana dell'ultima offerta per fascia di chiusura, separata per condizione
+  html += `<h2 class="sec">Quando conviene</h2>`;
+  const conds = ["funzionante", "guasto"].map(c => [c, closed.filter(a => a.condition === c)]).filter(([, v]) => v.length >= 3);
+  if (!conds.length) html += `<div class="card empty" style="padding:22px"><b>Servono più dati</b>Almeno 3 aste chiuse per condizione: dopo un paio di settimane di eBay attivo qui vedi in che fascia oraria le aste chiudono più basse.</div>`;
+  for (const [c, v] of conds) {
+    const meds = BANDS.map(([name, h0, h1]) => { const vals = v.filter(a => { const h = romeHour(a.end_at); return h >= h0 && h < h1; }).map(a => Number(a.last_price)).sort((x, y) => x - y);
+      return { name, n: vals.length, med: vals.length ? pct(vals, 50) : null }; });
+    const got = meds.filter(m => m.n), max = Math.max(...got.map(m => m.med)), best = Math.min(...got.map(m => m.med));
+    html += `<div class="card bands"><b>${c === "guasto" ? "Guaste / per ricambi" : "Funzionanti"} <span class="note">· ${v.length} aste, ultimi 60 giorni</span></b>
+      ${meds.map(m => `<div class="band${m.n && m.med === best && got.length > 1 ? " best" : ""}"><span>${m.name}</span>
+        <span class="hbar">${m.n ? `<i style="width:${Math.max(8, 100 * m.med / max)}%"></i>` : ""}</span>
+        <span class="v">${m.n ? `${eur(m.med)} <span class="note">(${m.n})</span>` : `<span class="note">nessuna</span>`}</span></div>`).join("")}
+      <span class="note">Fasce in ora italiana: notte 0–7, mattina 7–13, pomeriggio 13–19, sera 19–24. Prezzo = ultima offerta vista entro 90 minuti dalla fine, un po' sotto quello finale.</span></div>`;
+  }
+  const recent = closed.filter(a => now - new Date(a.end_at) < 7 * 864e5).reverse();
+  if (recent.length) html += `<h2 class="sec">Chiuse negli ultimi 7 giorni (${recent.length})</h2><div class="card">${recent.slice(0, 40).map(a => row(a, false)).join("")}</div>`;
+  out.innerHTML = html;
+  clearInterval(asteTimer);
+  asteTimer = setInterval(() => { if (!document.querySelector("[data-end]")) return clearInterval(asteTimer);
+    document.querySelectorAll("[data-end]").forEach(el => { el.textContent = countdown(el.dataset.end);
+      el.classList.toggle("soon", new Date(el.dataset.end) - Date.now() < 30 * 60000); }); }, 30000);
 }
 
 /* ---------------- Avvisi ---------------- */
