@@ -267,6 +267,17 @@ nav.tabbar .brand { display: none; }
 .cand .title { font-weight: 600; margin: 4px 0; overflow-wrap: anywhere; }
 .cand .cline { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
 .cand .why { margin: 6px 0 0; font-size: 14px; line-height: 1.4; }
+.cand a.title { display: block; color: inherit; text-decoration: none; }
+.cand a.title svg { width: 14px; height: 14px; vertical-align: -2px; opacity: .6; }
+.cand .score { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; font-size: 14px; }
+.cand .score summary { cursor: pointer; list-style: none; }
+.cand .score summary::-webkit-details-marker { display: none; }
+.cand .score summary .note { display: block; font-size: 12px; }
+.cand .score table { width: 100%; border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.cand .score td { padding: 4px 0; vertical-align: top; }
+.cand .score td:last-child { text-align: right; white-space: nowrap; padding-left: 10px; }
+.cand .score td small { display: block; color: var(--muted); font-size: 12px; line-height: 1.35; }
+.cand .score tr.tot td { border-top: 1px solid var(--line); font-weight: 800; }
 .cand .badge { margin-left: 4px; }
 .cand .facts { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 8px 0 0; font-size: 13px; }
 .cand .facts dt { color: var(--muted); font-weight: 600; }
@@ -783,18 +794,36 @@ function openSheet(html) {
 const recOf = c => c.consiglio && c.consiglio.consigliato;
 const STATO = { verificato: ["verificato", "deal"], stima: ["stima", "warn"], provvisorio: ["provvisorio", "warn"],
   sconsigliato: ["sconsigliato", "bad"], bloccato: ["bloccato", "bad"], da_verificare: ["da verificare", "warn"] };
+const num = v => String(v).replace(".", ",");
+function scoreHtml(x) {
+  /* punteggio di convenienza: non è un prezzo, serve solo a confrontare gli annunci (più basso = meglio) */
+  if (!["verificato", "stima", "provvisorio"].includes(x.stato)) return "";
+  const qv = x.quality_eur || 0;
+  const qLine = x.utile == null ? "qualità non valutata: nessuno sconto"
+    : `${num(x.utile)} punti utili alla build; ogni punto sopra il 5 vale ${eur(x.euro_punto)}` +
+      (x.qualita != null && x.qualita > x.sufficiente ? ` (oltre ${num(x.sufficiente)} conta solo in parte)` : "");
+  return `<details class="score"><summary>Punteggio di convenienza <b>${eur(x.effective)}</b> <span class="note">più basso = meglio · tocca per il calcolo</span></summary>
+    <table>
+      <tr><td>Prezzo che paghi</td><td>${eur(x.pay)}</td></tr>
+      <tr><td>+ rischio dell'offerta<small>${num(x.rischio_pct)}% del prezzo: probabilità stimata di un problema non coperto, pesata per quanto il pezzo è delicato</small></td><td>${eur(x.risk_eur)}</td></tr>
+      <tr><td>${qv >= 0 ? "−" : "+"} valore della qualità<small>${esc(qLine)}</small></td><td>${eur(Math.abs(qv))}</td></tr>
+      <tr class="tot"><td>Punteggio</td><td>${eur(x.effective)}</td></tr>
+    </table>
+    <p class="note">Non è quanto paghi: serve solo a confrontare gli annunci tra loro.</p></details>`;
+}
 function candCard(x, label, cls) {
   const st = STATO[x.stato] || [x.stato || "", ""];
-  const q = x.qualita == null ? "qualità non valutata" : `qualità ${String(x.qualita).replace(".", ",")}/10` +
-    (x.utile != null && Math.abs(x.utile - x.qualita) >= 0.1 ? ` · utile alla build ${String(x.utile).replace(".", ",")}` : "");
-  return `<a class="card cand ${cls}" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">
+  const q = x.qualita == null ? "qualità non valutata" : `qualità ${num(x.qualita)}/10` +
+    (x.utile != null && Math.abs(x.utile - x.qualita) >= 0.1 ? ` · utile alla build ${num(x.utile)}` : "");
+  return `<div class="card cand ${cls}">
     <span class="note">${label} · ${esc(x.source)} <span class="badge ${st[1]}">${esc(st[0])}</span></span>
-    <div class="title">${esc(x.title || "")}</div>
-    <div class="cline"><span class="price">${eur(x.pay)}</span>${["verificato", "stima", "provvisorio"].includes(x.stato) ? `<span class="note">costo effettivo ${eur(x.effective)}</span>` : ""}</div>
+    <a class="title" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.title || "")} ${icon("ext")}</a>
+    <div class="cline"><span class="price">${eur(x.pay)}</span></div>
     <dl class="facts"><dt>Modello</dt><dd>${esc(x.modello || (x.identificato === false ? "non riconosciuto" : "configurazione dal titolo"))}${x.fonte ? ` <span class="note">(fonte: ${esc(x.fonte)})</span>` : ""}</dd>
       <dt>Qualità</dt><dd>${esc(q)}</dd>
       <dt>Offerta</dt><dd>${esc(x.offerta || x.channel || "")} · rischio ~${eur(x.risk_eur)}</dd></dl>
-    <p class="why">${esc(x.why)}</p></a>`;
+    <p class="why">${esc(x.why)}</p>
+    ${scoreHtml(x)}</div>`;
 }
 function adviceHtml(c) {
   const k = c.consiglio; if (!k) return "";
@@ -804,7 +833,7 @@ function adviceHtml(c) {
   if (k.fuori_budget) parts.push(candCard(k.fuori_budget, "Fuori budget", "alt"));
   if ((k.alternative || []).length) parts.push(`<div class="section-title" style="margin:14px 0 8px">Alternative</div>` + k.alternative.map(a => candCard(a, "Alternativa", "alt")).join(""));
   if ((k.esclusi || []).length) parts.push(`<div class="section-title" style="margin:14px 0 8px">Non consigliabili</div>` + k.esclusi.map(a => candCard(a, (STATO[a.stato] || [""])[0].replace(/^./, m => m.toUpperCase()), "bad")).join(""));
-  return `<div class="advice">${parts.join("")}<p class="note" style="margin:8px 0 14px">Costo effettivo = prezzo + rischio dell'offerta − valore della qualità utile alla build (oltre il "sufficiente" vale poco). "Stima" = giudizio da verificare; "verificato" = con fonte. Catalogo in build_models.yaml, pesi in build.yaml.</p></div>`;
+  return `<div class="advice">${parts.join("")}<p class="note" style="margin:8px 0 14px">Vince il punteggio di convenienza più basso: prezzo + rischio dell'offerta − valore della qualità utile alla build (oltre il "sufficiente" vale poco). "Stima" = giudizio da verificare; "verificato" = con fonte. Catalogo in build_models.yaml, pesi in build.yaml.</p></div>`;
 }
 function partSheet(c) {
   const ok = c.best && c.best.price <= c.budget;
