@@ -108,7 +108,8 @@ nav.tabbar .brand { display: none; }
 
 /* ---------------- riepilogo in cima ---------------- */
 .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
-.summary .card { padding: 14px; }
+.summary .card { padding: 14px; text-align: left; font: inherit; color: inherit; border: 2px solid transparent; cursor: pointer; }
+.summary .card[aria-pressed="true"] { border-color: var(--primary); }
 .summary b { display: block; font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
 .summary span { font-size: 12px; color: var(--muted); font-weight: 600; }
 .summary .live b { color: var(--deal); }
@@ -391,6 +392,7 @@ const hiddenReason = l => { const w = watches.find(x => x.id === l.watch_id);
   if (w && !stillValid(w, l.title)) return "Non passa più i filtri";
   return null; };
 let showHidden = false;
+let quick = null;   /* filtro dai riquadri in alto: "24h" o "hot" */
 const skeleton = (n = 3) => Array.from({ length: n }, () => `<div class="skeleton" aria-hidden="true"></div>`).join("");
 function fail(e) { view.innerHTML = `<div class="err-box" role="alert">${esc(e.message || e)}<br><span class="note">Controlla la connessione e ricarica la pagina.</span></div>`; }
 async function loadWatches() { const { data, error } = await sb.from("watches").select("*").order("id"); if (error) throw error; return (watches = data || []); }
@@ -456,15 +458,20 @@ async function pageAnnunci(filter) {
   const all = data, hiddenCount = all.filter(l => hiddenReason(l)).length;
   $("#hid").textContent = `Nascosti (${hiddenCount})`;
   data = all.filter(l => showHidden ? hiddenReason(l) : !hiddenReason(l));
-  const today = data.filter(l => Date.now() - new Date(l.notified_at) < 864e5).length;
-  const hot = data.filter(l => dealInfo(l.market).hot).length;
+  const is24 = l => Date.now() - new Date(l.notified_at) < 864e5, isHot = l => dealInfo(l.market).hot;
+  const today = data.filter(is24).length, hot = data.filter(isHot).length;
   const alive = st.data && Date.now() - new Date(st.data.updated_at) < 40 * 60000;
-  $("#sum").innerHTML = `<div class="card"><b class="num">${today}</b><span>ultime 24 ore</span></div>
-    <div class="card"><b class="num">${hot}</b><span>🔥 occasioni</span></div>
+  $("#sum").innerHTML = `<button type="button" class="card" data-q="24h" aria-pressed="${quick === "24h"}"><b class="num">${today}</b><span>ultime 24 ore</span></button>
+    <button type="button" class="card" data-q="hot" aria-pressed="${quick === "hot"}"><b class="num">${hot}</b><span>🔥 occasioni</span></button>
     <a class="card ${alive ? "live" : "off"}" href="#stato"><b>${alive ? "Attivo" : "Fermo"}</b><span>DonVasco sul PC</span></a>`;
+  $("#sum").onclick = e => { const b = e.target.closest("[data-q]"); if (!b) return;
+    quick = quick === b.dataset.q ? null : b.dataset.q; pageAnnunci(filter); };
+  if (quick === "24h") data = data.filter(is24);
+  if (quick === "hot") data = data.filter(isHot);
   const feed = $("#feed");
   if (!data.length) { feed.innerHTML = showHidden
     ? `<div class="card empty" style="grid-column:1/-1"><div class="big">🧹</div><b>Nessun annuncio nascosto</b>Qui finiscono quelli che rimuovi, quelli venduti o tolti dal sito e quelli che non passano più i filtri dell'avviso.</div>`
+    : quick ? `<div class="card empty" style="grid-column:1/-1"><div class="big">🔎</div><b>${quick === "hot" ? "Nessuna occasione 🔥 al momento" : "Niente nelle ultime 24 ore"}</b>Tocca di nuovo il riquadro in alto per vedere tutti gli annunci.</div>`
     : `<div class="card empty" style="grid-column:1/-1"><div class="big">🕵️</div><b>Ancora niente</b>DonVasco sta cercando. Appena trova un annuncio che passa i filtri, compare qui e su Telegram.</div>`; return; }
   feed.innerHTML = data.map(l => {
     const d = dealInfo(l.market), why = hiddenReason(l);
