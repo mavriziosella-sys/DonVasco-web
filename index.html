@@ -320,10 +320,22 @@ const buyerTotal = l => l.source === "vinted" ? Math.round((Number(l.price) * 1.
 /* ricontrolla un titolo con le regole ATTUALI dell'avviso (versione semplificata di quelle del PC) */
 const norm = t => String(t || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9€ ]/g, " ").replace(/\s+/g, " ").trim().replace(/\b(\d+) (tb|gb|mb|w|hz|mhz|mm)\b/g, "$1$2");
 const hasWord = (t, w) => new RegExp(`(^|[^a-z0-9])${norm(w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z0-9]|$)`).test(t);
+/* regola @oggetto (come filters.py): il nome dell'oggetto viene per primo, niente accessorio subito dopo */
+const LEAD_OK = new Set("sony console consola consolle konsole vendo vendesi vendita cedo nuova nuovo usata usato perfetta perfetto bellissima ottima ottimo la una mia offerta occasione urgente guasta guasto rotta rotto difettosa originale playstation play".split(" "));
+const NEXT_ACC = new Set("controller joystick joypad gamepad pad manette mando dualsense cover custodia custodie skin cuffie headset auricolari alimentatore stand base ventola telecomando camera gioco game juego jeu".split(" "));
+const leadOk = (title, terms) => { const t = norm(String(title).replace(/[+,&/]/g, " piu ")); let first = null;
+  for (const x of terms) { const m = new RegExp(`(^|[^a-z0-9])(${norm(x).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})([^a-z0-9]|$)`).exec(t);
+    if (m) { const st = m.index + m[1].length; if (!first || st < first.st) first = { st, en: st + m[2].length }; } }
+  if (!first) return true;
+  if (t.slice(0, first.st).split(" ").filter(Boolean).some(w => !LEAD_OK.has(w))) return false;
+  const nxt = t.slice(first.en).split(" ").filter(Boolean).slice(0, 3).find(w => !/^(\d+|pro|slim|fat|digital|edition)$/.test(w));
+  return !NEXT_ACC.has(nxt); };
 const stillValid = (w, title) => { const t = norm(title);
   if ((w.require_any || []).length && !w.require_any.some(x => hasWord(t, x))) return false;
   if ((w.require_also || []).some(g => !g.some(x => hasWord(t, x)))) return false;
-  return !(w.exclude || []).some(x => hasWord(t, x)); };
+  const ex = w.exclude || [];
+  if (ex.includes("@oggetto") && (w.require_any || []).length && !leadOk(title, w.require_any)) return false;
+  return !ex.filter(x => !x.startsWith("@")).some(x => hasWord(t, x)); };
 const shortName = n => String(n || "").replace(/^Build · /, "");
 const watchName = id => shortName((watches.find(w => w.id === id) || {}).name || `Avviso ${id}`);
 function toast(msg, err = false) {
