@@ -232,6 +232,8 @@ nav.tabbar .brand { display: none; }
 .toast { position: fixed; left: 50%; top: calc(14px + var(--safe-t)); transform: translateX(-50%); z-index: 60; max-width: min(92vw, 460px);
   background: var(--text); color: var(--bg); padding: 12px 18px; border-radius: 16px; font-weight: 700; font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
 .toast.err { background: var(--bad); color: #fff; }
+.toast button { margin-left: 12px; background: none; border: 0; color: inherit; font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }
+.lcard.hidden-item .photo { opacity: .55; }
 .err-box { padding: 16px; border-radius: 16px; background: color-mix(in srgb, var(--bad) 12%, transparent); color: var(--bad); font-weight: 600; }
 </style>
 </head>
@@ -252,6 +254,7 @@ nav.tabbar .brand { display: none; }
   <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
   <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></symbol>
   <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
   <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6 2h12M6 22h12M7 2c0 6 10 6 10 12v8M17 2c0 6-10 6-10 12v8"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
@@ -342,6 +345,20 @@ function toast(msg, err = false) {
   const t = document.createElement("div"); t.className = "toast" + (err ? " err" : ""); t.setAttribute("role", "status"); t.textContent = msg;
   document.body.appendChild(t); setTimeout(() => t.remove(), 3200);
 }
+/* avviso con un pulsante "Annulla" (5 secondi) */
+function toastUndo(msg, onUndo) {
+  const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status");
+  t.append(msg); const b = document.createElement("button"); b.type = "button"; b.textContent = "Annulla";
+  b.onclick = () => { t.remove(); onUndo(); }; t.append(b);
+  document.body.appendChild(t); setTimeout(() => t.remove(), 5000);
+}
+/* perché un annuncio è nascosto dal feed (null = visibile) */
+const hiddenReason = l => { const w = watches.find(x => x.id === l.watch_id);
+  if (l.feedback === "no") return "Rimosso da te";
+  if (l.gone_at) return "Non più disponibile";
+  if (w && !stillValid(w, l.title)) return "Non passa più i filtri";
+  return null; };
+let showHidden = false;
 const skeleton = (n = 3) => Array.from({ length: n }, () => `<div class="skeleton" aria-hidden="true"></div>`).join("");
 function fail(e) { view.innerHTML = `<div class="err-box" role="alert">${esc(e.message || e)}<br><span class="note">Controlla la connessione e ricarica la pagina.</span></div>`; }
 async function loadWatches() { const { data, error } = await sb.from("watches").select("*").order("id"); if (error) throw error; return (watches = data || []); }
@@ -397,11 +414,16 @@ async function pageAnnunci(filter) {
      <div class="chips" role="group" aria-label="Filtra per avviso">
        <a class="chip" href="#annunci" aria-pressed="${!wid}">Tutti</a>
        ${watches.map(w => `<a class="chip" href="#annunci/${w.id}" aria-pressed="${w.id === wid}">${esc(shortName(w.name))}</a>`).join("")}
+       <button class="chip" type="button" id="hid" aria-pressed="${showHidden}">Nascosti</button>
      </div><div class="feed" id="feed">${skeleton(3)}</div>`;
+  $("#hid").onclick = () => { showHidden = !showHidden; pageAnnunci(filter); };
   let q = sb.from("listings").select("*").order("notified_at", { ascending: false }).limit(80);
   if (wid) q = q.eq("watch_id", wid);
-  const [{ data, error }, st] = await Promise.all([q, sb.from("status").select("updated_at").eq("id", 1).maybeSingle()]);
+  let [{ data, error }, st] = await Promise.all([q, sb.from("status").select("updated_at").eq("id", 1).maybeSingle()]);
   if (error) throw error;
+  const all = data, hiddenCount = all.filter(l => hiddenReason(l)).length;
+  $("#hid").textContent = `Nascosti (${hiddenCount})`;
+  data = all.filter(l => showHidden ? hiddenReason(l) : !hiddenReason(l));
   const today = data.filter(l => Date.now() - new Date(l.notified_at) < 864e5).length;
   const hot = data.filter(l => dealInfo(l.market).hot).length;
   const alive = st.data && Date.now() - new Date(st.data.updated_at) < 15 * 60000;
@@ -409,10 +431,12 @@ async function pageAnnunci(filter) {
     <div class="card"><b class="num">${hot}</b><span>🔥 occasioni</span></div>
     <a class="card ${alive ? "live" : "off"}" href="#stato"><b>${alive ? "Attivo" : "Fermo"}</b><span>DonVasco sul PC</span></a>`;
   const feed = $("#feed");
-  if (!data.length) { feed.innerHTML = `<div class="card empty" style="grid-column:1/-1"><div class="big">🕵️</div><b>Ancora niente</b>DonVasco sta cercando. Appena trova un annuncio che passa i filtri, compare qui e su Telegram.</div>`; return; }
+  if (!data.length) { feed.innerHTML = showHidden
+    ? `<div class="card empty" style="grid-column:1/-1"><div class="big">🧹</div><b>Nessun annuncio nascosto</b>Qui finiscono quelli che rimuovi, quelli venduti o tolti dal sito e quelli che non passano più i filtri dell'avviso.</div>`
+    : `<div class="card empty" style="grid-column:1/-1"><div class="big">🕵️</div><b>Ancora niente</b>DonVasco sta cercando. Appena trova un annuncio che passa i filtri, compare qui e su Telegram.</div>`; return; }
   feed.innerHTML = data.map(l => {
-    const d = dealInfo(l.market);
-    return `<article class="card lcard${Date.now() - new Date(l.notified_at) < 5 * 60000 ? " new" : ""}">
+    const d = dealInfo(l.market), why = hiddenReason(l);
+    return `<article class="card lcard${why ? " hidden-item" : ""}${Date.now() - new Date(l.notified_at) < 5 * 60000 ? " new" : ""}" data-card="${l.id}">
       <a class="photo" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener" aria-label="Apri l'annuncio ${esc(l.title)}">
         ${l.image ? `<img src="${esc(safeUrl(l.image))}" alt="" loading="lazy">` : `<span class="ph">${icon("img")}</span>`}
         <span class="src">${esc(l.source)}</span>
@@ -420,6 +444,7 @@ async function pageAnnunci(filter) {
       </a>
       <div class="body">
         <div class="title">${esc(l.title)}</div>
+        ${why ? `<div><span class="badge warn">${esc(why)}</span></div>` : ""}
         ${d.diff != null ? `<div><span class="badge ${d.cls}">${d.hot ? "🔥 " : ""}${d.diff > 0 ? "+" : ""}${d.diff}% sul mercato</span>
           ${d.median ? `<span class="note">&nbsp;mediana ${esc(d.median)} €</span>` : ""}</div>` : ""}
         ${(n => n ? `<div><span class="badge ${n.cls}">${esc(n.text)}</span></div>` : "")(newInfo(l.market))}
@@ -429,12 +454,33 @@ async function pageAnnunci(filter) {
           <a class="btn primary" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">Apri annuncio ${icon("ext")}</a>
           <button class="btn fb" data-cmp="${l.id}" aria-label="Confronta col prezzo del nuovo">${icon("tag")}</button>
           <button class="btn fb" data-fb="ok" data-id="${l.id}" aria-pressed="${l.feedback === "ok"}" aria-label="Annuncio utile">${icon("up")}</button>
-          <button class="btn fb" data-fb="no" data-id="${l.id}" aria-pressed="${l.feedback === "no"}" aria-label="Annuncio sbagliato, da filtrare">${icon("down")}</button>
+          ${l.feedback === "no"
+            ? `<button class="btn fb" data-restore="${l.id}" aria-label="Rimetti nel feed" title="Rimetti nel feed">↩</button>`
+            : `<button class="btn fb" data-rm="${l.id}" aria-label="Non mi interessa: rimuovi dal feed e da Telegram">${icon("trash")}</button>`}
         </div>
       </div></article>`; }).join("");
+  const setFb = (id, fb) => sb.from("listings").update({ feedback: fb }).eq("id", id);
   feed.onclick = async e => {
     const c = e.target.closest("button[data-cmp]");
     if (c) return compareSheet(data.find(x => String(x.id) === c.dataset.cmp));
+    const rm = e.target.closest("button[data-rm]");
+    if (rm) {
+      const { error } = await setFb(rm.dataset.rm, "no");
+      if (error) return toast("Non rimosso: " + error.message, true);
+      const card = feed.querySelector(`[data-card="${rm.dataset.rm}"]`); card && card.remove();
+      $("#hid").textContent = `Nascosti (${hiddenCount + 1})`;
+      return toastUndo("Rimosso. Sparisce anche da Telegram al prossimo giro del PC.", async () => {
+        const { error: e2 } = await setFb(rm.dataset.rm, null);
+        if (e2) return toast("Non ripristinato: " + e2.message, true);
+        pageAnnunci(filter);
+      });
+    }
+    const rs = e.target.closest("button[data-restore]");
+    if (rs) {
+      const { error } = await setFb(rs.dataset.restore, null);
+      if (error) return toast("Non ripristinato: " + error.message, true);
+      toast("Rimesso nel feed"); return pageAnnunci(filter);
+    }
     const b = e.target.closest("button[data-fb]"); if (!b) return;
     const on = b.getAttribute("aria-pressed") !== "true";
     const { error } = await sb.from("listings").update({ feedback: on ? b.dataset.fb : null }).eq("id", b.dataset.id);
