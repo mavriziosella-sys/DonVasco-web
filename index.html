@@ -75,6 +75,8 @@ nav.tabbar .brand { display: none; }
 .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); }
 .chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 18px 10px; margin: 0 -18px 8px; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
+/* su schermi larghi (mouse, niente scorrimento orizzontale) i filtri vanno a capo */
+@media (min-width: 700px) { .chips { flex-wrap: wrap; overflow-x: visible; } }
 .chip { flex: none; border: 1px solid var(--line); background: var(--card); padding: 8px 14px; border-radius: 999px;
   font-size: 14px; font-weight: 700; color: var(--muted); white-space: nowrap; }
 .chip[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: transparent; }
@@ -354,8 +356,10 @@ function toastUndo(msg, onUndo) {
   document.body.appendChild(t); setTimeout(() => t.remove(), 5000);
 }
 /* perché un annuncio è nascosto dal feed (null = visibile) */
+const SHOP_SOURCES = ["idealo", "trovaprezzi"];   /* prezzi del nuovo da negozio: riferimento, non occasioni */
 const hiddenReason = l => { const w = watches.find(x => x.id === l.watch_id);
   if (l.feedback === "no") return "Rimosso da te";
+  if (SHOP_SOURCES.includes(l.source)) return "Prezzo del nuovo da negozio (riferimento)";
   if (l.gone_at) return "Non più disponibile";
   if (w && !stillValid(w, l.title)) return "Non passa più i filtri";
   return null; };
@@ -427,7 +431,7 @@ async function pageAnnunci(filter) {
   data = all.filter(l => showHidden ? hiddenReason(l) : !hiddenReason(l));
   const today = data.filter(l => Date.now() - new Date(l.notified_at) < 864e5).length;
   const hot = data.filter(l => dealInfo(l.market).hot).length;
-  const alive = st.data && Date.now() - new Date(st.data.updated_at) < 15 * 60000;
+  const alive = st.data && Date.now() - new Date(st.data.updated_at) < 40 * 60000;
   $("#sum").innerHTML = `<div class="card"><b class="num">${today}</b><span>ultime 24 ore</span></div>
     <div class="card"><b class="num">${hot}</b><span>🔥 occasioni</span></div>
     <a class="card ${alive ? "live" : "off"}" href="#stato"><b>${alive ? "Attivo" : "Fermo"}</b><span>DonVasco sul PC</span></a>`;
@@ -817,7 +821,7 @@ async function pageStato() {
   view.innerHTML = topbar("Stato", "") + skeleton(2);
   const { data, error } = await sb.from("status").select("*").eq("id", 1).maybeSingle();
   if (error) throw error;
-  const alive = data && Date.now() - new Date(data.updated_at) < 15 * 60000;
+  const alive = data && Date.now() - new Date(data.updated_at) < 40 * 60000;
   const spent = Number((data && data.apify_spent) || 0), budget = Number((data && data.apify_budget) || 4);
   view.innerHTML = topbar("Stato", data ? `Ultimo segnale ${ago(data.updated_at)}` : "", `<button class="icon-btn" id="out" aria-label="Esci">${icon("logout")}</button>`) +
     (!data ? `<div class="card empty"><div class="big">🔌</div><b>Nessun segnale dal PC</b>Avvia DonVasco con <code>py main.py</code> e compila la sezione supabase di config.yaml.</div>` : `
