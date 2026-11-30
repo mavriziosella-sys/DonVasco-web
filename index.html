@@ -832,6 +832,7 @@ function adviceHtml(c) {
   const parts = [];
   if (k.influenza) parts.push(`<div class="card hint">🔗 ${esc(k.influenza)}</div>`);
   if (k.compatibilita) parts.push(`<div class="card hint warn">⚠️ ${esc(k.compatibilita)}</div>`);
+  if (k.avviso) parts.push(`<div class="card hint">ℹ️ ${esc(k.avviso)}</div>`);
   if (k.consigliato) parts.push(candCard(k.consigliato, "Consigliato", "rec"));
   else parts.push(`<div class="card empty" style="padding:18px"><b>Nessun annuncio consigliabile</b>Ci sono solo modelli da verificare, sconsigliati o sopra il budget.</div>`);
   if (k.fuori_budget) parts.push(candCard(k.fuori_budget, "Fuori budget", "alt"));
