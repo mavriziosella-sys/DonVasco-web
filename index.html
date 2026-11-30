@@ -311,6 +311,13 @@ const dealInfo = market => {
   const med = (m.match(/mediana ([\d.,]+)/) || [])[1];
   return { cls, diff: d != null ? Number(d) : null, median: med, hot: /🔥/.test(m) };
 };
+/* ricontrolla un titolo con le regole ATTUALI dell'avviso (versione semplificata di quelle del PC) */
+const norm = t => String(t || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9€ ]/g, " ").replace(/\s+/g, " ").trim();
+const hasWord = (t, w) => new RegExp(`(^|[^a-z0-9])${norm(w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z0-9]|$)`).test(t);
+const stillValid = (w, title) => { const t = norm(title);
+  if ((w.require_any || []).length && !w.require_any.some(x => hasWord(t, x))) return false;
+  if ((w.require_also || []).some(g => !g.some(x => hasWord(t, x)))) return false;
+  return !(w.exclude || []).some(x => hasWord(t, x)); };
 const shortName = n => String(n || "").replace(/^Build · /, "");
 const watchName = id => shortName((watches.find(w => w.id === id) || {}).name || `Avviso ${id}`);
 function toast(msg, err = false) {
@@ -510,6 +517,7 @@ async function pageMercato(arg) {
       .gte("seen_at", since).order("seen_at").limit(5000);
     if (error) throw error;
     const w = watches.find(x => x.id === wid) || {};
+    data.splice(0, data.length, ...data.filter(r => stillValid(w, r.title)));   // regole cambiate dopo: storico ripulito
     const vals = clean(data.map(r => Number(r.price)));
     if (chart) { chart.destroy(); chart = null; }
     $("#cc").classList.toggle("hidden", vals.length < 5);
