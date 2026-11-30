@@ -342,6 +342,12 @@ const stillValid = (w, title) => { const t = norm(title);
   const ex = w.exclude || [];
   if (ex.includes("@oggetto") && (w.require_any || []).length && !leadOk(title, w.require_any)) return false;
   return !ex.filter(x => !x.startsWith("@")).some(x => hasWord(t, x)); };
+/* "asta: chiude tra 2 h 15 min (18:40)" */
+const endsIn = iso => { const t = new Date(iso); if (isNaN(t)) return "asta";
+  const m = Math.round((t - Date.now()) / 60000);
+  if (m < 0) return "asta chiusa";
+  const hhmm = t.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+  return `asta: chiude tra ${m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`} (${hhmm})`; };
 const shortName = n => String(n || "").replace(/^Build · /, "");
 const watchName = id => shortName((watches.find(w => w.id === id) || {}).name || `Avviso ${id}`);
 function toast(msg, err = false) {
@@ -454,7 +460,7 @@ async function pageAnnunci(filter) {
           ${d.median ? `<span class="note">&nbsp;mediana ${esc(d.median)} €</span>` : ""}</div>` : ""}
         ${(n => n ? `<div><span class="badge ${n.cls}">${esc(n.text)}</span></div>` : "")(newInfo(l.market))}
         <div class="meta"><span>${icon("radar")}${esc(watchName(l.watch_id))}</span>${l.location ? `<span>${icon("pin")}${esc(l.location)}</span>` : ""}<span>${icon("clock")}${ago(l.notified_at)}</span>
-          ${l.is_auction ? `<span>⏱ asta ${esc(l.auction_end || "")}</span>` : ""}</div>
+          ${l.is_auction ? `<span>⏱ ${esc(endsIn(l.auction_end))}</span>` : ""}</div>
         <div class="actions">
           <a class="btn primary" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">Apri annuncio ${icon("ext")}</a>
           <button class="btn fb" data-cmp="${l.id}" aria-label="Confronta col prezzo del nuovo">${icon("tag")}</button>
