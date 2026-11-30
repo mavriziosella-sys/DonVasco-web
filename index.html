@@ -279,6 +279,8 @@ nav.tabbar .brand { display: none; }
 .cand .score td small { display: block; color: var(--muted); font-size: 12px; line-height: 1.35; }
 .cand .score tr.tot td { border-top: 1px solid var(--line); font-weight: 800; }
 .cand .badge { margin-left: 4px; }
+.card.hint { padding: 12px 14px; margin-bottom: 10px; font-size: 14px; line-height: 1.4; }
+.card.hint.warn { box-shadow: inset 4px 0 0 var(--warn), var(--shadow); }
 .cand .facts { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 8px 0 0; font-size: 13px; }
 .cand .facts dt { color: var(--muted); font-weight: 600; }
 .cand .facts dd { margin: 0; overflow-wrap: anywhere; }
@@ -771,11 +773,11 @@ async function pageBuild() {
         <div class="mark top" style="left:${pos(soglia)}%"><span>soglia ${eur(soglia)}</span></div>
         <div class="mark end" style="left:${pos(ref)}%"><span>preassemblato ${eur(ref)}</span></div>
       </div>
-      <p class="note">${okCount} pezzi su ${b.componenti.length} trovati entro il budget.${t.consigliato_completo ? (t.validato ? ` Con i pezzi consigliati (rischio e qualità) il totale è ${eur(t.consigliato)}.` : ` Con i pezzi consigliati sarebbe ${eur(t.consigliato)}, ma è provvisorio: modello non riconosciuto per ${(t.provvisori || []).map(shortName).join(", ")}.`) : ""}${t.median ? ` Con i prezzi tipici sarebbe ${eur(t.median)}.` : ""}</p>
+      <p class="note">${okCount} pezzi su ${b.componenti.length} trovati entro il budget.${t.consigliato_completo ? (t.validato ? ` Con i pezzi consigliati (rischio e qualità) il totale è ${eur(t.consigliato)}.` : ` Con i pezzi consigliati sarebbe ${eur(t.consigliato)}, ma è provvisorio: da verificare ${(t.provvisori || []).map(shortName).join(", ")} (modello non riconosciuto o compatibilità).`) : ""}${t.median ? ` Con i prezzi tipici sarebbe ${eur(t.median)}.` : ""}</p>
     </section>
     <div class="section-title">Pezzi <span class="note" style="font-weight:600">tocca per dettagli e budget</span></div>
     <div class="parts" id="parts">${b.componenti.map((c, i) => { const ok = c.best && c.best.price <= c.budget, r = recOf(c);
-      const sub = r ? `👉 ${r.stato === "verificato" ? "" : `[${esc((STATO[r.stato] || [r.stato])[0])}] `}${esc(r.source)} · ${esc(r.title || "")}${r.key !== (c.best && c.best.key) ? ` · più basso ${eur(c.best.price)}` : ""}`
+      const sub = r ? `${c.consiglio.influenza ? "🔗 " : ""}${c.consiglio.compatibilita ? "⚠️ " : ""}👉 ${r.stato === "verificato" ? "" : `[${esc((STATO[r.stato] || [r.stato])[0])}] `}${esc(r.source)} · ${esc(r.title || "")}${r.key !== (c.best && c.best.key) ? ` · più basso ${eur(c.best.price)}` : ""}`
         : c.consiglio && c.best ? `⚠️ nessun annuncio consigliabile · più basso ${esc(c.best.source)}` : c.best ? `${esc(c.best.source)} · ${esc(c.best.title || "")}` : "nessun prezzo negli ultimi 7 giorni";
       return `<button class="card part" data-i="${i}" style="border:0;width:100%;text-align:left">
       <span class="ico ${ok ? "ok" : ""}">${icon(c.best ? (ok ? "check" : "chart") : "hourglass")}</span>
@@ -828,10 +830,12 @@ function candCard(x, label, cls) {
 function adviceHtml(c) {
   const k = c.consiglio; if (!k) return "";
   const parts = [];
+  if (k.influenza) parts.push(`<div class="card hint">🔗 ${esc(k.influenza)}</div>`);
+  if (k.compatibilita) parts.push(`<div class="card hint warn">⚠️ ${esc(k.compatibilita)}</div>`);
   if (k.consigliato) parts.push(candCard(k.consigliato, "Consigliato", "rec"));
   else parts.push(`<div class="card empty" style="padding:18px"><b>Nessun annuncio consigliabile</b>Ci sono solo modelli da verificare, sconsigliati o sopra il budget.</div>`);
   if (k.fuori_budget) parts.push(candCard(k.fuori_budget, "Fuori budget", "alt"));
-  if ((k.alternative || []).length) parts.push(`<div class="section-title" style="margin:14px 0 8px">Alternative</div>` + k.alternative.map(a => candCard(a, "Alternativa", "alt")).join(""));
+  if ((k.alternative || []).length) parts.push(`<div class="section-title" style="margin:14px 0 8px">Alternative</div>` + k.alternative.map(a => candCard(a, a.escluso_dalla_combinazione ? "Escluso da questa combinazione" : "Alternativa", "alt")).join(""));
   if ((k.esclusi || []).length) parts.push(`<div class="section-title" style="margin:14px 0 8px">Non consigliabili</div>` + k.esclusi.map(a => candCard(a, (STATO[a.stato] || [""])[0].replace(/^./, m => m.toUpperCase()), "bad")).join(""));
   return `<div class="advice">${parts.join("")}<p class="note" style="margin:8px 0 14px">Vince il punteggio di convenienza più basso: prezzo + rischio dell'offerta − valore della qualità utile alla build (oltre il "sufficiente" vale poco). "Stima" = giudizio da verificare; "verificato" = con fonte. Catalogo in build_models.yaml, pesi in build.yaml.</p></div>`;
 }
