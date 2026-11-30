@@ -3,151 +3,284 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1F2A44">
+<meta name="theme-color" content="#0E1322" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F4F6FB" media="(prefers-color-scheme: light)">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="DonVasco">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>DonVasco</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 <script src="config.js"></script>
 <style>
-  :root {
-    --ink: #1F2A44; --ground: #EEF1F5; --surface: #FFFFFF; --deal: #0E7C66;
-    --warn: #C98A12; --muted: #5F6B85; --line: #D6DCE6; --bad: #B3261E;
-    --display: "Barlow Condensed", "Arial Narrow", sans-serif;
-    --text: "Atkinson Hyperlegible", system-ui, sans-serif;
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.5 var(--text); }
-  a { color: var(--ink); }
-  button, input, select, textarea { font: inherit; color: inherit; }
-  :focus-visible { outline: 3px solid var(--deal); outline-offset: 2px; }
-  main:focus, main:focus-visible { outline: none; }
-  .hidden { display: none !important; }
+:root {
+  --bg: #F4F6FB; --bg2: #E9EDF5; --card: #FFFFFF; --card2: #F7F8FC; --text: #121829; --muted: #69728A;
+  --line: rgba(18,24,41,.08); --primary: #5B6CFF; --primary-ink: #FFFFFF; --deal: #10B37F; --warn: #E89B1C;
+  --bad: #E5484D; --glass: rgba(255,255,255,.72); --shadow: 0 1px 2px rgba(18,24,41,.04), 0 8px 24px rgba(18,24,41,.06);
+  --radius: 20px; --radius-s: 12px;
+  --font: "Manrope", system-ui, -apple-system, sans-serif;
+  --safe-b: env(safe-area-inset-bottom); --safe-t: env(safe-area-inset-top);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0E1322; --bg2: #141B2E; --card: #182036; --card2: #1E2742; --text: #EEF1FA; --muted: #8E98B3;
+    --line: rgba(255,255,255,.07); --primary: #7C8BFF; --deal: #2DD4A0; --warn: #F5B544; --bad: #FF6B6F;
+    --glass: rgba(14,19,34,.72); --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 30px rgba(0,0,0,.28); }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 500 16px/1.45 var(--font); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; border-radius: 8px; }
+main:focus { outline: none; }
+.hidden { display: none !important; }
+.num { font-variant-numeric: tabular-nums; }
+svg.i { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
-  /* --- struttura --- */
-  .app { display: grid; grid-template-columns: 1fr; min-height: 100dvh; }
-  nav.tabs { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: var(--ink);
-    padding-bottom: env(safe-area-inset-bottom); z-index: 10; }
-  nav.tabs a { flex: 1; text-align: center; color: #C9D2E3; text-decoration: none; padding: 10px 2px 8px;
-    font: 600 15px/1.1 var(--display); letter-spacing: .02em; }
-  nav.tabs a[aria-current="page"] { color: #fff; box-shadow: inset 0 3px 0 var(--deal); }
-  main { padding: 18px 16px 96px; max-width: 760px; width: 100%; }
-  header.page { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 4px 0 14px; }
-  h1 { font: 700 34px/1 var(--display); margin: 0; }
-  h2 { font: 600 22px/1.1 var(--display); margin: 22px 0 8px; }
-  .sub { color: var(--muted); font-size: 14px; }
-  @media (min-width: 900px) {
-    .app { grid-template-columns: 200px 1fr; }
-    nav.tabs { position: sticky; top: 0; height: 100dvh; flex-direction: column; justify-content: flex-start; padding: 22px 0; }
-    nav.tabs a { text-align: left; padding: 12px 24px; font-size: 19px; flex: 0; }
-    nav.tabs a[aria-current="page"] { box-shadow: inset 4px 0 0 var(--deal); }
-    nav.tabs .brand { display: block; }
-    main { padding: 28px 40px 40px; }
-  }
-  nav.tabs .brand { display: none; color: #fff; font: 700 30px/1 var(--display); padding: 0 24px 22px; }
+/* ---------------- struttura ---------------- */
+.shell { min-height: 100dvh; }
+main { max-width: 760px; margin: 0 auto; padding: calc(var(--safe-t) + 18px) 18px calc(110px + var(--safe-b)); }
+.topbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 6px 0 18px; }
+.topbar h1 { font-size: 34px; line-height: 1.05; font-weight: 800; letter-spacing: -.02em; margin: 0; }
+.topbar p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+.icon-btn { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--card); color: var(--text);
+  display: grid; place-items: center; box-shadow: var(--shadow); }
+.icon-btn.primary { background: var(--primary); color: var(--primary-ink); }
 
-  /* --- cartellino del prezzo: l'elemento di DonVasco --- */
-  .tag { position: relative; display: inline-flex; align-items: center; gap: 6px; flex: none;
-    background: var(--ink); color: #fff; font: 700 22px/1 var(--display); padding: 7px 12px 7px 22px;
-    clip-path: polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%); }
-  .tag::before { content: ""; position: absolute; left: 9px; top: 50%; width: 6px; height: 6px; margin-top: -3px;
-    border-radius: 50%; background: var(--ground); }
-  .tag.deal { background: var(--deal); }
-  .tag.warn { background: var(--warn); }
-  .tag.small { font-size: 17px; padding: 5px 9px 5px 18px; clip-path: polygon(9px 0,100% 0,100% 100%,9px 100%,0 50%); }
-  .tag.small::before { left: 6px; width: 5px; height: 5px; margin-top: -2.5px; }
+nav.tabbar { position: fixed; left: 12px; right: 12px; bottom: calc(10px + var(--safe-b)); z-index: 20;
+  display: flex; justify-content: space-around; padding: 8px 6px; border-radius: 24px;
+  background: var(--glass); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: 0 10px 30px rgba(0,0,0,.18); border: 1px solid var(--line); }
+nav.tabbar a { flex: 1; display: grid; justify-items: center; gap: 2px; padding: 6px 0; border-radius: 16px;
+  color: var(--muted); font-size: 11px; font-weight: 700; transition: color .2s, background .2s; }
+nav.tabbar a[aria-current="page"] { color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, transparent); }
+nav.tabbar .brand { display: none; }
+@media (min-width: 960px) {
+  nav.tabbar { top: 16px; bottom: 16px; left: 16px; right: auto; width: 220px; flex-direction: column; justify-content: flex-start;
+    gap: 4px; padding: 20px 12px; }
+  nav.tabbar a { display: flex; align-items: center; gap: 12px; padding: 11px 14px; font-size: 15px; justify-items: start; flex: 0; }
+  nav.tabbar .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; padding: 4px 10px 18px; }
+  main { padding: 34px 40px 40px; margin-left: 252px; max-width: 900px; }
+}
+.logo { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, var(--primary), var(--deal));
+  display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 15px; }
 
-  /* --- feed annunci --- */
-  .feed { list-style: none; margin: 0; padding: 0; background: var(--surface); border-top: 2px solid var(--ink); }
-  .feed li { display: grid; grid-template-columns: 76px 1fr; gap: 12px; padding: 14px 12px; border-bottom: 1px solid var(--line); }
-  .feed img, .feed .noimg { width: 76px; height: 76px; object-fit: cover; background: var(--ground); }
-  .feed .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-  .feed .title { font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
-  .feed .meta { color: var(--muted); font-size: 14px; display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; }
-  .feed .market { font-size: 14px; margin-top: 6px; }
-  .feed .actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-  .feed .actions .btn.quiet { padding: 6px 9px; }
+/* ---------------- pezzi comuni ---------------- */
+.card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 18px 10px; margin: 0 -18px 8px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; border: 1px solid var(--line); background: var(--card); padding: 8px 14px; border-radius: 999px;
+  font-size: 14px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.chip[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: transparent; }
+.btn { border: 0; border-radius: 14px; padding: 12px 16px; font-weight: 700; font-size: 15px; display: inline-flex;
+  align-items: center; justify-content: center; gap: 8px; background: var(--card2); color: var(--text); }
+.btn.primary { background: var(--primary); color: var(--primary-ink); }
+.btn.danger { background: color-mix(in srgb, var(--bad) 14%, transparent); color: var(--bad); }
+.btn.block { width: 100%; }
+.btn svg.i { width: 18px; height: 18px; }
+.btn:active, .icon-btn:active, .chip:active { transform: scale(.97); }
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+.badge.deal { background: color-mix(in srgb, var(--deal) 16%, transparent); color: var(--deal); }
+.badge.warn { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
+.badge.plain { background: var(--card2); color: var(--muted); }
+.price { font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.empty { text-align: center; padding: 48px 24px; color: var(--muted); }
+.empty .big { font-size: 44px; margin-bottom: 6px; }
+.empty b { display: block; color: var(--text); font-size: 18px; margin-bottom: 4px; }
+.section-title { font-size: 20px; font-weight: 800; margin: 26px 0 12px; letter-spacing: -.01em; }
+.note { color: var(--muted); font-size: 13px; }
+.skeleton { background: linear-gradient(90deg, var(--card) 0%, var(--card2) 50%, var(--card) 100%); background-size: 200% 100%;
+  border-radius: var(--radius); min-height: 120px; margin-bottom: 14px; }
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton { animation: shimmer 1.2s infinite linear; }
+  .view-enter { animation: enter .28s ease-out; }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  @keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+}
 
-  .btn { border: 2px solid var(--ink); background: var(--surface); padding: 6px 12px; cursor: pointer; text-decoration: none;
-    display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; }
-  .btn.primary { background: var(--ink); color: #fff; }
-  .btn.quiet { border-color: var(--line); font-weight: 400; }
-  .btn.danger { border-color: var(--bad); color: var(--bad); }
-  .btn[aria-pressed="true"] { background: var(--ink); color: #fff; }
+/* ---------------- riepilogo in cima ---------------- */
+.summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+.summary .card { padding: 14px; }
+.summary b { display: block; font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
+.summary span { font-size: 12px; color: var(--muted); font-weight: 600; }
+.summary .live b { color: var(--deal); }
+.summary .off b { color: var(--bad); }
 
-  /* --- avvisi --- */
-  .watch { background: var(--surface); padding: 14px 14px; border-left: 6px solid var(--deal); margin-bottom: 10px; }
-  .watch.off { border-left-color: var(--line); opacity: .75; }
-  .watch .row { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
-  .watch .name { font: 600 22px/1.1 var(--display); }
-  .watch .rules { color: var(--muted); font-size: 14px; margin-top: 6px; }
-  form.edit { background: var(--surface); padding: 16px; border-top: 3px solid var(--ink); display: grid; gap: 12px; }
-  label { display: grid; gap: 4px; font-weight: 700; font-size: 14px; }
-  label small { font-weight: 400; color: var(--muted); }
-  input[type=text], input[type=number], input[type=email], input[type=password], select, textarea {
-    border: 2px solid var(--line); background: #fff; padding: 9px 10px; width: 100%; }
-  input:focus, select:focus, textarea:focus { border-color: var(--ink); outline: none; }
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .check { display: flex; gap: 8px; align-items: center; font-weight: 400; }
+/* ---------------- schede annuncio ---------------- */
+.feed { display: grid; gap: 14px; }
+@media (min-width: 700px) { .feed { grid-template-columns: 1fr 1fr; } }
+.lcard { overflow: hidden; display: flex; flex-direction: column; }
+.lcard .photo { position: relative; aspect-ratio: 16 / 10; background: var(--card2); display: block; }
+.lcard .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lcard .photo .ph { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
+.lcard .photo .ph svg { width: 40px; height: 40px; opacity: .5; }
+.lcard .pricetag { position: absolute; left: 12px; bottom: 12px; background: var(--glass); backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px); color: var(--text); padding: 6px 12px; border-radius: 12px; font-size: 22px; }
+.lcard .pricetag.deal { background: var(--deal); color: #fff; }
+.lcard .src { position: absolute; right: 12px; top: 12px; background: rgba(0,0,0,.55); color: #fff; padding: 4px 10px;
+  border-radius: 999px; font-size: 12px; font-weight: 700; text-transform: capitalize; }
+.lcard .body { padding: 14px 16px 16px; display: grid; gap: 8px; }
+.lcard .title { font-size: 16px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.lcard .meta { display: flex; flex-wrap: wrap; gap: 6px 12px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.lcard .meta span { display: inline-flex; align-items: center; gap: 4px; }
+.lcard .meta svg.i { width: 14px; height: 14px; }
+.lcard .actions { display: flex; gap: 8px; margin-top: 4px; }
+.lcard .actions .btn.primary { flex: 1; }
+.fb { width: 46px; padding: 0; height: 46px; border-radius: 14px; }
+.fb[aria-pressed="true"][data-fb="ok"] { background: color-mix(in srgb, var(--deal) 20%, transparent); color: var(--deal); }
+.fb[aria-pressed="true"][data-fb="no"] { background: color-mix(in srgb, var(--bad) 18%, transparent); color: var(--bad); }
+.lcard.new { box-shadow: 0 0 0 2px var(--deal), var(--shadow); }
 
-  /* --- mercato e build --- */
-  .stats { display: flex; flex-wrap: wrap; gap: 1px; margin: 10px 0; }
-  .stats div { flex: 1 1 30%; min-width: 105px; background: var(--surface); padding: 10px 12px; }
-  .stats b { display: block; font: 700 26px/1 var(--display); }
-  .stats span { color: var(--muted); font-size: 13px; line-height: 1.3; display: block; margin-top: 4px; }
-  .chartbox { background: var(--surface); padding: 12px; height: 300px; }
-  table { width: 100%; border-collapse: collapse; background: var(--surface); }
-  th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { font: 600 16px/1.2 var(--display); border-bottom: 2px solid var(--ink); }
-  td.num, th.num { text-align: right; white-space: nowrap; }
-  .verdict { padding: 14px 16px; margin: 14px 0; color: #fff; font: 600 22px/1.2 var(--display); }
-  .verdict.ok { background: var(--deal); } .verdict.mid { background: var(--warn); } .verdict.no { background: var(--bad); }
-  .note { color: var(--muted); font-size: 14px; }
-  .seg { display: inline-flex; border: 2px solid var(--ink); }
-  .seg button { border: 0; background: var(--surface); padding: 6px 12px; cursor: pointer; font-weight: 700; font-size: 14px; }
-  .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
-  .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-  .controls select { width: auto; min-width: 220px; flex: 1; }
+/* ---------------- avvisi ---------------- */
+.wlist { display: grid; gap: 12px; }
+.wcard { padding: 16px; display: grid; gap: 10px; transition: opacity .2s; }
+.wcard .head { display: flex; align-items: center; gap: 12px; }
+.wcard .head .name { flex: 1; font-weight: 800; font-size: 17px; line-height: 1.25; }
+.wcard .range { font-size: 14px; color: var(--muted); font-weight: 700; }
+.wcard .qs { display: flex; flex-wrap: wrap; gap: 6px; }
+.wcard .qs span { background: var(--card2); border-radius: 8px; padding: 3px 9px; font-size: 13px; font-weight: 600; }
+.wcard .links { display: flex; gap: 8px; }
+.wcard .links a { flex: 1; text-align: center; padding: 9px; border-radius: 12px; background: var(--card2); font-size: 13px; font-weight: 700; }
+.wcard.off { opacity: .55; }
+.switch { position: relative; width: 52px; height: 32px; flex: none; display: inline-block; }
+.switch input { opacity: 0; width: 100%; height: 100%; margin: 0; position: absolute; cursor: pointer; z-index: 1; }
+.switch span { position: absolute; inset: 0; border-radius: 999px; background: var(--bg2); transition: background .2s; pointer-events: none; }
+.switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%;
+  background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.25); transition: transform .2s; }
+.switch input:checked + span { background: var(--deal); }
+.switch input:checked + span::after { transform: translateX(20px); }
+.switch input:focus-visible + span { outline: 3px solid var(--primary); outline-offset: 2px; }
 
-  /* --- accesso --- */
-  .login { min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
-  .login form { width: min(380px, 100%); display: grid; gap: 14px; }
-  .login .wordmark { font: 700 64px/0.9 var(--display); margin: 0 0 4px; }
-  .msg { padding: 10px 12px; background: #FBEAE9; color: var(--bad); font-size: 14px; }
-  .empty { background: var(--surface); padding: 22px 16px; color: var(--muted); }
-  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; background: var(--deal); }
-  .dot.err { background: var(--bad); }
+/* ---------------- pannello dal basso ---------------- */
+.sheet-wrap { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; }
+.sheet { width: 100%; max-width: 620px; max-height: 92dvh; overflow-y: auto; background: var(--card);
+  border-radius: 26px 26px 0 0; padding: 10px 18px calc(24px + var(--safe-b)); }
+@media (min-width: 700px) { .sheet-wrap { align-items: center; } .sheet { border-radius: 26px; } }
+@media (prefers-reduced-motion: no-preference) { .sheet { animation: up .28s cubic-bezier(.2,.9,.3,1.1); } @keyframes up { from { transform: translateY(40px); opacity: 0; } } }
+.grabber { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 12px; }
+.sheet h2 { margin: 0 0 16px; font-size: 22px; font-weight: 800; }
+.form { display: grid; gap: 14px; }
+.field { display: grid; gap: 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.field input[type=text], .field input[type=number], .field input[type=email], .field input[type=password] {
+  border: 1px solid var(--line); background: var(--card2); border-radius: 14px; padding: 13px 14px; font-size: 16px; color: var(--text); width: 100%; }
+.field input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent); }
+.field small { font-weight: 500; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px;
+  background: var(--card2); border-radius: 14px; font-weight: 600; font-size: 15px; }
+
+/* ---------------- mercato ---------------- */
+.seg { display: inline-flex; background: var(--bg2); border-radius: 12px; padding: 3px; }
+.seg button { border: 0; background: transparent; padding: 8px 16px; border-radius: 10px; font-weight: 700; font-size: 14px; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+.select { appearance: none; -webkit-appearance: none; border: 0; background-color: var(--card); border-radius: 14px; padding: 13px 40px 13px 14px; font-weight: 700;
+  box-shadow: var(--shadow); width: 100%; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238E98B3' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 16px center; }
+.tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 14px 0; }
+@media (min-width: 700px) { .tiles { grid-template-columns: repeat(4, 1fr); } }
+.tile { padding: 14px 16px; }
+.tile b { display: block; font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
+.tile span { font-size: 12px; color: var(--muted); font-weight: 600; }
+.tile.hero { grid-column: 1 / -1; background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 55%, var(--deal))); color: #fff; }
+.tile.hero span { color: rgba(255,255,255,.85); }
+.tile.hero b { font-size: 34px; }
+.chartcard { padding: 14px; height: 320px; }
+.callout { display: flex; gap: 10px; padding: 14px 16px; border-radius: 16px; background: color-mix(in srgb, var(--warn) 14%, transparent); font-size: 14px; font-weight: 600; margin-bottom: 14px; }
+
+/* ---------------- build ---------------- */
+.gauge { padding: 18px 18px 10px; margin-bottom: 14px; }
+.gauge .total { font-size: 38px; font-weight: 800; letter-spacing: -.03em; }
+.gauge .verdict { font-weight: 700; margin-top: 2px; }
+.gauge .verdict.ok { color: var(--deal); } .gauge .verdict.mid { color: var(--warn); } .gauge .verdict.no { color: var(--bad); }
+.bar { position: relative; height: 12px; border-radius: 999px; background: var(--bg2); margin: 40px 0 36px; }
+.bar .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; }
+.bar .mark { position: absolute; top: -6px; bottom: -6px; width: 2px; background: var(--text); }
+.bar .mark span { position: absolute; top: 26px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; color: var(--muted); }
+.bar .mark.top span { top: -28px; transform: translateX(-100%); padding-right: 4px; }
+.bar .mark.end span { transform: translateX(-90%); }
+.parts { display: grid; gap: 10px; }
+.part { padding: 14px 16px; display: flex; align-items: center; gap: 14px; }
+.part .ico { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--card2); color: var(--muted); flex: none; }
+.part .ico.ok { background: color-mix(in srgb, var(--deal) 16%, transparent); color: var(--deal); }
+.part .txt { flex: 1; min-width: 0; }
+.part .txt b { display: block; font-size: 15px; }
+.part .txt span { font-size: 12px; color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.part .val { text-align: right; }
+.part .val .price { font-size: 18px; display: block; }
+.part .val span { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+/* ---------------- cerca / stato ---------------- */
+.searchbox { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 16px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); color: var(--muted); }
+.searchbox input { flex: 1; border: 0; background: transparent; padding: 10px 0; font-size: 17px; outline: none; min-width: 0; color: var(--text); }
+.statusrow { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+.statusrow + .statusrow { border-top: 1px solid var(--line); }
+.statusrow .nm { flex: 1; font-weight: 700; text-transform: capitalize; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--deal); box-shadow: 0 0 0 4px color-mix(in srgb, var(--deal) 20%, transparent); }
+.dot.err { background: var(--bad); box-shadow: 0 0 0 4px color-mix(in srgb, var(--bad) 20%, transparent); }
+
+/* ---------------- accesso e messaggi ---------------- */
+.login { min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
+.login .card { width: min(400px, 100%); padding: 28px 22px; }
+.login .logo { width: 56px; height: 56px; border-radius: 16px; font-size: 22px; margin-bottom: 16px; }
+.login h1 { margin: 0 0 4px; font-size: 30px; font-weight: 800; letter-spacing: -.02em; }
+.login p { color: var(--muted); margin: 0 0 22px; }
+.toast { position: fixed; left: 50%; top: calc(14px + var(--safe-t)); transform: translateX(-50%); z-index: 60; max-width: min(92vw, 460px);
+  background: var(--text); color: var(--bg); padding: 12px 18px; border-radius: 16px; font-weight: 700; font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+.toast.err { background: var(--bad); color: #fff; }
+.err-box { padding: 16px; border-radius: 16px; background: color-mix(in srgb, var(--bad) 12%, transparent); color: var(--bad); font-weight: 600; }
 </style>
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/><path d="M12 12l6-6"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M7 10v11M15 5.9 14 10h5.8a2 2 0 0 1 2 2.3l-1.4 7a2 2 0 0 1-2 1.7H7a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.8a2 2 0 0 0 1.8-1.1L15 2a3 3 0 0 1 3 3z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M17 14V3M9 18.1 10 14H4.2a2 2 0 0 1-2-2.3l1.4-7A2 2 0 0 1 5.6 3H17a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.8a2 2 0 0 0-1.8 1.1L9 22a3 3 0 0 1-3-3z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6 2h12M6 22h12M7 2c0 6 10 6 10 12v8M17 2c0 6-10 6-10 12v8"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+</svg>
+
 <section id="login" class="login hidden" aria-labelledby="login-title">
-  <form id="login-form">
-    <p class="wordmark" id="login-title">DonVasco</p>
-    <p class="sub">Scova le occasioni al posto tuo. Accedi con l'account creato su Supabase.</p>
-    <label>Email <input type="email" id="email" autocomplete="username" required></label>
-    <label>Password <input type="password" id="password" autocomplete="current-password" required></label>
-    <div id="login-msg" class="msg hidden" role="alert"></div>
-    <button class="btn primary" type="submit">Accedi</button>
+  <form id="login-form" class="card form">
+    <div><div class="logo" aria-hidden="true">DV</div>
+      <h1 id="login-title">DonVasco</h1>
+      <p>Le occasioni le scova lui. Accedi per vederle.</p></div>
+    <label class="field">Email <input type="email" id="email" autocomplete="username" required></label>
+    <label class="field">Password <input type="password" id="password" autocomplete="current-password" required></label>
+    <div id="login-msg" class="err-box hidden" role="alert"></div>
+    <button class="btn primary block" type="submit">Accedi</button>
   </form>
 </section>
 
-<div id="app" class="app hidden">
-  <nav class="tabs" aria-label="Sezioni">
-    <span class="brand">DonVasco</span>
-    <a href="#annunci">Annunci</a>
-    <a href="#avvisi">Avvisi</a>
-    <a href="#mercato">Mercato</a>
-    <a href="#build">Build</a>
-    <a href="#cerca">Cerca</a>
-    <a href="#stato">Stato</a>
+<div id="app" class="shell hidden">
+  <nav class="tabbar" aria-label="Sezioni">
+    <span class="brand"><span class="logo" aria-hidden="true">DV</span>DonVasco</span>
+    <a href="#annunci"><svg class="i"><use href="#i-bell"/></svg>Annunci</a>
+    <a href="#avvisi"><svg class="i"><use href="#i-radar"/></svg>Avvisi</a>
+    <a href="#mercato"><svg class="i"><use href="#i-chart"/></svg>Mercato</a>
+    <a href="#build"><svg class="i"><use href="#i-cpu"/></svg>Build</a>
+    <a href="#cerca"><svg class="i"><use href="#i-search"/></svg>Cerca</a>
+    <a href="#stato"><svg class="i"><use href="#i-pulse"/></svg>Stato</a>
   </nav>
   <main id="view" tabindex="-1"></main>
 </div>
+<div id="sheet-root"></div>
 
 <script>
 "use strict";
@@ -155,38 +288,42 @@ const cfg = window.DONVASCO || {};
 const sb = window.supabase.createClient(cfg.supabaseUrl || "https://invalid.local", cfg.supabaseAnonKey || "x");
 const $ = (s, el = document) => el.querySelector(s);
 const view = $("#view");
-let watches = [];
-let chart = null;
+let watches = [], chart = null, liveChannel = null;
 
-/* ---------- utilità ---------- */
+/* ---------------- utilità ---------------- */
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl = u => /^https?:\/\//i.test(u || "") ? u : "#";
+const icon = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
 const eur = n => { if (n == null) return "–"; const v = Number(n);
-  return v.toLocaleString("it-IT", Number.isInteger(v) ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "\u00a0€"; };
+  return v.toLocaleString("it-IT", Number.isInteger(v) ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €"; };
 const list = s => String(s || "").split(",").map(x => x.trim()).filter(Boolean);
-const ago = iso => {
-  const m = Math.round((Date.now() - new Date(iso)) / 60000);
-  if (m < 1) return "adesso"; if (m < 60) return `${m} min fa`;
-  const h = Math.round(m / 60); if (h < 24) return `${h} h fa`;
-  return new Date(iso).toLocaleDateString("it-IT", { day: "numeric", month: "short" });
-};
+const ago = iso => { const m = Math.round((Date.now() - new Date(iso)) / 60000);
+  if (m < 1) return "adesso"; if (m < 60) return `${m} min fa`; const h = Math.round(m / 60); if (h < 24) return `${h} h fa`;
+  return new Date(iso).toLocaleDateString("it-IT", { day: "numeric", month: "short" }); };
 const pct = (s, p) => { const k = (s.length - 1) * p / 100, lo = Math.floor(k), hi = Math.min(lo + 1, s.length - 1);
   return Math.round((s[lo] + (s[hi] - s[lo]) * (k - lo)) * 100) / 100; };
-const clean = vals => { const s = [...vals].sort((a, b) => a - b); if (s.length < 5) return s;
-  const m = pct(s, 50); return s.filter(v => v >= m * 0.25 && v <= m * 4); };
-const tagClass = market => /🔥|👍|sotto/.test(market || "") ? "deal" : /⚠️|sopra/.test(market || "") ? "warn" : "";
-const watchName = id => (watches.find(w => w.id === id) || {}).name || `Avviso ${id}`;
-async function loadWatches() {
-  const { data, error } = await sb.from("watches").select("*").order("id");
-  if (error) throw error; watches = data || []; return watches;
+const clean = vals => { const s = [...vals].sort((a, b) => a - b); if (s.length < 5) return s; const m = pct(s, 50);
+  return s.filter(v => v >= m * 0.25 && v <= m * 4); };
+const dealInfo = market => {
+  const m = String(market || ""); const d = (m.match(/questo è ([+-]?\d+)%/) || [])[1];
+  const cls = /🔥|👍|sotto/.test(m) ? "deal" : /⚠️|sopra/.test(m) ? "warn" : "plain";
+  const med = (m.match(/mediana ([\d.,]+)/) || [])[1];
+  return { cls, diff: d != null ? Number(d) : null, median: med, hot: /🔥/.test(m) };
+};
+const shortName = n => String(n || "").replace(/^Build · /, "");
+const watchName = id => shortName((watches.find(w => w.id === id) || {}).name || `Avviso ${id}`);
+function toast(msg, err = false) {
+  const t = document.createElement("div"); t.className = "toast" + (err ? " err" : ""); t.setAttribute("role", "status"); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 3200);
 }
-function fail(e) { view.innerHTML = `<div class="msg" role="alert">Errore: ${esc(e.message || e)}. Controlla la connessione e ricarica la pagina.</div>`; }
+const skeleton = (n = 3) => Array.from({ length: n }, () => `<div class="skeleton" aria-hidden="true"></div>`).join("");
+function fail(e) { view.innerHTML = `<div class="err-box" role="alert">${esc(e.message || e)}<br><span class="note">Controlla la connessione e ricarica la pagina.</span></div>`; }
+async function loadWatches() { const { data, error } = await sb.from("watches").select("*").order("id"); if (error) throw error; return (watches = data || []); }
 
-/* ---------- accesso ---------- */
+/* ---------------- accesso ---------------- */
 async function boot() {
   if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) {
-    document.body.innerHTML = `<main><h1>DonVasco</h1><p class="msg">Manca la configurazione: compila <code>config.js</code> con URL e chiave anon di Supabase.</p></main>`;
-    return;
+    document.body.innerHTML = `<main><div class="err-box">Manca la configurazione: compila <code>config.js</code> con URL e chiave Publishable di Supabase.</div></main>`; return;
   }
   const { data } = await sb.auth.getSession();
   data.session ? showApp() : showLogin();
@@ -195,258 +332,305 @@ function showLogin() { $("#app").classList.add("hidden"); $("#login").classList.
 async function showApp() {
   $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
   try { await loadWatches(); } catch (e) { return fail(e); }
-  route();
+  subscribeLive(); route();
 }
 $("#login-form").addEventListener("submit", async ev => {
-  ev.preventDefault();
-  const msg = $("#login-msg"); msg.classList.add("hidden");
+  ev.preventDefault(); const msg = $("#login-msg"); msg.classList.add("hidden");
   const { error } = await sb.auth.signInWithPassword({ email: $("#email").value, password: $("#password").value });
   if (error) { msg.textContent = "Email o password non corrette."; msg.classList.remove("hidden"); return; }
   showApp();
 });
 
-/* ---------- navigazione ---------- */
+/* annunci in tempo reale (se la tabella listings è nella publication supabase_realtime) */
+function subscribeLive() {
+  if (liveChannel || !sb.channel) return;
+  liveChannel = sb.channel("listings-live").on("postgres_changes", { event: "INSERT", schema: "public", table: "listings" }, p => {
+    toast(`Nuovo: ${p.new.title} · ${eur(p.new.price)}`);
+    if ((location.hash || "#annunci").startsWith("#annunci")) route();
+  }).subscribe();
+}
+
+/* ---------------- navigazione ---------------- */
 const pages = { annunci: pageAnnunci, avvisi: pageAvvisi, mercato: pageMercato, build: pageBuild, cerca: pageCerca, stato: pageStato };
 function route() {
   const [name, arg] = (location.hash.slice(1) || "annunci").split("/");
-  document.querySelectorAll("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.hash === "#" + name ? "page" : "false"));
+  document.querySelectorAll("nav.tabbar a").forEach(a => a.setAttribute("aria-current", a.hash === "#" + name ? "page" : "false"));
   if (chart) { chart.destroy(); chart = null; }
+  view.classList.remove("view-enter"); void view.offsetWidth; view.classList.add("view-enter");
   (pages[name] || pageAnnunci)(arg).catch(fail);
-  view.focus({ preventScroll: true });
+  view.focus({ preventScroll: true }); window.scrollTo({ top: 0 });
 }
 window.addEventListener("hashchange", route);
+const topbar = (title, sub, right = "") => `<header class="topbar"><div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ""}</div>${right}</header>`;
 
-/* ---------- Annunci ---------- */
+/* ---------------- Annunci ---------------- */
 async function pageAnnunci(filter) {
   const wid = filter ? Number(filter) : null;
-  view.innerHTML = `<header class="page"><h1>Annunci</h1><span class="sub">notificati da DonVasco</span></header>
-    <div class="controls"><select id="f" aria-label="Filtra per avviso"><option value="">Tutti gli avvisi</option>
-    ${watches.map(w => `<option value="${w.id}" ${w.id === wid ? "selected" : ""}>${esc(w.name)}</option>`).join("")}</select></div>
-    <ul class="feed" id="feed" aria-live="polite"><li class="empty">Carico…</li></ul>`;
-  $("#f").onchange = e => location.hash = e.target.value ? `annunci/${e.target.value}` : "annunci";
+  view.innerHTML = topbar("Annunci", "Le occasioni trovate per te") +
+    `<div class="summary" id="sum"></div>
+     <div class="chips" role="group" aria-label="Filtra per avviso">
+       <a class="chip" href="#annunci" aria-pressed="${!wid}">Tutti</a>
+       ${watches.map(w => `<a class="chip" href="#annunci/${w.id}" aria-pressed="${w.id === wid}">${esc(shortName(w.name))}</a>`).join("")}
+     </div><div class="feed" id="feed">${skeleton(3)}</div>`;
   let q = sb.from("listings").select("*").order("notified_at", { ascending: false }).limit(80);
   if (wid) q = q.eq("watch_id", wid);
-  const { data, error } = await q; if (error) throw error;
+  const [{ data, error }, st] = await Promise.all([q, sb.from("status").select("updated_at").eq("id", 1).maybeSingle()]);
+  if (error) throw error;
+  const today = data.filter(l => Date.now() - new Date(l.notified_at) < 864e5).length;
+  const hot = data.filter(l => dealInfo(l.market).hot).length;
+  const alive = st.data && Date.now() - new Date(st.data.updated_at) < 15 * 60000;
+  $("#sum").innerHTML = `<div class="card"><b class="num">${today}</b><span>ultime 24 ore</span></div>
+    <div class="card"><b class="num">${hot}</b><span>🔥 occasioni</span></div>
+    <a class="card ${alive ? "live" : "off"}" href="#stato"><b>${alive ? "Attivo" : "Fermo"}</b><span>DonVasco sul PC</span></a>`;
   const feed = $("#feed");
-  if (!data.length) { feed.innerHTML = `<li class="empty">Ancora nessun annuncio. Appena DonVasco ne trova uno che passa i filtri, compare qui e su Telegram.</li>`; return; }
-  feed.innerHTML = data.map(l => `<li>
-      ${l.image ? `<img src="${esc(safeUrl(l.image))}" alt="" loading="lazy">` : `<span class="noimg" aria-hidden="true"></span>`}
-      <div>
-        <div class="top"><span class="title">${esc(l.title)}</span><span class="tag small ${tagClass(l.market)}">${eur(l.price)}</span></div>
-        <div class="meta"><span>${esc(l.source)}</span>${l.location ? `<span>${esc(l.location)}</span>` : ""}<span>${ago(l.notified_at)}</span><span>${esc(watchName(l.watch_id))}</span>${l.is_auction ? `<span>asta, chiude ${esc(l.auction_end || "")}</span>` : ""}</div>
-        ${l.market ? `<div class="market">${esc(l.market)}</div>` : ""}
+  if (!data.length) { feed.innerHTML = `<div class="card empty" style="grid-column:1/-1"><div class="big">🕵️</div><b>Ancora niente</b>DonVasco sta cercando. Appena trova un annuncio che passa i filtri, compare qui e su Telegram.</div>`; return; }
+  feed.innerHTML = data.map(l => {
+    const d = dealInfo(l.market);
+    return `<article class="card lcard${Date.now() - new Date(l.notified_at) < 5 * 60000 ? " new" : ""}">
+      <a class="photo" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener" aria-label="Apri l'annuncio ${esc(l.title)}">
+        ${l.image ? `<img src="${esc(safeUrl(l.image))}" alt="" loading="lazy">` : `<span class="ph">${icon("img")}</span>`}
+        <span class="src">${esc(l.source)}</span>
+        <span class="pricetag price ${d.cls === "deal" ? "deal" : ""}">${eur(l.price)}</span>
+      </a>
+      <div class="body">
+        <div class="title">${esc(l.title)}</div>
+        ${d.diff != null ? `<div><span class="badge ${d.cls}">${d.hot ? "🔥 " : ""}${d.diff > 0 ? "+" : ""}${d.diff}% sul mercato</span>
+          ${d.median ? `<span class="note">&nbsp;mediana ${esc(d.median)} €</span>` : ""}</div>` : ""}
+        <div class="meta"><span>${icon("radar")}${esc(watchName(l.watch_id))}</span>${l.location ? `<span>${icon("pin")}${esc(l.location)}</span>` : ""}<span>${icon("clock")}${ago(l.notified_at)}</span>
+          ${l.is_auction ? `<span>⏱ asta ${esc(l.auction_end || "")}</span>` : ""}</div>
         <div class="actions">
-          <a class="btn primary" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">Apri l'annuncio</a>
-          <button class="btn quiet" data-fb="ok" data-id="${l.id}" aria-pressed="${l.feedback === "ok"}" aria-label="Annuncio utile" title="Utile">👍</button>
-          <button class="btn quiet" data-fb="no" data-id="${l.id}" aria-pressed="${l.feedback === "no"}" aria-label="Annuncio sbagliato, da filtrare" title="Sbagliato">👎</button>
+          <a class="btn primary" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">Apri annuncio ${icon("ext")}</a>
+          <button class="btn fb" data-fb="ok" data-id="${l.id}" aria-pressed="${l.feedback === "ok"}" aria-label="Annuncio utile">${icon("up")}</button>
+          <button class="btn fb" data-fb="no" data-id="${l.id}" aria-pressed="${l.feedback === "no"}" aria-label="Annuncio sbagliato, da filtrare">${icon("down")}</button>
         </div>
-      </div></li>`).join("");
+      </div></article>`; }).join("");
   feed.onclick = async e => {
     const b = e.target.closest("button[data-fb]"); if (!b) return;
     const on = b.getAttribute("aria-pressed") !== "true";
     const { error } = await sb.from("listings").update({ feedback: on ? b.dataset.fb : null }).eq("id", b.dataset.id);
-    if (error) return alert("Feedback non salvato: " + error.message);
+    if (error) return toast("Valutazione non salvata: " + error.message, true);
     b.parentElement.querySelectorAll("button[data-fb]").forEach(x => x.setAttribute("aria-pressed", "false"));
     b.setAttribute("aria-pressed", String(on));
+    toast(on ? (b.dataset.fb === "ok" ? "Segnato come utile" : "Segnato come sbagliato: servirà a tarare i filtri") : "Valutazione tolta");
   };
 }
 
-/* ---------- Avvisi ---------- */
+/* ---------------- Avvisi ---------------- */
 async function pageAvvisi(editId) {
+  const addBtn = `<button class="icon-btn primary" id="add" aria-label="Nuovo avviso">${icon("plus")}</button>`;
+  view.innerHTML = topbar("Avvisi", "Cosa DonVasco cerca per te", addBtn) + skeleton(3);
   await loadWatches();
-  if (editId) return editWatch(editId === "nuovo" ? null : watches.find(w => w.id === Number(editId)));
-  view.innerHTML = `<header class="page"><h1>Avvisi</h1><a class="btn primary" href="#avvisi/nuovo">Nuovo avviso</a></header>
-    ${watches.length ? "" : `<p class="empty">Nessun avviso. Creane uno: DonVasco comincia a cercare al giro successivo.</p>`}
-    <div id="ws">${watches.map(w => `<article class="watch ${w.active ? "" : "off"}">
-      <div class="row"><span class="name">${esc(w.name)}</span><span class="tag small">${eur(w.price_min)} – ${eur(w.price_max)}</span></div>
-      <div class="rules">Cerca: ${esc((w.queries || []).join(", "))}${(w.exclude || []).length ? `<br>Esclude: ${esc(w.exclude.join(", "))}` : ""}${w.exclude_broken ? "<br>Solo oggetti funzionanti" : ""}</div>
-      <div class="actions" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
-        <button class="btn" data-toggle="${w.id}">${w.active ? "Metti in pausa" : "Riattiva"}</button>
-        <a class="btn quiet" href="#avvisi/${w.id}">Modifica</a>
-        <a class="btn quiet" href="#mercato/${w.id}">Prezzi</a>
-        <a class="btn quiet" href="#annunci/${w.id}">Annunci</a>
-      </div></article>`).join("")}</div>`;
-  $("#ws").onclick = async e => {
-    const b = e.target.closest("button[data-toggle]"); if (!b) return;
-    const w = watches.find(x => x.id === Number(b.dataset.toggle));
-    const { error } = await sb.from("watches").update({ active: !w.active }).eq("id", w.id);
-    if (error) return alert("Non salvato: " + error.message);
-    pageAvvisi();
+  view.innerHTML = topbar("Avvisi", `${watches.filter(w => w.active).length} attivi su ${watches.length}`, addBtn) +
+    (watches.length ? `<div class="wlist" id="ws">${watches.map(w => `<article class="card wcard ${w.active ? "" : "off"}">
+      <div class="head"><span class="name">${esc(shortName(w.name))}</span>
+        <label class="switch" aria-label="Avviso attivo: ${esc(w.name)}"><input type="checkbox" data-toggle="${w.id}" ${w.active ? "checked" : ""}><span></span></label></div>
+      <div class="range num">${eur(w.price_min)} – ${eur(w.price_max)}${w.exclude_broken ? " · solo funzionanti" : ""}</div>
+      <div class="qs">${(w.queries || []).map(q => `<span>${esc(q)}</span>`).join("")}</div>
+      <div class="links"><a href="#annunci/${w.id}">Annunci</a><a href="#mercato/${w.id}">Prezzi</a><a href="#" data-edit="${w.id}">Modifica</a></div>
+    </article>`).join("")}</div>`
+    : `<div class="card empty"><div class="big">📡</div><b>Nessun avviso</b>Creane uno con il pulsante +.</div>`);
+  $("#add").onclick = () => editWatch(null);
+  const ws = $("#ws"); if (!ws) return;
+  ws.onchange = async e => {
+    const c = e.target.closest("input[data-toggle]"); if (!c) return;
+    const { error } = await sb.from("watches").update({ active: c.checked }).eq("id", c.dataset.toggle);
+    if (error) { c.checked = !c.checked; return toast("Non salvato: " + error.message, true); }
+    c.closest(".wcard").classList.toggle("off", !c.checked);
+    toast(c.checked ? "Avviso riattivato" : "Avviso in pausa");
   };
+  ws.onclick = e => { const a = e.target.closest("[data-edit]"); if (!a) return; e.preventDefault();
+    editWatch(watches.find(w => w.id === Number(a.dataset.edit))); };
+  if (editId) editWatch(editId === "nuovo" ? null : watches.find(w => w.id === Number(editId)));
 }
+function closeSheet() { $("#sheet-root").innerHTML = ""; }
 function editWatch(w) {
   const v = w || { name: "", queries: [], price_min: 0, price_max: 100, require_any: [], require_also: [], exclude: [],
-    exclude_buyers: true, exclude_broken: false, active: true, sources: ["tutte"] };
-  view.innerHTML = `<header class="page"><h1>${w ? "Modifica avviso" : "Nuovo avviso"}</h1><a class="btn quiet" href="#avvisi">Annulla</a></header>
-  <form class="edit" id="wf">
-    <label>Nome <input type="text" name="name" required value="${esc(v.name)}"></label>
-    <label>Cosa cercare <small>più ricerche separate da virgola, es. "rx 9070 xt, 9070xt"</small>
-      <input type="text" name="queries" required value="${esc((v.queries || []).join(", "))}"></label>
-    <div class="two">
-      <label>Prezzo minimo € <input type="number" name="price_min" min="0" step="1" value="${v.price_min}"></label>
-      <label>Prezzo massimo € <input type="number" name="price_max" min="0" step="1" value="${Math.min(v.price_max, 999999)}"></label>
-    </div>
-    <label>Il titolo deve contenere almeno una di queste <small>vuoto = nessun vincolo</small>
-      <input type="text" name="require_any" value="${esc((v.require_any || []).join(", "))}"></label>
-    <label>Escludi se il titolo contiene <input type="text" name="exclude" value="${esc((v.exclude || []).join(", "))}"></label>
-    <label class="check"><input type="checkbox" name="exclude_broken" ${v.exclude_broken ? "checked" : ""}> Solo oggetti funzionanti (scarta guasti e "per ricambi")</label>
-    <label class="check"><input type="checkbox" name="exclude_buyers" ${v.exclude_buyers ? "checked" : ""}> Scarta chi compra ("cerco", "compro", anche camuffati)</label>
-    <label class="check"><input type="checkbox" name="active" ${v.active ? "checked" : ""}> Attivo</label>
-    ${(v.require_also || []).length ? `<p class="note">Regole avanzate mantenute: ${esc(v.require_also.map(g => g.join("/")).join(" + "))}</p>` : ""}
-    <div id="wmsg" class="msg hidden" role="alert"></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <button class="btn primary" type="submit">${w ? "Salva modifiche" : "Crea avviso"}</button>
-      ${w ? `<button class="btn danger" type="button" id="del">Elimina avviso</button>` : ""}
-    </div>
-  </form>`;
+    exclude_buyers: true, exclude_broken: false, active: true };
+  $("#sheet-root").innerHTML = `<div class="sheet-wrap" id="sw"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t">
+    <div class="grabber"></div><h2 id="sh-t">${w ? "Modifica avviso" : "Nuovo avviso"}</h2>
+    <form class="form" id="wf">
+      <label class="field">Nome <input type="text" name="name" required value="${esc(v.name)}" placeholder="es. Monitor 27 QHD"></label>
+      <label class="field">Cosa cercare <small>più ricerche separate da virgola</small>
+        <input type="text" name="queries" required value="${esc((v.queries || []).join(", "))}" placeholder="es. rx 9070 xt, 9070xt"></label>
+      <div class="row2">
+        <label class="field">Da € <input type="number" name="price_min" min="0" step="1" inputmode="numeric" value="${v.price_min}"></label>
+        <label class="field">A € <input type="number" name="price_max" min="0" step="1" inputmode="numeric" value="${Math.min(v.price_max, 999999)}"></label>
+      </div>
+      <label class="field">Il titolo deve contenere una di queste <small>vuoto = nessun vincolo</small>
+        <input type="text" name="require_any" value="${esc((v.require_any || []).join(", "))}"></label>
+      <label class="field">Scarta se il titolo contiene <input type="text" name="exclude" value="${esc((v.exclude || []).join(", "))}" placeholder="es. scatola, cover, rotto"></label>
+      <label class="toggle-row">Solo oggetti funzionanti <span class="switch"><input type="checkbox" name="exclude_broken" ${v.exclude_broken ? "checked" : ""}><span></span></span></label>
+      <label class="toggle-row">Scarta chi compra ("cerco", "compro") <span class="switch"><input type="checkbox" name="exclude_buyers" ${v.exclude_buyers ? "checked" : ""}><span></span></span></label>
+      <label class="toggle-row">Attivo <span class="switch"><input type="checkbox" name="active" ${v.active ? "checked" : ""}><span></span></span></label>
+      ${(v.require_also || []).length ? `<p class="note">Regole avanzate mantenute: ${esc(v.require_also.map(g => g.slice(0, 4).join("/")).join(" + "))}</p>` : ""}
+      <button class="btn primary block" type="submit">${w ? "Salva modifiche" : "Crea avviso"}</button>
+      ${w ? `<button class="btn danger block" type="button" id="del">Elimina avviso</button>` : ""}
+      <button class="btn block" type="button" id="cancel">Annulla</button>
+    </form></div></div>`;
+  $("#sw").onclick = e => { if (e.target.id === "sw") closeSheet(); };
+  $("#cancel").onclick = closeSheet;
+  document.addEventListener("keydown", function esck(e) { if (e.key === "Escape") { closeSheet(); document.removeEventListener("keydown", esck); } });
+  $("#wf input").focus();
   $("#wf").onsubmit = async ev => {
-    ev.preventDefault();
-    const f = new FormData(ev.target);
+    ev.preventDefault(); const f = new FormData(ev.target);
     const row = { name: f.get("name").trim(), queries: list(f.get("queries")), price_min: Number(f.get("price_min") || 0),
       price_max: Number(f.get("price_max") || 999999), require_any: list(f.get("require_any")), exclude: list(f.get("exclude")),
       exclude_broken: f.has("exclude_broken"), exclude_buyers: f.has("exclude_buyers"), active: f.has("active") };
     if (row.price_min > row.price_max) [row.price_min, row.price_max] = [row.price_max, row.price_min];
-    const { error } = w ? await sb.from("watches").update(row).eq("id", w.id)
-                        : await sb.from("watches").insert({ ...row, sources: ["tutte"] });
-    if (error) { const m = $("#wmsg"); m.textContent = "Non salvato: " + error.message; m.classList.remove("hidden"); return; }
-    location.hash = "avvisi";
+    const { error } = w ? await sb.from("watches").update(row).eq("id", w.id) : await sb.from("watches").insert({ ...row, sources: ["tutte"] });
+    if (error) return toast("Non salvato: " + error.message, true);
+    closeSheet(); toast(w ? "Modifiche salvate: il PC le applica al prossimo giro" : "Avviso creato: DonVasco inizia a cercare al prossimo giro");
+    location.hash === "#avvisi" ? pageAvvisi() : (location.hash = "avvisi");
   };
   if (w) $("#del").onclick = async () => {
-    if (!confirm(`Eliminare "${w.name}"? Gli annunci già notificati restano, ma DonVasco smette di cercare.`)) return;
+    if (!confirm(`Eliminare "${w.name}"? Gli annunci già trovati restano.`)) return;
     const { error } = await sb.from("watches").delete().eq("id", w.id);
-    if (error) return alert("Non eliminato: " + error.message);
-    location.hash = "avvisi";
+    if (error) return toast("Non eliminato: " + error.message, true);
+    closeSheet(); toast("Avviso eliminato"); pageAvvisi();
   };
 }
 
-/* ---------- Mercato ---------- */
+/* ---------------- Mercato ---------------- */
 async function pageMercato(arg) {
   const wid = Number(arg) || (watches[0] || {}).id;
-  view.innerHTML = `<header class="page"><h1>Mercato</h1><span class="sub">prezzi richiesti, ultimi 30 giorni</span></header>
-    <div class="controls">
-      <select id="mw" aria-label="Avviso">${watches.map(w => `<option value="${w.id}" ${w.id === wid ? "selected" : ""}>${esc(w.name)}</option>`).join("")}</select>
-      <span class="seg" role="group" aria-label="Condizione"><button data-c="funzionante" aria-pressed="true">Funzionante</button><button data-c="guasto" aria-pressed="false">Guasto</button></span>
-    </div>
-    <div id="mstats"></div><div class="chartbox"><canvas id="mc" aria-label="Grafico dei prezzi nel tempo"></canvas></div>
-    <p class="note">Ogni punto è un annuncio, la linea è la mediana settimanale, la linea tratteggiata è il tuo prezzo massimo. Sono prezzi richiesti, non di vendita.</p>`;
-  if (!wid) { $("#mstats").innerHTML = `<p class="empty">Crea un avviso per vedere i prezzi.</p>`; return; }
+  view.innerHTML = topbar("Mercato", "Prezzi richiesti, ultimi 30 giorni") +
+    (wid ? `<select class="select" id="mw" aria-label="Avviso">${watches.map(w => `<option value="${w.id}" ${w.id === wid ? "selected" : ""}>${esc(shortName(w.name))}</option>`).join("")}</select>
+    <div style="margin:14px 0 0"><span class="seg" role="group" aria-label="Condizione"><button data-c="funzionante" aria-pressed="true">Funzionante</button><button data-c="guasto" aria-pressed="false">Guasto</button></span></div>
+    <div id="mstats">${skeleton(1)}</div><div class="card chartcard" id="cc"><canvas id="mc" aria-label="Prezzi nel tempo"></canvas></div>
+    <p class="note">Ogni punto è un annuncio; la linea è la mediana settimanale; la tratteggiata è il tuo prezzo massimo.</p>`
+    : `<div class="card empty"><div class="big">📈</div><b>Nessun avviso</b>Crea un avviso per vedere il mercato.</div>`);
+  if (!wid) return;
   $("#mw").onchange = e => location.hash = `mercato/${e.target.value}`;
   let cond = "funzionante";
+  const css = getComputedStyle(document.documentElement), col = n => css.getPropertyValue(n).trim();
   const draw = async () => {
     const since = new Date(Date.now() - 30 * 864e5).toISOString();
-    const { data, error } = await sb.from("prices").select("price,source,seen_at,title")
-      .eq("watch_id", wid).eq("condition", cond).gte("seen_at", since).order("seen_at").limit(5000);
+    const { data, error } = await sb.from("prices").select("price,source,seen_at,title").eq("watch_id", wid).eq("condition", cond)
+      .gte("seen_at", since).order("seen_at").limit(5000);
     if (error) throw error;
     const w = watches.find(x => x.id === wid) || {};
     const vals = clean(data.map(r => Number(r.price)));
     if (chart) { chart.destroy(); chart = null; }
-    if (vals.length < 5) { $("#mstats").innerHTML = `<p class="empty">${data.length} annunci raccolti: ne servono almeno 5 per le statistiche. L'osservatorio aggiunge dati ogni ora.</p>`; return; }
-    const inside = vals.filter(v => v >= w.price_min && v <= w.price_max).length;
-    const p = x => pct(vals, x);
-    $("#mstats").innerHTML = `<div class="stats">
-      <div><b>${eur(p(50))}</b><span>mediana su ${vals.length}</span></div>
-      <div><b>${eur(p(25))}</b><span>il 25% costa meno</span></div>
-      <div><b>${eur(p(10))}</b><span>il 10% costa meno</span></div>
-      <div><b>${eur(vals[0])}</b><span>minimo</span></div>
-      <div><b>${Math.round(100 * inside / vals.length)}%</b><span>dentro il tuo budget di ${eur(w.price_max)}</span></div></div>
-      ${inside / vals.length < 0.1 ? `<p class="note">Budget poco realistico: con circa ${eur(p(25))} rientreresti nel 25% più economico.</p>` : ""}`;
-    const lo = Math.min(...vals) * 0.25, hi = Math.max(...vals) * 4;
+    $("#cc").classList.toggle("hidden", vals.length < 5);
+    if (vals.length < 5) { $("#mstats").innerHTML = `<div class="card empty" style="margin-top:14px"><div class="big">⏳</div><b>Dati in raccolta</b>${data.length} annunci finora: ne servono almeno 5. L'osservatorio aggiunge prezzi ogni ora.</div>`; return; }
+    const p = x => pct(vals, x), inside = vals.filter(v => v >= w.price_min && v <= w.price_max).length, share = inside / vals.length;
+    $("#mstats").innerHTML = `<div class="tiles">
+      <div class="card tile hero"><b class="num">${eur(p(50))}</b><span>prezzo tipico, mediana di ${vals.length} annunci</span></div>
+      <div class="card tile"><b class="num">${eur(p(25))}</b><span>un affare sotto</span></div>
+      <div class="card tile"><b class="num">${eur(p(10))}</b><span>un'occasione sotto</span></div>
+      <div class="card tile"><b class="num">${eur(vals[0])}</b><span>il più basso</span></div>
+      <div class="card tile"><b class="num">${Math.round(100 * share)}%</b><span>dentro il tuo budget di ${eur(w.price_max)}</span></div></div>
+      ${share < 0.1 ? `<div class="callout">💡 Budget poco realistico: con circa ${eur(p(25))} rientreresti tra il 25% più economico.</div>` : ""}`;
+    const lo = vals[0], hi = vals[vals.length - 1];
     const pts = data.filter(r => r.price >= lo && r.price <= hi).map(r => ({ x: new Date(r.seen_at).getTime(), y: Number(r.price), t: r.title, s: r.source }));
-    const weeks = {};
-    pts.forEach(q => { const k = Math.floor((Date.now() - q.x) / 6048e5); (weeks[k] ||= []).push(q.y); });
+    const weeks = {}; pts.forEach(q => { const k = Math.floor((Date.now() - q.x) / 6048e5); (weeks[k] ||= []).push(q.y); });
     const line = Object.entries(weeks).filter(([, v]) => v.length >= 3)
       .map(([k, v]) => ({ x: Date.now() - (Number(k) + 0.5) * 6048e5, y: pct(v.sort((a, b) => a - b), 50) })).sort((a, b) => a.x - b.x);
-    const xs = pts.map(q => q.x);
-    chart = new Chart($("#mc"), {
-      data: { datasets: [
-        { type: "scatter", label: "Annunci", data: pts, backgroundColor: "rgba(31,42,68,.45)", pointRadius: 3 },
-        { type: "line", label: "Mediana settimanale", data: line, borderColor: "#0E7C66", backgroundColor: "#0E7C66", borderWidth: 3, pointRadius: 4 },
-        { type: "line", label: "Il tuo massimo", data: [{ x: Math.min(...xs), y: w.price_max }, { x: Math.max(...xs), y: w.price_max }],
-          borderColor: "#C98A12", borderDash: [6, 5], borderWidth: 2, pointRadius: 0 } ] },
-      options: { maintainAspectRatio: false, animation: false,
-        scales: { x: { type: "linear", ticks: { callback: v => new Date(v).toLocaleDateString("it-IT", { day: "numeric", month: "short" }), maxTicksLimit: 6 } },
-                  y: { ticks: { callback: v => v + " €" } } },
-        plugins: { legend: { labels: { boxWidth: 12 } },
-          tooltip: { callbacks: { label: c => c.raw.t ? `${eur(c.raw.y)} · ${c.raw.s} · ${c.raw.t}` : `${c.dataset.label}: ${eur(c.raw.y)}` } } } }
-    });
+    const xs = pts.map(q => q.x), ctx = $("#mc").getContext("2d");
+    const grad = ctx.createLinearGradient(0, 0, 0, 280); grad.addColorStop(0, col("--primary") + "55"); grad.addColorStop(1, col("--primary") + "00");
+    Chart.defaults.color = col("--muted"); Chart.defaults.font.family = "Manrope, system-ui"; Chart.defaults.font.weight = 600;
+    chart = new Chart(ctx, { data: { datasets: [
+        { type: "line", label: "Mediana settimanale", data: line, borderColor: col("--primary"), backgroundColor: grad, fill: "start", tension: .35, borderWidth: 3, pointRadius: 4, pointBackgroundColor: col("--primary"), order: 1 },
+        { type: "scatter", label: "Annunci", data: pts, backgroundColor: col("--muted") + "88", pointRadius: 3.5, pointHoverRadius: 6, order: 2 },
+        { type: "line", label: "Il tuo massimo", data: [{ x: Math.min(...xs), y: w.price_max }, { x: Math.max(...xs), y: w.price_max }], borderColor: col("--warn"), borderDash: [6, 6], borderWidth: 2, pointRadius: 0, order: 0 } ] },
+      options: { maintainAspectRatio: false, animation: { duration: 500 }, interaction: { mode: "nearest", intersect: true },
+        scales: { x: { type: "linear", grid: { display: false }, ticks: { maxTicksLimit: 5, callback: v => new Date(v).toLocaleDateString("it-IT", { day: "numeric", month: "short" }) } },
+                  y: { grid: { color: col("--line") }, ticks: { callback: v => v + " €" } } },
+        plugins: { legend: { position: "bottom", labels: { usePointStyle: true, boxWidth: 8 } },
+          tooltip: { padding: 10, cornerRadius: 10, callbacks: { label: c => c.raw.t ? `${eur(c.raw.y)} · ${c.raw.s} · ${String(c.raw.t).slice(0, 40)}` : `${c.dataset.label}: ${eur(c.raw.y)}` } } } } });
   };
-  view.querySelector(".seg").onclick = e => {
-    const b = e.target.closest("button"); if (!b) return;
-    cond = b.dataset.c; view.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-    draw().catch(fail);
-  };
+  view.querySelector(".seg").onclick = e => { const b = e.target.closest("button"); if (!b) return; cond = b.dataset.c;
+    view.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); draw().catch(fail); };
   await draw();
 }
 
-/* ---------- Build ---------- */
+/* ---------------- Build ---------------- */
 async function pageBuild() {
+  view.innerHTML = topbar("Build", "") + skeleton(2);
   const { data, error } = await sb.from("status").select("build,updated_at").eq("id", 1).maybeSingle();
   if (error) throw error;
   const b = data && data.build;
-  if (!b) { view.innerHTML = `<header class="page"><h1>Build</h1></header><p class="empty">Nessun dato della build: DonVasco sul PC lo invia a ogni giro (serve build.yaml).</p>`; return; }
-  const t = b.totali, ref = b.riferimento.prezzo;
-  const v = !t.complete ? null : t.best < b.soglia ? ["ok", "Conviene assemblare"] : t.best < ref ? ["mid", "Più economico del preassemblato, ma sopra la soglia"] : ["no", "Il preassemblato conviene ancora"];
-  view.innerHTML = `<header class="page"><h1>${esc(b.nome)}</h1></header>
-    <p class="sub">Riferimento: ${esc(b.riferimento.descrizione)} <span class="tag small">${eur(ref)}</span> · conviene assemblare sotto ${eur(b.soglia)}</p>
-    ${v ? `<div class="verdict ${v[0]}">${v[1]}: pezzi a ${eur(t.best)} (${t.best - ref >= 0 ? "+" : "−"}${eur(Math.abs(t.best - ref))})</div>`
-        : `<div class="verdict mid">Mancano prezzi per: ${esc(t.missing.map(m => m.replace("Build · ", "")).join(", "))}</div>`}
-    <table><thead><tr><th>Pezzo</th><th class="num">Miglior prezzo (7 gg)</th><th class="num">Mediana 30 gg</th><th class="num">Budget</th></tr></thead><tbody>
-    ${b.componenti.map(c => `<tr><td>${esc(c.nome.replace("Build · ", ""))}${c.best ? `<br><span class="note">${esc(c.best.source)}: ${esc((c.best.title || "").slice(0, 60))}</span>` : ""}</td>
-      <td class="num">${c.best ? `<a href="${esc(safeUrl(c.best.url))}" target="_blank" rel="noopener"><span class="tag small ${c.best.price <= c.budget ? "deal" : ""}">${eur(c.best.price)}</span></a>` : "–"}</td>
-      <td class="num">${eur(c.median)}</td><td class="num">${eur(c.budget)}</td></tr>`).join("")}
-    </tbody></table>
-    ${t.median ? `<p class="note">Totale con le mediane di mercato: ${eur(t.median)}.</p>` : ""}
-    <p class="note">Aggiornato ${ago(data.updated_at)}. I migliori prezzi possono riferirsi ad annunci già venduti: apri il link prima di decidere.</p>`;
+  if (!b) { view.innerHTML = topbar("Build", "") + `<div class="card empty"><div class="big">🖥️</div><b>Nessun dato della build</b>DonVasco sul PC lo invia a ogni giro, se c'è build.yaml.</div>`; return; }
+  const t = b.totali, ref = b.riferimento.prezzo, soglia = b.soglia;
+  const v = !t.complete ? ["mid", `Mancano: ${t.missing.map(shortName).join(", ")}`] : t.best < soglia ? ["ok", "Conviene assemblare"] : t.best < ref ? ["mid", "Più economico del preassemblato, ma sopra la soglia"] : ["no", "Il preassemblato conviene ancora"];
+  const max = Math.max(ref, t.best) * 1.08, pos = x => Math.min(100, 100 * x / max);
+  const fillCol = v[0] === "ok" ? "var(--deal)" : v[0] === "mid" ? "var(--warn)" : "var(--bad)";
+  view.innerHTML = topbar(esc(b.nome), `Riferimento: ${esc(b.riferimento.descrizione)}`) +
+    `<section class="card gauge">
+      <div class="note">${t.complete ? "Totale dei migliori prezzi degli ultimi 7 giorni" : "Totale parziale"}</div>
+      <div class="total num">${eur(t.best)}</div>
+      <div class="verdict ${v[0]}">${v[1]}${t.complete ? `: ${t.best - ref >= 0 ? "+" : "−"}${eur(Math.abs(t.best - ref))} rispetto al CSL` : ""}</div>
+      <div class="bar" role="img" aria-label="Totale ${eur(t.best)}, soglia ${eur(soglia)}, preassemblato ${eur(ref)}">
+        <div class="fill" style="width:${pos(t.best)}%;background:${fillCol}"></div>
+        <div class="mark top" style="left:${pos(soglia)}%"><span>soglia ${eur(soglia)}</span></div>
+        <div class="mark end" style="left:${pos(ref)}%"><span>CSL ${eur(ref)}</span></div>
+      </div>
+      ${t.median ? `<p class="note">Con i prezzi tipici (mediane) il totale sarebbe ${eur(t.median)}.</p>` : ""}
+    </section>
+    <div class="parts">${b.componenti.map(c => { const ok = c.best && c.best.price <= c.budget; return `<a class="card part" ${c.best ? `href="${esc(safeUrl(c.best.url))}" target="_blank" rel="noopener"` : ""}>
+      <span class="ico ${ok ? "ok" : ""}">${icon(c.best ? (ok ? "check" : "chart") : "hourglass")}</span>
+      <span class="txt"><b>${esc(shortName(c.nome))}</b><span>${c.best ? `${esc(c.best.source)} · ${esc(c.best.title || "")}` : "nessun prezzo negli ultimi 7 giorni"}</span></span>
+      <span class="val">${c.best ? `<span class="price">${eur(c.best.price)}</span>` : ""}<span>budget ${eur(c.budget)}</span></span>
+    </a>`; }).join("")}</div>
+    <p class="note" style="margin-top:14px">Aggiornato ${ago(data.updated_at)}. I migliori prezzi possono riferirsi ad annunci già venduti: aprili prima di decidere.</p>`;
 }
 
-/* ---------- Cerca ---------- */
+/* ---------------- Cerca ---------------- */
+const recentKey = "dv-recenti";
+const recent = () => { try { return JSON.parse(localStorage.getItem(recentKey) || "[]"); } catch { return []; } };
+const addRecent = q => { try { localStorage.setItem(recentKey, JSON.stringify([q, ...recent().filter(x => x !== q)].slice(0, 6))); } catch {} };
 async function pageCerca() {
-  view.innerHTML = `<header class="page"><h1>Cerca</h1><span class="sub">su tutti i siti, ora</span></header>
-    <form id="sf" class="controls"><input type="text" id="sq" placeholder="es. rx 9070 xt 500-850 -mining" aria-label="Cosa cercare" required style="flex:1;min-width:220px">
-    <button class="btn primary" type="submit">Cerca</button></form>
-    <p class="note">Prezzo: 40-100, max 100, 100€. Escludi con -parola. La ricerca la esegue il PC di casa: serve che DonVasco sia acceso.</p>
-    <ul class="feed hidden" id="sr" aria-live="polite"></ul>`;
+  view.innerHTML = topbar("Cerca", "Su tutti i siti, adesso") +
+    `<form id="sf" class="searchbox">${icon("search")}<input type="search" id="sq" placeholder="es. rx 9070 xt 500-850 -mining" aria-label="Cosa cercare" required enterkeyhint="search">
+      <button class="btn primary" type="submit">Cerca</button></form>
+    <div class="chips" style="margin-top:12px" id="rec">${recent().map(q => `<button class="chip" type="button">${esc(q)}</button>`).join("")}</div>
+    <p class="note">Prezzo: 40-100, max 100 o 100€. Escludi con -parola. La ricerca la esegue il PC di casa.</p>
+    <div class="feed" id="sr"></div>`;
+  $("#rec").onclick = e => { const c = e.target.closest(".chip"); if (!c) return; $("#sq").value = c.textContent; $("#sf").requestSubmit(); };
   $("#sf").onsubmit = async ev => {
-    ev.preventDefault();
-    const out = $("#sr"); out.classList.remove("hidden"); out.innerHTML = `<li class="empty">Richiesta inviata al PC…</li>`;
-    const { data, error } = await sb.from("search_requests").insert({ query: $("#sq").value.trim() }).select().single();
-    if (error) { out.innerHTML = `<li class="empty">Richiesta non inviata: ${esc(error.message)}</li>`; return; }
+    ev.preventDefault(); const query = $("#sq").value.trim(); addRecent(query);
+    const out = $("#sr"); out.innerHTML = skeleton(2);
+    const { data, error } = await sb.from("search_requests").insert({ query }).select().single();
+    if (error) { out.innerHTML = `<div class="err-box">Richiesta non inviata: ${esc(error.message)}</div>`; return; }
     const started = Date.now();
     while (Date.now() - started < 150000) {
-      await new Promise(r => setTimeout(r, 3000));
+      await new Promise(r => setTimeout(r, 2500));
       const { data: r } = await sb.from("search_requests").select("*").eq("id", data.id).single();
-      if (r.state === "running") out.innerHTML = `<li class="empty">Il PC sta cercando…</li>`;
-      if (r.state === "error") { out.innerHTML = `<li class="empty">Ricerca non riuscita: ${esc(r.error)}</li>`; return; }
+      if (r.state === "error") { out.innerHTML = `<div class="err-box">Ricerca non riuscita: ${esc(r.error)}</div>`; return; }
       if (r.state === "done") {
         const items = r.results.items || [];
-        out.innerHTML = (items.length ? items.map(l => `<li>${l.image ? `<img src="${esc(safeUrl(l.image))}" alt="" loading="lazy">` : `<span class="noimg" aria-hidden="true"></span>`}
-          <div><div class="top"><span class="title">${esc(l.title)}</span><span class="tag small">${eur(l.price)}</span></div>
-          <div class="meta"><span>${esc(l.source)}</span>${l.location ? `<span>${esc(l.location)}</span>` : ""}</div>
-          <div class="actions"><a class="btn primary" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">Apri l'annuncio</a></div></div></li>`).join("")
-          : `<li class="empty">Nessun risultato che passi i filtri.</li>`)
-          + ((r.results.errors || []).length ? `<li class="empty">Non hanno risposto: ${esc(r.results.errors.join(", "))}</li>` : "");
+        out.innerHTML = (items.length ? items.map(l => `<article class="card lcard">
+            <a class="photo" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${l.image ? `<img src="${esc(safeUrl(l.image))}" alt="" loading="lazy">` : `<span class="ph">${icon("img")}</span>`}
+            <span class="src">${esc(l.source)}</span><span class="pricetag price">${eur(l.price)}</span></a>
+            <div class="body"><div class="title">${esc(l.title)}</div>
+            <div class="meta">${l.location ? `<span>${icon("pin")}${esc(l.location)}</span>` : ""}</div>
+            <div class="actions"><a class="btn primary" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">Apri annuncio ${icon("ext")}</a></div></div></article>`).join("")
+          : `<div class="card empty" style="grid-column:1/-1"><div class="big">🔍</div><b>Nessun risultato</b>Niente passa i filtri in questo momento.</div>`)
+          + ((r.results.errors || []).length ? `<p class="note" style="grid-column:1/-1">Non hanno risposto: ${esc(r.results.errors.join(", "))}</p>` : "");
         return;
       }
     }
-    out.innerHTML = `<li class="empty">Il PC non ha risposto entro 2 minuti: controlla che DonVasco sia acceso (sezione Stato).</li>`;
+    out.innerHTML = `<div class="err-box">Il PC non ha risposto entro 2 minuti: controlla che DonVasco sia acceso (sezione Stato).</div>`;
   };
   $("#sq").focus();
 }
 
-/* ---------- Stato ---------- */
+/* ---------------- Stato ---------------- */
 async function pageStato() {
+  view.innerHTML = topbar("Stato", "") + skeleton(2);
   const { data, error } = await sb.from("status").select("*").eq("id", 1).maybeSingle();
   if (error) throw error;
-  const fresh = data && Date.now() - new Date(data.updated_at) < 15 * 60000;
-  view.innerHTML = `<header class="page"><h1>Stato</h1><button class="btn quiet" id="out">Esci</button></header>
-    ${!data ? `<p class="empty">Nessun segnale dal PC: avvia DonVasco con <code>py main.py</code> e compila la sezione supabase di config.yaml.</p>` : `
-    <div class="stats">
-      <div><b>${fresh ? "Acceso" : "Fermo"}</b><span>ultimo segnale ${ago(data.updated_at)}</span></div>
-      <div><b>${data.last_run ? new Date(data.last_run).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) : "–"}</b><span>ultimo giro${data.paused ? ", in pausa" : ""}</span></div>
-      <div><b>${Number(data.apify_spent || 0).toFixed(2)} $</b><span>Apify questo mese, automatico fino a ${data.apify_budget} $</span></div>
+  const alive = data && Date.now() - new Date(data.updated_at) < 15 * 60000;
+  const spent = Number((data && data.apify_spent) || 0), budget = Number((data && data.apify_budget) || 4);
+  view.innerHTML = topbar("Stato", data ? `Ultimo segnale ${ago(data.updated_at)}` : "", `<button class="icon-btn" id="out" aria-label="Esci">${icon("logout")}</button>`) +
+    (!data ? `<div class="card empty"><div class="big">🔌</div><b>Nessun segnale dal PC</b>Avvia DonVasco con <code>py main.py</code> e compila la sezione supabase di config.yaml.</div>` : `
+    <div class="tiles">
+      <div class="card tile hero"><b>${alive ? "In servizio" : "Fermo"}</b><span>${alive ? "DonVasco sta cercando dal PC di casa" : "Il PC non risponde da più di 15 minuti"}${data.paused ? ", in pausa" : ""}</span></div>
+      <div class="card tile"><b class="num">${data.last_run ? new Date(data.last_run).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) : "–"}</b><span>ultimo giro</span></div>
+      <div class="card tile"><b class="num">${spent.toFixed(2)} $</b><span>Apify questo mese, su ${budget} $</span></div>
     </div>
-    <h2>Siti</h2>
-    <table><tbody>${Object.entries(data.sources || {}).map(([s, st]) => `<tr><td><span class="dot ${st === "ok" ? "" : "err"}"></span>${esc(s)}</td><td class="num">${st === "ok" ? "risponde" : "in errore"}</td></tr>`).join("")}</tbody></table>`}`;
+    <div class="section-title">Siti</div>
+    <div class="card">${Object.entries(data.sources || {}).map(([s, st]) => `<div class="statusrow"><span class="dot ${st === "ok" ? "" : "err"}"></span><span class="nm">${esc(s)}</span><span class="note">${st === "ok" ? "risponde" : "in errore"}</span></div>`).join("")}</div>`);
   $("#out").onclick = async () => { await sb.auth.signOut(); location.hash = ""; showLogin(); };
 }
 
