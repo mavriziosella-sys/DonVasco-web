@@ -251,6 +251,7 @@ nav.tabbar .brand { display: none; }
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
   <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
   <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
   <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6 2h12M6 22h12M7 2c0 6 10 6 10 12v8M17 2c0 6-10 6-10 12v8"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
@@ -311,8 +312,13 @@ const dealInfo = market => {
   const med = (m.match(/mediana ([\d.,]+)/) || [])[1];
   return { cls, diff: d != null ? Number(d) : null, median: med, hot: /🔥/.test(m) };
 };
+/* riga "nuovo" scritta dal PC: "🟢 Nuovo equivalente da 258,50 € (idealo): risparmi …" */
+const newInfo = market => { const m = String(market || "").split("\n").find(x => /Nuovo/.test(x)); if (!m) return null;
+  return { text: m.replace(/^[🟢🟡🔴]\uFE0F?\s*/u, ""), cls: m.startsWith("🟢") ? "deal" : m.startsWith("🟡") ? "plain" : "warn" }; };
+/* commissione per l'acquirente (come market.py sul PC): Vinted 5% + 0,70 € */
+const buyerTotal = l => l.source === "vinted" ? Math.round((Number(l.price) * 1.05 + 0.7) * 100) / 100 : Number(l.price);
 /* ricontrolla un titolo con le regole ATTUALI dell'avviso (versione semplificata di quelle del PC) */
-const norm = t => String(t || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9€ ]/g, " ").replace(/\s+/g, " ").trim();
+const norm = t => String(t || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9€ ]/g, " ").replace(/\s+/g, " ").trim().replace(/\b(\d+) (tb|gb|mb|w|hz|mhz|mm)\b/g, "$1$2");
 const hasWord = (t, w) => new RegExp(`(^|[^a-z0-9])${norm(w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z0-9]|$)`).test(t);
 const stillValid = (w, title) => { const t = norm(title);
   if ((w.require_any || []).length && !w.require_any.some(x => hasWord(t, x))) return false;
@@ -404,15 +410,19 @@ async function pageAnnunci(filter) {
         <div class="title">${esc(l.title)}</div>
         ${d.diff != null ? `<div><span class="badge ${d.cls}">${d.hot ? "🔥 " : ""}${d.diff > 0 ? "+" : ""}${d.diff}% sul mercato</span>
           ${d.median ? `<span class="note">&nbsp;mediana ${esc(d.median)} €</span>` : ""}</div>` : ""}
+        ${(n => n ? `<div><span class="badge ${n.cls}">${esc(n.text)}</span></div>` : "")(newInfo(l.market))}
         <div class="meta"><span>${icon("radar")}${esc(watchName(l.watch_id))}</span>${l.location ? `<span>${icon("pin")}${esc(l.location)}</span>` : ""}<span>${icon("clock")}${ago(l.notified_at)}</span>
           ${l.is_auction ? `<span>⏱ asta ${esc(l.auction_end || "")}</span>` : ""}</div>
         <div class="actions">
           <a class="btn primary" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">Apri annuncio ${icon("ext")}</a>
+          <button class="btn fb" data-cmp="${l.id}" aria-label="Confronta col prezzo del nuovo">${icon("tag")}</button>
           <button class="btn fb" data-fb="ok" data-id="${l.id}" aria-pressed="${l.feedback === "ok"}" aria-label="Annuncio utile">${icon("up")}</button>
           <button class="btn fb" data-fb="no" data-id="${l.id}" aria-pressed="${l.feedback === "no"}" aria-label="Annuncio sbagliato, da filtrare">${icon("down")}</button>
         </div>
       </div></article>`; }).join("");
   feed.onclick = async e => {
+    const c = e.target.closest("button[data-cmp]");
+    if (c) return compareSheet(data.find(x => String(x.id) === c.dataset.cmp));
     const b = e.target.closest("button[data-fb]"); if (!b) return;
     const on = b.getAttribute("aria-pressed") !== "true";
     const { error } = await sb.from("listings").update({ feedback: on ? b.dataset.fb : null }).eq("id", b.dataset.id);
@@ -660,6 +670,49 @@ function buildSettingsSheet(b) {
   };
 }
 
+/* ---------------- Confronto col nuovo ---------------- */
+/* il titolo dell'annuncio come punto di partenza: si toglie il superfluo e si corregge il modello a mano */
+const cmpQuery = t => norm(t).split(" ").filter(w => !/^(vendo|nuovo|nuova|usato|usata|come|perfetto|perfetta|ottimo|ottime|condizioni|scatola|garanzia|con|e|di|da|in|per|il|la)$/.test(w)).slice(0, 6).join(" ");
+async function runCompare(query, used, out) {
+  out.innerHTML = skeleton(1);
+  const text = `/confronta ${query}${used ? ` ${String(used).replace(".", ",")}€` : ""}`;
+  const { data, error } = await sb.from("search_requests").insert({ query: text }).select().single();
+  if (error) { out.innerHTML = `<div class="err-box">Richiesta non inviata: ${esc(error.message)}</div>`; return; }
+  const started = Date.now();
+  while (Date.now() - started < 150000) {
+    await new Promise(r => setTimeout(r, 2500));
+    const { data: r } = await sb.from("search_requests").select("*").eq("id", data.id).single();
+    if (r.state === "error") { out.innerHTML = `<div class="err-box">${esc(r.error)}</div>`; return; }
+    if (r.state !== "done") continue;
+    const items = r.results.items || [], sum = r.results.summary;
+    const cls = !sum ? "plain" : sum.startsWith("🟢") ? "deal" : sum.startsWith("🟡") ? "plain" : "warn";
+    out.innerHTML = (sum ? `<div class="card" style="margin-bottom:12px"><span class="badge ${cls}">${esc(sum.replace(/^[🟢🟡🔴]\uFE0F?\s*/u, ""))}</span></div>` : "")
+      + (items.length ? items.map(l => `<a class="card lcard" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener" style="margin-bottom:8px">
+          <div class="body"><span class="note">${esc(l.source)}</span><div class="title">${esc(l.title)}</div>
+          <span class="price">${eur(l.price)}</span></div></a>`).join("")
+        : `<div class="card empty" style="padding:20px"><b>Nessun prodotto nuovo trovato</b>Servono tutte le sigle del modello nel titolo (es. nv3, 2tb): prova a scriverlo diversamente.</div>`)
+      + ((r.results.errors || []).length ? `<p class="note">Non hanno risposto: ${esc(r.results.errors.join(", "))}</p>` : "");
+    return;
+  }
+  out.innerHTML = `<div class="err-box">Il PC non ha risposto entro 2 minuti: controlla che DonVasco sia acceso (sezione Stato).</div>`;
+}
+function compareSheet(l) {
+  if (!l) return;
+  const tot = buyerTotal(l);
+  openSheet(`<h2>Confronta col nuovo</h2>
+    <p class="note">${esc(l.title)}</p>
+    <form id="cf" style="display:grid;gap:12px">
+      <label class="field">Modello da cercare nei negozi <input type="text" id="cq" value="${esc(cmpQuery(l.title))}" required>
+        <small>Più è preciso, più il confronto è giusto: marca, modello e taglio (es. kingston nv3 2tb).</small></label>
+      <label class="field">Prezzo dell'usato <input type="number" id="cp" step="0.01" min="0" value="${tot}">
+        ${tot !== Number(l.price) ? `<small>${eur(l.price)} + commissione ${esc(l.source)}</small>` : ""}</label>
+      <button class="btn primary" type="submit">${icon("tag")} Confronta</button>
+    </form>
+    <p class="note">Cerca il prezzo del nuovo su Trovaprezzi, idealo e Amazon (quelli attivi sul PC). Costa qualche centesimo di credito Apify.</p>
+    <div id="cr" style="margin-top:12px"></div>`);
+  $("#cf").onsubmit = ev => { ev.preventDefault(); runCompare($("#cq").value.trim(), $("#cp").value, $("#cr")); };
+}
+
 /* ---------------- Cerca ---------------- */
 const recentKey = "dv-recenti";
 const recent = () => { try { return JSON.parse(localStorage.getItem(recentKey) || "[]"); } catch { return []; } };
@@ -669,7 +722,7 @@ async function pageCerca() {
     `<form id="sf" class="searchbox">${icon("search")}<input type="search" id="sq" placeholder="es. rx 9070 xt 500-850 -mining" aria-label="Cosa cercare" required enterkeyhint="search">
       <button class="btn primary" type="submit">Cerca</button></form>
     <div class="chips" style="margin-top:12px" id="rec">${recent().map(q => `<button class="chip" type="button">${esc(q)}</button>`).join("")}</div>
-    <p class="note">Prezzo: 40-100, max 100 o 100€. Escludi con -parola. La ricerca la esegue il PC di casa.</p>
+    <p class="note">Prezzo: 40-100, max 100 o 100€. Escludi con -parola. Solo certi siti: su:hwupgrade. Prezzo del nuovo: tocca ${icon("tag")} su un annuncio. La ricerca la esegue il PC di casa.</p>
     <div class="feed" id="sr"></div>`;
   $("#rec").onclick = e => { const c = e.target.closest(".chip"); if (!c) return; $("#sq").value = c.textContent; $("#sf").requestSubmit(); };
   $("#sf").onsubmit = async ev => {
