@@ -227,14 +227,14 @@ nav.tabbar .brand { display: none; }
 .bar .mark span { position: absolute; top: 26px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; color: var(--muted); }
 .bar .mark.top span { top: -28px; transform: translateX(-100%); padding-right: 4px; }
 .bar .mark.end span { transform: translateX(-90%); }
-.parts { display: grid; gap: 10px; }
+.parts { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
 .part { padding: 14px 16px; display: flex; align-items: center; gap: 14px; color: var(--text); font: inherit; cursor: pointer; }
 .part .ico { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--card2); color: var(--muted); flex: none; }
 .part .ico.ok { background: color-mix(in srgb, var(--deal) 16%, transparent); color: var(--deal); }
 .part .txt { flex: 1; min-width: 0; }
 .part .txt b { display: block; font-size: 15px; }
 .part .txt span { font-size: 12px; color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.part .val { text-align: right; }
+.part .val { text-align: right; flex: none; }
 .part .val .price { font-size: 18px; display: block; }
 .part .val span { font-size: 12px; color: var(--muted); font-weight: 600; }
 
@@ -259,6 +259,13 @@ nav.tabbar .brand { display: none; }
 .toast button { margin-left: 12px; background: none; border: 0; color: inherit; font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }
 .lcard.hidden-item .photo { opacity: .55; }
 .err-box { padding: 16px; border-radius: 16px; background: color-mix(in srgb, var(--bad) 12%, transparent); color: var(--bad); font-weight: 600; }
+.cand { display: block; padding: 14px 16px 14px 20px; margin-bottom: 10px; color: inherit; text-decoration: none; }
+.cand.rec { box-shadow: inset 4px 0 0 var(--deal), var(--shadow); }
+.cand.alt { box-shadow: inset 4px 0 0 var(--line), var(--shadow); }
+.cand.bad { box-shadow: inset 4px 0 0 var(--bad), var(--shadow); }
+.cand .title { font-weight: 600; margin: 4px 0; overflow-wrap: anywhere; }
+.cand .cline { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.cand .why { margin: 6px 0 0; font-size: 14px; line-height: 1.4; }
 </style>
 </head>
 <body>
@@ -734,7 +741,7 @@ async function pageBuild() {
     return;
   }
   const t = b.totali, ref = b.riferimento.prezzo, soglia = b.soglia;
-  const v = !t.complete ? ["mid", `Mancano ancora ${t.missing.length} pezzi`] : t.best < soglia ? ["ok", "Conviene assemblare"] : t.best < ref ? ["mid", "Più economico del preassemblato, ma sopra la soglia"] : ["no", "Il preassemblato conviene ancora"];
+  const v = !t.complete ? ["mid", t.missing.length === 1 ? "Manca ancora 1 pezzo" : `Mancano ancora ${t.missing.length} pezzi`] : t.best < soglia ? ["ok", "Conviene assemblare"] : t.best < ref ? ["mid", "Più economico del preassemblato, ma sopra la soglia"] : ["no", "Il preassemblato conviene ancora"];
   const max = Math.max(ref, t.best, soglia) * 1.08, pos = x => Math.min(100, 100 * x / max);
   const fillCol = v[0] === "ok" ? "var(--deal)" : v[0] === "mid" ? "var(--warn)" : "var(--bad)";
   const okCount = b.componenti.filter(c => c.best && c.best.price <= c.budget).length;
@@ -748,13 +755,15 @@ async function pageBuild() {
         <div class="mark top" style="left:${pos(soglia)}%"><span>soglia ${eur(soglia)}</span></div>
         <div class="mark end" style="left:${pos(ref)}%"><span>preassemblato ${eur(ref)}</span></div>
       </div>
-      <p class="note">${okCount} pezzi su ${b.componenti.length} trovati entro il budget.${t.median ? ` Con i prezzi tipici il totale sarebbe ${eur(t.median)}.` : ""}</p>
+      <p class="note">${okCount} pezzi su ${b.componenti.length} trovati entro il budget.${t.consigliato_completo && Math.abs(t.consigliato - t.best) >= 1 ? ` Con i pezzi consigliati (rischio e qualità) il totale è ${eur(t.consigliato)}.` : ""}${t.median ? ` Con i prezzi tipici sarebbe ${eur(t.median)}.` : ""}</p>
     </section>
     <div class="section-title">Pezzi <span class="note" style="font-weight:600">tocca per dettagli e budget</span></div>
-    <div class="parts" id="parts">${b.componenti.map((c, i) => { const ok = c.best && c.best.price <= c.budget; return `<button class="card part" data-i="${i}" style="border:0;width:100%;text-align:left">
+    <div class="parts" id="parts">${b.componenti.map((c, i) => { const ok = c.best && c.best.price <= c.budget, r = recOf(c);
+      const sub = r ? `👉 ${esc(r.source)} · ${esc(r.title || "")}${r.key !== (c.best && c.best.key) ? ` · più basso ${eur(c.best.price)}` : ""}` : c.best ? `${esc(c.best.source)} · ${esc(c.best.title || "")}` : "nessun prezzo negli ultimi 7 giorni";
+      return `<button class="card part" data-i="${i}" style="border:0;width:100%;text-align:left">
       <span class="ico ${ok ? "ok" : ""}">${icon(c.best ? (ok ? "check" : "chart") : "hourglass")}</span>
-      <span class="txt"><b>${esc(shortName(c.nome))}</b><span>${c.best ? `${esc(c.best.source)} · ${esc(c.best.title || "")}` : "nessun prezzo negli ultimi 7 giorni"}</span></span>
-      <span class="val">${c.best ? `<span class="price">${eur(c.best.price)}</span>` : `<span class="price" style="color:var(--muted)">–</span>`}<span>budget ${eur(c.budget)}</span></span>
+      <span class="txt"><b>${esc(shortName(c.nome))}</b><span>${sub}</span></span>
+      <span class="val">${r ? `<span class="price">${eur(r.pay)}</span>` : c.best ? `<span class="price">${eur(c.best.price)}</span>` : `<span class="price" style="color:var(--muted)">–</span>`}<span>budget ${eur(c.budget)}</span></span>
     </button>`; }).join("")}</div>
     <p class="note" style="margin-top:14px">Aggiornato ${ago(data.updated_at)}. I migliori prezzi possono riferirsi ad annunci già venduti.</p>`;
   $("#parts").onclick = e => { const btn = e.target.closest("[data-i]"); if (btn) partSheet(b.componenti[Number(btn.dataset.i)]); };
@@ -765,11 +774,29 @@ function openSheet(html) {
   $("#sw").onclick = e => { if (e.target.id === "sw") closeSheet(); };
   document.addEventListener("keydown", function esck(e) { if (e.key === "Escape") { closeSheet(); document.removeEventListener("keydown", esck); } });
 }
+const recOf = c => c.consiglio && c.consiglio.consigliato;
+function candCard(x, label, cls) {
+  return `<a class="card cand ${cls}" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">
+    <span class="note">${label} · ${esc(x.source)} · qualità ${x.score}/10</span>
+    <div class="title">${esc(x.title || "")}</div>
+    <div class="cline"><span class="price">${eur(x.pay)}</span><span class="note">rischio ~${eur(x.risk_eur)} · costo effettivo ${eur(x.effective)}</span></div>
+    <p class="why">${esc(x.why)}</p></a>`;
+}
+function adviceHtml(c) {
+  const k = c.consiglio; if (!k) return "";
+  const parts = [];
+  if (k.consigliato) parts.push(candCard(k.consigliato, "Consigliato", "rec"));
+  else parts.push(`<div class="card empty" style="padding:18px"><b>Nessun annuncio adatto entro il budget</b></div>`);
+  if (k.fuori_budget) parts.push(candCard(k.fuori_budget, "Fuori budget", "alt"));
+  if ((k.alternative || []).length) parts.push(`<div class="section-title" style="margin:14px 0 8px">Alternative</div>` + k.alternative.map(a => candCard(a, a.avoid ? "Da evitare" : "Alternativa", a.avoid ? "bad" : "alt")).join(""));
+  return `<div class="advice">${parts.join("")}<p class="note" style="margin:8px 0 14px">Costo effettivo = prezzo + rischio stimato − valore della qualità. Rischio e qualità sono stime modificabili in build.yaml e build_models.yaml.</p></div>`;
+}
 function partSheet(c) {
   const ok = c.best && c.best.price <= c.budget;
   openSheet(`<h2>${esc(shortName(c.nome))}</h2>
+    ${adviceHtml(c)}
     ${c.best ? `<a class="card lcard" href="${esc(safeUrl(c.best.url))}" target="_blank" rel="noopener" style="margin-bottom:14px">
-        <div class="body"><span class="note">Miglior prezzo degli ultimi 7 giorni · ${esc(c.best.source)}</span>
+        <div class="body"><span class="note">Prezzo più basso degli ultimi 7 giorni · ${esc(c.best.source)}</span>
         <div class="title">${esc(c.best.title || "")}</div>
         <div><span class="price" style="font-size:28px">${eur(c.best.price)}</span> <span class="badge ${ok ? "deal" : "warn"}">${ok ? "entro il budget" : "sopra il budget"}</span></div>
         <span class="btn primary">Apri l'annuncio ${icon("ext")}</span></div></a>
