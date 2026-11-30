@@ -279,6 +279,7 @@ nav.tabbar .brand { display: none; }
 .cand .score td small { display: block; color: var(--muted); font-size: 12px; line-height: 1.35; }
 .cand .score tr.tot td { border-top: 1px solid var(--line); font-weight: 800; }
 .cand .badge { margin-left: 4px; }
+.cand pre.qs { white-space: pre-wrap; font: inherit; font-size: 14px; line-height: 1.45; margin: 8px 0; padding: 10px; border-radius: 10px; background: var(--card2); }
 .card.hint { padding: 12px 14px; margin-bottom: 10px; font-size: 14px; line-height: 1.4; }
 .card.hint.warn { box-shadow: inset 4px 0 0 var(--warn), var(--shadow); }
 .cand .facts { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 8px 0 0; font-size: 13px; }
@@ -794,7 +795,7 @@ function openSheet(html) {
   document.addEventListener("keydown", function esck(e) { if (e.key === "Escape") { closeSheet(); document.removeEventListener("keydown", esck); } });
 }
 const recOf = c => c.consiglio && c.consiglio.consigliato;
-const STATO = { verificato: ["verificato", "deal"], stima: ["stima", "warn"], provvisorio: ["provvisorio", "warn"],
+const STATO = { verificato: ["verificato", "deal"], tuo: ["aggiunto da te", "deal"], stima: ["stima", "warn"], provvisorio: ["provvisorio", "warn"],
   sconsigliato: ["sconsigliato", "bad"], bloccato: ["bloccato", "bad"], da_verificare: ["da verificare", "warn"] };
 const num = v => String(v).replace(".", ",");
 function scoreHtml(x) {
@@ -813,7 +814,9 @@ function scoreHtml(x) {
     </table>
     <p class="note">Non è quanto paghi: serve solo a confrontare gli annunci tra loro.</p></details>`;
 }
+const CANDS = {};
 function candCard(x, label, cls) {
+  CANDS[x.key] = x;
   const st = STATO[x.stato] || [x.stato || "", ""];
   const q = x.qualita == null ? "qualità non valutata" : `qualità ${num(x.qualita)}/10` +
     (x.utile != null && Math.abs(x.utile - x.qualita) >= 0.1 ? ` · utile alla build ${num(x.utile)}` : "");
@@ -825,7 +828,13 @@ function candCard(x, label, cls) {
       <dt>Qualità</dt><dd>${esc(q)}</dd>
       <dt>Offerta</dt><dd>${esc(x.offerta || x.channel || "")} · rischio ~${eur(x.risk_eur)}</dd></dl>
     <p class="why">${esc(x.why)}</p>
-    ${scoreHtml(x)}</div>`;
+    ${x.identificato === false && x.categoria && x.categoria !== "ram" && buildData && buildData.catalogo
+      ? `<button class="btn block" type="button" data-addcat="${esc(x.key)}" style="margin-top:10px">${icon("plus")} Aggiungi al catalogo</button>` : ""}
+    ${scoreHtml(x)}
+    ${x.domande ? `<details class="score"><summary>Domande da fare al venditore <span class="note">tocca per vederle e copiarle</span></summary>
+      <pre class="qs">${esc(x.domande)}</pre>
+      <button class="btn block" type="button" data-copy="${esc(x.domande)}">Copia il messaggio</button>
+      <p class="note">DonVasco non scrive ai venditori: copia e incolla tu nella chat dell'annuncio.</p></details>` : ""}</div>`;
 }
 function adviceHtml(c) {
   const k = c.consiglio; if (!k) return "";
@@ -882,6 +891,70 @@ function partSheet(c) {
     c.budget = budget; pageBuild();
   };
 }
+/* ---------- catalogo: un modello non riconosciuto lo indichi tu ---------- */
+const CAT_LABEL = { cpu: "processore", gpu: "scheda video", scheda_madre: "scheda madre", ssd: "SSD", dissipatore: "dissipatore", alimentatore: "alimentatore", case: "case" };
+const STOP = new Set("case pc mid tower atx matx micro mini itx scheda video madre alimentatore dissipatore ssd nvme m2 m gb tb rgb argb gaming nero nera bianco bianca black white con per e di da the and nuovo nuova usato usata vendo come cpu gpu ram ddr5 cooler fan ventole ventola vetro temperato wifi radeon rx 9070 xt amd".split(" "));
+function suggestWords(title) {
+  const toks = (title.toLowerCase().match(/[a-z0-9]+/g) || []).filter(t => !STOP.has(t) && t.length > 1);
+  const pick = toks.filter(t => /\d/.test(t)).concat(toks.filter(t => !/\d/.test(t)));
+  return [...new Set(pick)].slice(0, 2).join(" ");
+}
+function specFields(cat) {
+  const n = (name, label, hint) => `<label class="field">${label} <small>${hint}</small><input type="number" name="${name}" min="1" max="999" inputmode="numeric"></label>`;
+  if (cat === "gpu") return n("lunghezza_mm", "Lunghezza della scheda video (mm)", "dalla scheda tecnica, serve per il case");
+  if (cat === "dissipatore") return n("altezza_mm", "Altezza del dissipatore (mm)", "serve per il case");
+  if (cat === "case") return n("gpu_max_mm", "Spazio per la scheda video (mm)", "lunghezza massima") + n("dissipatore_max_mm", "Altezza massima del dissipatore (mm)", "") +
+    `<div class="field">Schede madri accettate <div class="chips" style="flex-wrap:wrap">${["atx", "matx", "itx"].map(f => `<label class="chip"><input type="checkbox" name="formati" value="${f}" checked> ${f.toUpperCase()}</label>`).join("")}</div></div>`;
+  return "";
+}
+function catalogSheet(x) {
+  const cat = x.categoria, list = (buildData.catalogo || {})[cat] || [];
+  openSheet(`<h2>Aggiungi al catalogo</h2>
+    <p class="note">${esc(x.title || "")}</p>
+    <form class="form" id="cf">
+      <label class="field">Nome del modello <small>${esc(CAT_LABEL[cat] || cat)}</small>
+        <input type="text" name="modello" required value="${esc((x.title || "").slice(0, 60))}"></label>
+      <label class="field">Parole che lo riconoscono <small>devono esserci tutte nel titolo; più modi di scriverlo: separali con una virgola</small>
+        <input type="text" name="alias" required value="${esc(suggestWords(x.title || ""))}" autocapitalize="off"></label>
+      <label class="field">Uguale o simile a <small>prende voto e misure da un modello già valutato</small>
+        <select name="simile_a" class="select" style="width:100%;margin-top:6px"><option value="">nessuno: do io il voto</option>${list.map(m => `<option value="${esc(m.id)}">${esc(m.nome)}${m.qualita != null ? ` · ${num(m.qualita)}/10` : ""}</option>`).join("")}</select></label>
+      <label class="field">Voto da 0 a 10 <small>se lasci vuoto usa quello del modello simile</small>
+        <input type="number" name="qualita" min="0" max="10" step="0.5" inputmode="decimal"></label>
+      ${specFields(cat)}
+      <button class="btn primary block" type="submit">Aggiungi</button>
+      <button class="btn block" type="button" id="cancel">Annulla</button>
+    </form>`);
+  $("#cancel").onclick = closeSheet;
+  $("#cf").onsubmit = async ev => {
+    ev.preventDefault(); const f = new FormData(ev.target);
+    const alias = String(f.get("alias")).toLowerCase().split(",").map(g => g.trim().split(/\s+/).filter(Boolean).join("+")).filter(Boolean).join(", ");
+    const q = f.get("qualita") === "" ? null : Number(f.get("qualita"));
+    if (!alias) return toast("Scrivi almeno una parola che lo riconosce", true);
+    if (q == null && !f.get("simile_a")) return toast("Dai un voto o scegli un modello simile", true);
+    const spec = {};
+    for (const k of ["lunghezza_mm", "altezza_mm", "gpu_max_mm", "dissipatore_max_mm"]) if (f.get(k)) spec[k] = Number(f.get(k));
+    if (cat === "case") spec.formati = f.getAll("formati");
+    const { error } = await sb.from("catalog_entries").insert({ categoria: cat, modello: String(f.get("modello")).trim(), alias,
+      simile_a: f.get("simile_a") || null, qualita: q, spec, esempio: x.title });
+    if (error) return toast(/catalog_entries/.test(error.message) ? "Manca la tabella catalog_entries su Supabase: esegui lo script aggiornato" : "Non aggiunto: " + error.message, true);
+    closeSheet(); toast("Aggiunto al catalogo: il PC lo usa dal prossimo giro");
+  };
+}
+async function myCatalog(el) {
+  const { data, error } = await sb.from("catalog_entries").select("id,categoria,modello,alias,qualita,simile_a").order("id", { ascending: false });
+  if (error) { el.innerHTML = ""; return; }
+  el.innerHTML = !data.length ? `<p class="note">Nessun modello aggiunto da te.</p>` : data.map(r => `<div class="statusrow"><span class="nm" style="text-transform:none">${esc(r.modello)}<br><span class="note">${esc(CAT_LABEL[r.categoria] || r.categoria)} · «${esc(r.alias)}»${r.qualita != null ? ` · ${num(r.qualita)}/10` : r.simile_a ? " · come un modello noto" : ""}</span></span><button class="icon-btn" type="button" data-delcat="${r.id}" aria-label="Elimina">${icon("trash")}</button></div>`).join("");
+  el.onclick = async e => {
+    const b = e.target.closest("[data-delcat]"); if (!b) return;
+    const { error } = await sb.from("catalog_entries").delete().eq("id", Number(b.dataset.delcat));
+    if (error) return toast("Non eliminato: " + error.message, true);
+    toast("Eliminato: il PC lo dimentica dal prossimo giro"); myCatalog(el);
+  };
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-addcat]"); if (!b) return;
+  const x = CANDS[b.dataset.addcat]; if (x) catalogSheet(x);
+});
 function buildSettingsSheet(b) {
   openSheet(`<h2>Impostazioni build</h2>
     <form class="form" id="sf2">
@@ -894,7 +967,10 @@ function buildSettingsSheet(b) {
       <p class="note">Ogni pezzo riceve una quota della soglia proporzionale al suo prezzo nuovo di riferimento.</p>
       <button class="btn primary block" type="submit">Salva</button>
       <button class="btn block" type="button" id="cancel">Annulla</button>
-    </form>`);
+    </form>
+    <div class="section-title" style="margin-top:18px">Modelli aggiunti da te</div>
+    <div class="card" id="mycat"><p class="note" style="padding:12px 16px">Carico…</p></div>`);
+  myCatalog($("#mycat"));
   $("#cancel").onclick = closeSheet;
   $("#sf2").onsubmit = async ev => {
     ev.preventDefault(); const f = new FormData(ev.target);
@@ -1025,6 +1101,13 @@ async function pageStato() {
   $("#out").onclick = async () => { await sb.auth.signOut(); location.hash = ""; showLogin(); };
 }
 
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-copy]"); if (!b) return;
+  const text = b.dataset.copy;
+  try { await navigator.clipboard.writeText(text); }
+  catch { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
+  toast("Messaggio copiato: incollalo nella chat dell'annuncio");
+});
 boot();
 </script>
 </body>
