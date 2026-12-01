@@ -191,7 +191,7 @@ nav.tabbar .brand { display: none; }
 .sheet h2 { margin: 0 0 16px; font-size: 22px; font-weight: 800; }
 .form { display: grid; gap: 14px; }
 .field { display: grid; gap: 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
-.field input[type=text], .field input[type=number], .field input[type=email], .field input[type=password] {
+.field input[type=text], .field input[type=number], .field input[type=email], .field input[type=password], .field input[type=tel] {
   border: 1px solid var(--line); background: var(--card2); border-radius: 14px; padding: 13px 14px; font-size: 16px; color: var(--text); width: 100%; }
 .field input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent); }
 .field small { font-weight: 500; }
@@ -254,6 +254,10 @@ nav.tabbar .brand { display: none; }
 .login .logo { width: 56px; height: 56px; border-radius: 16px; font-size: 22px; margin-bottom: 16px; }
 .login h1 { margin: 0 0 4px; font-size: 30px; font-weight: 800; letter-spacing: -.02em; }
 .login p { color: var(--muted); margin: 0 0 22px; }
+.login .gbtn { display: flex; gap: 10px; justify-content: center; align-items: center; }
+.login .phonebox { display: grid; gap: 12px; }
+.login .or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; }
+.login .or::before, .login .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .toast { position: fixed; left: 50%; top: calc(14px + var(--safe-t)); transform: translateX(-50%); z-index: 60; max-width: min(92vw, 460px);
   background: var(--text); color: var(--bg); padding: 12px 18px; border-radius: 16px; font-weight: 700; font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
 .toast.err { background: var(--bad); color: #fff; }
@@ -335,6 +339,15 @@ pre.qs { white-space: pre-wrap; font: inherit; font-size: 14px; line-height: 1.4
     <div><div class="logo" aria-hidden="true">DV</div>
       <h1 id="login-title">DonVasco</h1>
       <p>Le occasioni le scova lui. Accedi per vederle.</p></div>
+    <button class="btn block gbtn" type="button" id="login-google"><svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.4V7H2.1a11 11 0 0 0 0 10l3.7-2.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>Accedi con Google</button>
+    <button class="btn block" type="button" id="login-phone">Accedi con il telefono</button>
+    <div id="phone-box" class="hidden phonebox">
+      <label class="field">Numero di telefono <input type="tel" id="phone" autocomplete="tel" placeholder="+39 333 1234567"></label>
+      <button class="btn primary block" type="button" id="phone-send">Mandami il codice</button>
+      <label class="field hidden" id="otp-field">Codice ricevuto via SMS <input type="text" id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="8"></label>
+      <button class="btn primary block hidden" type="button" id="otp-ok">Entra</button>
+    </div>
+    <div class="or" aria-hidden="true"><span>oppure con email</span></div>
     <label class="field">Email <input type="email" id="email" autocomplete="username" required></label>
     <label class="field">Password <input type="password" id="password" autocomplete="current-password" required></label>
     <div id="login-msg" class="err-box hidden" role="alert"></div>
@@ -364,6 +377,7 @@ const sb = window.supabase.createClient(cfg.supabaseUrl || "https://invalid.loca
 const $ = (s, el = document) => el.querySelector(s);
 const view = $("#view");
 let watches = [], chart = null, liveChannel = null;
+let authUser = null;   /* utente di Supabase Auth (email, telefono) */
 let me = null;   /* profilo dell'utente (tabella profiles); null = progetto a utente unico */
 const isAdmin = () => !me || me.is_admin;
 
@@ -455,6 +469,7 @@ async function loadMe() {
   // senza la tabella profiles (utenti.sql non ancora eseguito) l'app resta come prima: tutto tuo
   const { data, error } = await sb.from("profiles").select("*").maybeSingle();
   me = error ? null : data;
+  try { authUser = (await sb.auth.getUser()).data.user; } catch { authUser = null; }
   const b = document.querySelector('nav.tabbar a[href="#build"]');
   if (b) b.classList.toggle("hidden", !isAdmin());   // la Build è solo tua
 }
@@ -466,8 +481,39 @@ async function boot() {
     document.body.innerHTML = `<main><div class="err-box">Manca la configurazione: compila <code>config.js</code> con URL e chiave Publishable di Supabase.</div></main>`; return;
   }
   const { data } = await sb.auth.getSession();
-  data.session ? showApp() : showLogin();
+  // ritorno da Google: errore (es. account non autorizzato) o token nell'indirizzo da togliere
+  const back = new URLSearchParams((location.hash.startsWith("#") ? location.hash.slice(1) : "") + "&" + location.search.slice(1));
+  if (back.get("error_description") || back.get("access_token") || back.get("code")) history.replaceState(null, "", location.pathname);
+  if (data.session) return showApp();
+  showLogin();
+  if (back.get("error_description")) loginError(/signup|not allowed|registr/i.test(back.get("error_description"))
+    ? "Questo account Google non è autorizzato: chiedi all'amministratore di aggiungerti (con la stessa email)."
+    : "Accesso con Google non riuscito: " + back.get("error_description"));
 }
+const loginError = t => { const m = $("#login-msg"); m.textContent = t; m.classList.toggle("hidden", !t); };
+const cleanPhone = v => { let p = String(v || "").replace(/[\s.\-()]/g, ""); if (p.startsWith("00")) p = "+" + p.slice(2); if (/^3\d{8,9}$/.test(p)) p = "+39" + p; return p; };
+$("#login-google").onclick = async () => {
+  const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } });
+  if (error) loginError("Accesso con Google non disponibile: " + error.message);
+};
+$("#login-phone").onclick = () => { $("#phone-box").classList.toggle("hidden"); $("#phone").focus(); };
+$("#phone-send").onclick = async () => {
+  loginError("");
+  const phone = cleanPhone($("#phone").value);
+  if (!/^\+\d{8,15}$/.test(phone)) return loginError("Scrivi il numero con il prefisso, es. +39 333 1234567.");
+  // shouldCreateUser: false = entra solo chi è già utente (il numero va aggiunto prima da Stato → Il tuo account)
+  const { error } = await sb.auth.signInWithOtp({ phone, options: { shouldCreateUser: false } });
+  if (error) return loginError(/not found|signup|registr/i.test(error.message)
+    ? "Nessun utente con questo numero. Entra una volta con email o Google e aggiungilo da Stato → Il tuo account."
+    : "SMS non inviato: " + error.message);
+  $("#otp-field").classList.remove("hidden"); $("#otp-ok").classList.remove("hidden"); $("#otp").focus();
+  $("#phone-send").textContent = "Rimanda il codice";
+};
+$("#otp-ok").onclick = async () => {
+  const { error } = await sb.auth.verifyOtp({ phone: cleanPhone($("#phone").value), token: $("#otp").value.trim(), type: "sms" });
+  if (error) return loginError("Codice sbagliato o scaduto: riprova o fattene mandare un altro.");
+  loginError(""); showApp();
+};
 function showLogin() { $("#app").classList.add("hidden"); $("#login").classList.remove("hidden"); $("#email").focus(); }
 async function showApp() {
   $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
@@ -478,7 +524,7 @@ async function showApp() {
 $("#login-form").addEventListener("submit", async ev => {
   ev.preventDefault(); const msg = $("#login-msg"); msg.classList.add("hidden");
   const { error } = await sb.auth.signInWithPassword({ email: $("#email").value, password: $("#password").value });
-  if (error) { msg.textContent = "Email o password non corrette."; msg.classList.remove("hidden"); return; }
+  if (error) { loginError("Email o password non corrette."); return; }
   showApp();
 });
 
@@ -1319,6 +1365,7 @@ async function pageStato() {
     <div class="card">${Object.entries(data.sources || {}).filter(([s]) => !s.startsWith("_")).map(([s, st]) => `<div class="statusrow"><span class="dot ${st === "ok" ? "" : "err"}"></span><span class="nm">${esc(s)}</span><span class="note">${st === "ok" ? "risponde" : "in errore"}</span></div>`).join("")}</div>`);
   $("#out").onclick = async () => { await sb.auth.signOut(); me = null; location.hash = ""; showLogin(); };
   const lk = $("#link-tg"); if (lk) lk.onclick = () => linkTelegram((data.sources || {})._bot);
+  const ap = $("#add-phone"); if (ap) ap.onclick = addPhone;
 }
 function accountCard(bot) {
   if (!me) return "";
@@ -1327,9 +1374,29 @@ function accountCard(bot) {
   return `<div class="section-title">Il tuo account</div>
     <div class="card acct">
       <div class="statusrow"><span class="dot ${me.is_admin || me.telegram_chat_id ? "" : "err"}"></span><span class="nm">${esc(me.name || "Tu")}${me.is_admin ? " · amministratore" : ""}</span><span class="note">Telegram ${esc(tg)}</span></div>
+      <div class="acct-act" id="ph-box">${authUser && authUser.phone
+        ? `<p class="note">Telefono +${esc(authUser.phone)}: puoi entrare anche con un SMS.</p>`
+        : `<button class="btn" type="button" id="add-phone">Aggiungi il numero per entrare con un SMS</button>`}</div>
       ${me.is_admin ? "" : `<div class="acct-act" id="tg-box">${bot ? `<button class="btn" type="button" id="link-tg">${me.telegram_chat_id ? "Collega un'altra chat" : "Collega Telegram"}</button>` : `<span class="note">Collegamento Telegram disponibile quando il PC di casa è acceso.</span>`}
       <p class="note">Avvisi: ${watches.length}${me.max_watches != null ? ` su ${me.max_watches}` : ""}. I tuoi avvisi e annunci li vedi solo tu.</p></div>`}
     </div>`;
+}
+function addPhone() {
+  $("#ph-box").innerHTML = `<label class="field">Il tuo numero <input type="tel" id="np" autocomplete="tel" placeholder="+39 333 1234567"></label>
+    <button class="btn primary" type="button" id="np-send">Mandami il codice</button>`;
+  $("#np-send").onclick = async () => {
+    const phone = cleanPhone($("#np").value);
+    if (!/^\+\d{8,15}$/.test(phone)) return toast("Scrivi il numero con il prefisso, es. +39 333 1234567", true);
+    const { error } = await sb.auth.updateUser({ phone });
+    if (error) return toast("SMS non inviato: " + error.message, true);
+    $("#ph-box").innerHTML = `<label class="field">Codice ricevuto via SMS <input type="text" id="np-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="8"></label>
+      <button class="btn primary" type="button" id="np-ok">Conferma</button>`;
+    $("#np-ok").onclick = async () => {
+      const { error: e2 } = await sb.auth.verifyOtp({ phone, token: $("#np-otp").value.trim(), type: "phone_change" });
+      if (e2) return toast("Codice sbagliato o scaduto", true);
+      toast("Numero aggiunto: la prossima volta puoi entrare con un SMS"); await loadMe(); route();
+    };
+  };
 }
 async function linkTelegram(bot) {
   const { data: code, error } = await sb.rpc("new_link_code");
