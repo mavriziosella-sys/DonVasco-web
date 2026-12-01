@@ -266,6 +266,9 @@ nav.tabbar .brand { display: none; }
 .cand.bad { box-shadow: inset 4px 0 0 var(--bad), var(--shadow); }
 .cand .title { font-weight: 600; margin: 4px 0; overflow-wrap: anywhere; }
 .cand .cline { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.acct { padding: 4px 0 12px; }
+.acct .acct-act { padding: 4px 16px 0; display: grid; gap: 8px; justify-items: start; }
+.acct .acct-act p { margin: 0; line-height: 1.45; }
 .mhero { margin-top: 14px; padding: 18px 18px 16px; }
 .mhero p { margin: 6px 0 12px; line-height: 1.45; }
 .mhero .zones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -361,6 +364,8 @@ const sb = window.supabase.createClient(cfg.supabaseUrl || "https://invalid.loca
 const $ = (s, el = document) => el.querySelector(s);
 const view = $("#view");
 let watches = [], chart = null, liveChannel = null;
+let me = null;   /* profilo dell'utente (tabella profiles); null = progetto a utente unico */
+const isAdmin = () => !me || me.is_admin;
 
 /* ---------------- utilità ---------------- */
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -446,6 +451,13 @@ let showHidden = false;
 let quick = null;   /* filtro dai riquadri in alto: "24h" o "hot" */
 const skeleton = (n = 3) => Array.from({ length: n }, () => `<div class="skeleton" aria-hidden="true"></div>`).join("");
 function fail(e) { view.innerHTML = `<div class="err-box" role="alert">${esc(e.message || e)}<br><span class="note">Controlla la connessione e ricarica la pagina.</span></div>`; }
+async function loadMe() {
+  // senza la tabella profiles (utenti.sql non ancora eseguito) l'app resta come prima: tutto tuo
+  const { data, error } = await sb.from("profiles").select("*").maybeSingle();
+  me = error ? null : data;
+  const b = document.querySelector('nav.tabbar a[href="#build"]');
+  if (b) b.classList.toggle("hidden", !isAdmin());   // la Build è solo tua
+}
 async function loadWatches() { const { data, error } = await sb.from("watches").select("*").order("id"); if (error) throw error; return (watches = data || []); }
 
 /* ---------------- accesso ---------------- */
@@ -460,6 +472,7 @@ function showLogin() { $("#app").classList.add("hidden"); $("#login").classList.
 async function showApp() {
   $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
   try { await loadWatches(); } catch (e) { return fail(e); }
+  await loadMe();
   subscribeLive(); route();
 }
 $("#login-form").addEventListener("submit", async ev => {
@@ -481,7 +494,9 @@ function subscribeLive() {
 /* ---------------- navigazione ---------------- */
 const pages = { aste: pageAste, annunci: pageAnnunci, avvisi: pageAvvisi, mercato: pageMercato, build: pageBuild, cerca: pageCerca, stato: pageStato };
 function route() {
-  const [name, arg] = (location.hash.slice(1) || "annunci").split("/");
+  let [name, arg] = (location.hash.slice(1) || "annunci").split("/");
+  if (name === "build" && !isAdmin()) name = "annunci";
+  if (window.mChart) { window.mChart.destroy(); window.mChart = null; }
   document.querySelectorAll("nav.tabbar a").forEach(a => a.setAttribute("aria-current", a.hash === "#" + name ? "page" : "false"));
   if (chart) { chart.destroy(); chart = null; }
   view.classList.remove("view-enter"); void view.offsetWidth; view.classList.add("view-enter");
@@ -1287,18 +1302,44 @@ async function pageStato() {
   const { data, error } = await sb.from("status").select("*").eq("id", 1).maybeSingle();
   if (error) throw error;
   const alive = data && Date.now() - new Date(data.updated_at) < 40 * 60000;
-  const spent = Number((data && data.apify_spent) || 0), budget = Number((data && data.apify_budget) || 4);
+  const month = new Date().toISOString().slice(0, 7);
+  const mine = !isAdmin();   // un altro utente vede la propria spesa, non quella totale
+  const spent = mine ? (me.spent_key === month ? Number(me.spent_month || 0) : 0) : Number((data && data.apify_spent) || 0);
+  const budget = mine ? Number(me.budget_month ?? ((data && data.sources || {})._budget_utente) ?? 1) : Number((data && data.apify_budget) || 4);
   view.innerHTML = topbar("Stato", data ? `Ultimo segnale ${ago(data.updated_at)}` : "", `<button class="icon-btn" id="out" aria-label="Esci">${icon("logout")}</button>`) +
     (!data ? `<div class="card empty"><div class="big">🔌</div><b>Nessun segnale dal PC</b>Avvia DonVasco con <code>py main.py</code> e compila la sezione supabase di config.yaml.</div>` : `
     <div class="tiles">
       <div class="card tile hero"><b>${alive ? "In servizio" : "Fermo"}</b><span>${alive ? "DonVasco sta cercando dal PC di casa" : "Il PC non risponde da più di 15 minuti"}${data.paused ? ", in pausa" : ""}</span></div>
       <div class="card tile"><b class="num">${data.last_run ? new Date(data.last_run).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) : "–"}</b><span>ultimo giro</span></div>
-      <div class="card tile"><b class="num">${spent.toFixed(2)} $</b><span>Apify questo mese, su ${budget} $</span></div>
+      <div class="card tile"><b class="num">${spent.toFixed(2)} $</b><span>${mine ? "i tuoi siti a pagamento" : "Apify"} questo mese, su ${budget} $</span></div>
     </div>
+    ${accountCard((data.sources || {})._bot)}
     ${versionCard((data.sources || {})._versione)}
     <div class="section-title">Siti</div>
     <div class="card">${Object.entries(data.sources || {}).filter(([s]) => !s.startsWith("_")).map(([s, st]) => `<div class="statusrow"><span class="dot ${st === "ok" ? "" : "err"}"></span><span class="nm">${esc(s)}</span><span class="note">${st === "ok" ? "risponde" : "in errore"}</span></div>`).join("")}</div>`);
-  $("#out").onclick = async () => { await sb.auth.signOut(); location.hash = ""; showLogin(); };
+  $("#out").onclick = async () => { await sb.auth.signOut(); me = null; location.hash = ""; showLogin(); };
+  const lk = $("#link-tg"); if (lk) lk.onclick = () => linkTelegram((data.sources || {})._bot);
+}
+function accountCard(bot) {
+  if (!me) return "";
+  const tg = me.is_admin ? "le notifiche arrivano nella chat di config.yaml"
+    : me.telegram_chat_id ? "collegato: le notifiche dei tuoi avvisi arrivano lì" : "non collegato: vedi gli annunci solo qui";
+  return `<div class="section-title">Il tuo account</div>
+    <div class="card acct">
+      <div class="statusrow"><span class="dot ${me.is_admin || me.telegram_chat_id ? "" : "err"}"></span><span class="nm">${esc(me.name || "Tu")}${me.is_admin ? " · amministratore" : ""}</span><span class="note">Telegram ${esc(tg)}</span></div>
+      ${me.is_admin ? "" : `<div class="acct-act" id="tg-box">${bot ? `<button class="btn" type="button" id="link-tg">${me.telegram_chat_id ? "Collega un'altra chat" : "Collega Telegram"}</button>` : `<span class="note">Collegamento Telegram disponibile quando il PC di casa è acceso.</span>`}
+      <p class="note">Avvisi: ${watches.length}${me.max_watches != null ? ` su ${me.max_watches}` : ""}. I tuoi avvisi e annunci li vedi solo tu.</p></div>`}
+    </div>`;
+}
+async function linkTelegram(bot) {
+  const { data: code, error } = await sb.rpc("new_link_code");
+  if (error) return toast("Codice non creato: " + error.message, true);
+  $("#tg-box").innerHTML = `
+    <p><b>1.</b> Apri il bot e premi <b>Avvia</b>: il codice è già dentro.</p>
+    <a class="btn primary" href="https://t.me/${encodeURIComponent(bot)}?start=${encodeURIComponent(code)}" target="_blank" rel="noopener">Apri @${esc(bot)} ${icon("ext")}</a>
+    <p class="note">Se non funziona, scrivi al bot: <code>/start ${esc(code)}</code> <button class="btn" type="button" data-copy="/start ${esc(code)}" data-copy-msg="Codice copiato">${icon("copy")} Copia</button></p>
+    <p><b>2.</b> Quando il bot risponde «Collegato», torna qui: <button class="btn" type="button" id="tg-done">Fatto</button></p>`;
+  $("#tg-done").onclick = async () => { await loadMe(); route(); };
 }
 
 document.addEventListener("click", async e => {
@@ -1306,7 +1347,7 @@ document.addEventListener("click", async e => {
   const text = b.dataset.copy;
   try { await navigator.clipboard.writeText(text); }
   catch { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
-  toast("Messaggio copiato: incollalo nella chat dell'annuncio");
+  toast(b.dataset.copyMsg || "Messaggio copiato: incollalo nella chat dell'annuncio");
 });
 boot();
 </script>
