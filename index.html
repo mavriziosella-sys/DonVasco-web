@@ -1404,18 +1404,23 @@ function compareSheet(l) {
 const recentKey = "dv-recenti";
 const recent = () => { try { return JSON.parse(localStorage.getItem(recentKey) || "[]"); } catch { return []; } };
 const addRecent = q => { try { localStorage.setItem(recentKey, JSON.stringify([q, ...recent().filter(x => x !== q)].slice(0, 6))); } catch {} };
+const multiLang = () => { try { return localStorage.getItem("dv-multi") === "1"; } catch { return false; } };
 async function pageCerca() {
   view.innerHTML = topbar("Cerca", "Su tutti i siti, adesso") +
     `<form id="sf" class="searchbox">${icon("search")}<input type="search" id="sq" placeholder="es. rx 9070 xt 500-850 -mining" aria-label="Cosa cercare" required enterkeyhint="search">
       <button class="btn primary" type="submit">Cerca</button></form>
+    <div class="chips" style="margin-top:12px"><button class="chip" type="button" id="multi" aria-pressed="${multiLang()}">🌍 Anche in altre lingue</button></div>
     <div class="chips" style="margin-top:12px" id="rec">${recent().map(q => `<button class="chip" type="button">${esc(q)}</button>`).join("")}</div>
     <p class="note">Prezzo: 40-100, max 100 o 100€. Escludi con -parola. Solo certi siti: su:hwupgrade. Prezzo del nuovo: tocca ${icon("tag")} su un annuncio. La ricerca la esegue il PC di casa.</p>
     <div class="feed" id="sr"></div>`;
+  $("#multi").onclick = e => { const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
+    e.currentTarget.setAttribute("aria-pressed", String(on)); try { localStorage.setItem("dv-multi", on ? "1" : ""); } catch {} };
   $("#rec").onclick = e => { const c = e.target.closest(".chip"); if (!c) return; $("#sq").value = c.textContent; $("#sf").requestSubmit(); };
   $("#sf").onsubmit = async ev => {
     ev.preventDefault(); const query = $("#sq").value.trim(); addRecent(query);
     const out = $("#sr"); out.innerHTML = skeleton(2);
-    const { data, error } = await sb.from("search_requests").insert({ query }).select().single();
+    const multi = $("#multi").getAttribute("aria-pressed") === "true";
+    const { data, error } = await sb.from("search_requests").insert({ query: multi ? "/lingue " + query : query }).select().single();
     if (error) { out.innerHTML = `<div class="err-box">Richiesta non inviata: ${esc(error.message)}</div>`; return; }
     const started = Date.now();
     while (Date.now() - started < 150000) {
@@ -1431,6 +1436,7 @@ async function pageCerca() {
             <div class="meta">${l.location ? `<span>${icon("pin")}${esc(l.location)}</span>` : ""}</div>
             <div class="actions"><a class="btn primary" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">Apri annuncio ${icon("ext")}</a></div></div></article>`).join("")
           : `<div class="card empty" style="grid-column:1/-1"><div class="big">🔍</div><b>Nessun risultato</b>Niente passa i filtri in questo momento.</div>`)
+          + ((r.results.lingue || []).length ? `<p class="note" style="grid-column:1/-1">🌍 Su Vinted ed eBay cercato anche come: ${esc(r.results.lingue.map(x => `${x.text} (${x.lang.toUpperCase()})`).join(", "))}</p>` : "")
           + ((r.results.errors || []).length ? `<p class="note" style="grid-column:1/-1">Non hanno risposto: ${esc(r.results.errors.join(", "))}</p>` : "");
         return;
       }
