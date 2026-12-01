@@ -270,6 +270,11 @@ nav.tabbar .brand { display: none; }
 .cand.bad { box-shadow: inset 4px 0 0 var(--bad), var(--shadow); }
 .cand .title { font-weight: 600; margin: 4px 0; overflow-wrap: anywhere; }
 .cand .cline { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.trbox { display: grid; gap: 10px; }
+.trbox .trgroup { display: grid; gap: 6px; }
+.trbox .chips { flex-wrap: wrap; }
+.chip.trp { gap: 6px; } .chip.trp small { color: var(--muted); font-weight: 700; font-size: 11px; }
+.chip.trp input { accent-color: var(--primary); }
 .acct { padding: 4px 0 12px; }
 .acct .acct-act { padding: 4px 16px 0; display: grid; gap: 8px; justify-items: start; }
 .acct .acct-act p { margin: 0; line-height: 1.45; }
@@ -429,12 +434,17 @@ const variantOf = (title, terms) => { const t = norm(title); let first = null;
   const found = [];
   t.slice(first.en).split(" ").filter(Boolean).slice(0, 5).forEach(w => (w === "promax" ? ["pro", "max"] : [w]).forEach(x => { if (VARIANT_WORDS.includes(x) && !found.includes(x)) found.push(x); }));
   return found.sort((a, b) => VARIANT_WORDS.indexOf(a) - VARIANT_WORDS.indexOf(b)).join(" ") || "base"; };
+/* esclusioni in italiano -> stesse parole nelle altre lingue (copia di filters.EXCLUDE_TRANSLATIONS, un test controlla) */
+const EXCLUDE_TR = {"cover":["coque","funda","hulle","huelle","handyhulle","capa","case","hoesje","etui","bumper"],"custodia":["coque","funda","hulle","huelle","handyhulle","capa","case","hoesje","etui","bumper"],"custodie":["coque","funda","hulle","huelle","handyhulle","capa","case","hoesje","etui","bumper"],"pellicola":["film protection","protection ecran","protector pantalla","panzerglas","schutzfolie","displayschutz","screen protector","screenprotector","pelicula"],"vetro temperato":["verre trempe","cristal templado","panzerglas","schutzglas","tempered glass","gehard glas","vidro temperado"],"caricatore":["chargeur","cargador","ladegerat","charger","oplader","carregador"],"cavo":["cable","kabel","cabo"],"solo scatola":["boite vide","boite seule","caja vacia","solo caja","nur karton","leere verpackung","nur ovp","empty box","box only","lege doos","caixa vazia"],"scatola vuota":["boite vide","caja vacia","leere verpackung","leerer karton","empty box","lege doos","caixa vazia"],"ricambi":["pieces detachees","pour pieces","repuestos","para piezas","ersatzteile","spare parts","for parts","onderdelen","para pecas"],"per ricambi":["pour pieces","para piezas","ersatzteile","for parts","voor onderdelen","para pecas"],"seggiolino auto":["siege auto","silla coche","silla de coche","silla auto","autositz","kindersitz","car seat","autostoel","cadeira auto","cadeira de carro"],"gioco":["jeu","juego","spiel","game","spel","jogo"],"giochi":["jeux","juegos","spiele","games","spellen","jogos"],"peluche":["doudou","peluche","kuscheltier","plusch","plush","knuffel","pelucia"],"libro":["livre","libro","buch","book","boek","livro"],"vestiti":["vetements","ropa","kleidung","clothes","kleding","roupa"],"bloccato":["bloque","bloqueado","gesperrt","locked","geblokkeerd"],"schermo":["ecran","pantalla","bildschirm","screen","scherm","tela"],"batteria":["batterie","bateria","akku","battery","accu"],"riparazione":["reparation","reparacion","reparatur","repair","reparatie","reparacao"],"rotto":["en panne","cassee","defectueux","defectueuse","pour pieces","ne s allume pas","ne fonctionne pas","averiada","averiado","roto","rota","no funciona","para piezas","no enciende","defectuoso","defectuosa","defekt","kaputt","ersatzteile","bastler","funktioniert nicht","geht nicht an","kapot","defect","werkt niet","voor onderdelen","avariada","avariado","estragado","estragada","para pecas","nao liga","nao funciona","broken","faulty","for parts","not working","spares or repair","spares repair"],"rotta":["en panne","cassee","defectueux","defectueuse","pour pieces","ne s allume pas","ne fonctionne pas","averiada","averiado","roto","rota","no funciona","para piezas","no enciende","defectuoso","defectuosa","defekt","kaputt","ersatzteile","bastler","funktioniert nicht","geht nicht an","kapot","defect","werkt niet","voor onderdelen","avariada","avariado","estragado","estragada","para pecas","nao liga","nao funciona","broken","faulty","for parts","not working","spares or repair","spares repair"],"rotti":["en panne","cassee","defectueux","defectueuse","pour pieces","ne s allume pas","ne fonctionne pas","averiada","averiado","roto","rota","no funciona","para piezas","no enciende","defectuoso","defectuosa","defekt","kaputt","ersatzteile","bastler","funktioniert nicht","geht nicht an","kapot","defect","werkt niet","voor onderdelen","avariada","avariado","estragado","estragada","para pecas","nao liga","nao funciona","broken","faulty","for parts","not working","spares or repair","spares repair"],"rotte":["en panne","cassee","defectueux","defectueuse","pour pieces","ne s allume pas","ne fonctionne pas","averiada","averiado","roto","rota","no funciona","para piezas","no enciende","defectuoso","defectuosa","defekt","kaputt","ersatzteile","bastler","funktioniert nicht","geht nicht an","kapot","defect","werkt niet","voor onderdelen","avariada","avariado","estragado","estragada","para pecas","nao liga","nao funciona","broken","faulty","for parts","not working","spares or repair","spares repair"],"guasto":["en panne","cassee","defectueux","defectueuse","pour pieces","ne s allume pas","ne fonctionne pas","averiada","averiado","roto","rota","no funciona","para piezas","no enciende","defectuoso","defectuosa","defekt","kaputt","ersatzteile","bastler","funktioniert nicht","geht nicht an","kapot","defect","werkt niet","voor onderdelen","avariada","avariado","estragado","estragada","para pecas","nao liga","nao funciona","broken","faulty","for parts","not working","spares or repair","spares repair"],"guasta":["en panne","cassee","defectueux","defectueuse","pour pieces","ne s allume pas","ne fonctionne pas","averiada","averiado","roto","rota","no funciona","para piezas","no enciende","defectuoso","defectuosa","defekt","kaputt","ersatzteile","bastler","funktioniert nicht","geht nicht an","kapot","defect","werkt niet","voor onderdelen","avariada","avariado","estragado","estragada","para pecas","nao liga","nao funciona","broken","faulty","for parts","not working","spares or repair","spares repair"],"non funziona":["en panne","cassee","defectueux","defectueuse","pour pieces","ne s allume pas","ne fonctionne pas","averiada","averiado","roto","rota","no funciona","para piezas","no enciende","defectuoso","defectuosa","defekt","kaputt","ersatzteile","bastler","funktioniert nicht","geht nicht an","kapot","defect","werkt niet","voor onderdelen","avariada","avariado","estragado","estragada","para pecas","nao liga","nao funciona","broken","faulty","for parts","not working","spares or repair","spares repair"],"cerco":["cherche","recherche","achete","j achete","busco","se busca","compro","suche","kaufe","ankauf","gezocht","zoek","procuro","wtb","looking for","buying"],"compro":["cherche","recherche","achete","j achete","busco","se busca","compro","suche","kaufe","ankauf","gezocht","zoek","procuro","wtb","looking for","buying"]};
+const expandEx = (ex, keep) => { const wanted = keep.map(norm).join(" "), out = [];
+  ex.forEach(e => [e, ...(EXCLUDE_TR[norm(e)] || [])].forEach((x, i) => { if (!out.includes(x) && !(i && hasWord(wanted, x))) out.push(x); }));
+  return out; };
 const stillValid = (w, title) => { const t = norm(title);
   if ((w.require_any || []).length && !w.require_any.some(x => hasWord(t, x))) return false;
   if ((w.require_also || []).some(g => !g.some(x => hasWord(t, x)))) return false;
   const ex = w.exclude || [];
   if (ex.includes("@oggetto") && (w.require_any || []).length && !leadOk(title, w.require_any)) return false;
-  return !ex.filter(x => !x.startsWith("@")).some(x => hasWord(t, x)); };
+  return !expandEx(ex.filter(x => !x.startsWith("@")), [...(w.require_any || []), ...(w.queries || [])]).some(x => hasWord(t, x)); };
 /* "asta: chiude tra 2 h 15 min (18:40)" */
 const endsIn = iso => { const t = new Date(iso); if (isNaN(t)) return "asta";
   const m = Math.round((t - Date.now()) / 60000);
@@ -751,6 +761,8 @@ function editWatch(w) {
       </div>
       <label class="field">Il titolo deve contenere una di queste <small>vuoto = nessun vincolo</small>
         <input type="text" name="require_any" value="${esc((v.require_any || []).join(", "))}"></label>
+      <button class="btn block" type="button" id="tr-btn">🌍 Aggiungi le altre lingue</button>
+      <div id="tr-box" class="trbox hidden" aria-live="polite"></div>
       <label class="field">Scarta se il titolo contiene <input type="text" name="exclude" value="${esc((v.exclude || []).join(", "))}" placeholder="es. scatola, cover, rotto"></label>
       <label class="toggle-row">Solo oggetti funzionanti <span class="switch"><input type="checkbox" name="exclude_broken" ${v.exclude_broken ? "checked" : ""}><span></span></span></label>
       <label class="toggle-row">Scarta chi compra ("cerco", "compro") <span class="switch"><input type="checkbox" name="exclude_buyers" ${v.exclude_buyers ? "checked" : ""}><span></span></span></label>
@@ -764,6 +776,7 @@ function editWatch(w) {
   $("#cancel").onclick = closeSheet;
   document.addEventListener("keydown", function esck(e) { if (e.key === "Escape") { closeSheet(); document.removeEventListener("keydown", esck); } });
   $("#wf input").focus();
+  $("#tr-btn").onclick = () => translateForm();
   $("#wf").onsubmit = async ev => {
     ev.preventDefault(); const f = new FormData(ev.target);
     const row = { name: f.get("name").trim(), queries: list(f.get("queries")), price_min: Number(f.get("price_min") || 0),
@@ -781,6 +794,44 @@ function editWatch(w) {
     if (error) return toast("Non eliminato: " + error.message, true);
     closeSheet(); toast("Avviso eliminato"); pageAvvisi();
   };
+}
+
+/* "Aggiungi le altre lingue": il PC traduce con DeepL ricerche e parole richieste; qui si scelgono quelle giuste.
+   Le ricerche tradotte finiscono nell'avviso come "réducteur wc @fr": il PC le usa solo su Vinted ed eBay. */
+const LANG_LABEL = { fr: "francese", es: "spagnolo", de: "tedesco", nl: "olandese", pt: "portoghese", en: "inglese" };
+async function translateForm() {
+  const form = $("#wf"), f = new FormData(form), box = $("#tr-box");
+  const queries = list(f.get("queries")).filter(q => !/\s@[a-z]{2}$/i.test(q)), require = list(f.get("require_any"));
+  if (!queries.length && !require.length) return toast("Scrivi prima cosa cercare", true);
+  box.classList.remove("hidden");
+  box.innerHTML = `<p class="note">Traduco in ${Object.values(LANG_LABEL).join(", ")}… il PC risponde in pochi secondi.</p>`;
+  const { data, error } = await sb.from("search_requests").insert({ query: "/traduci " + JSON.stringify({ queries, require }) }).select().single();
+  if (error) { box.innerHTML = `<div class="err-box">Richiesta non inviata: ${esc(error.message)}</div>`; return; }
+  const started = Date.now();
+  while (Date.now() - started < 90000) {
+    await new Promise(r => setTimeout(r, 2000));
+    if (!document.body.contains(box)) return;   // modulo chiuso nel frattempo
+    const { data: r } = await sb.from("search_requests").select("*").eq("id", data.id).single();
+    if (!r || r.state === "pending" || r.state === "running") continue;
+    if (r.state === "error") { box.innerHTML = `<div class="err-box">Traduzione non riuscita: ${esc(r.error)}</div>`; return; }
+    const res = r.results || {}, qs = res.queries || [], rq = res.require || [];
+    if (!qs.length && !rq.length) { box.innerHTML = `<p class="note">Nessuna traduzione diversa dall'italiano: le parole sono uguali in tutte le lingue (marche, sigle).</p>`; return; }
+    const chip = (x, k) => `<label class="chip trp"><input type="checkbox" checked data-k="${k}" data-v="${esc(k === "q" ? `${x.text} @${x.lang}` : x.text)}">
+      ${esc(x.text)} <small title="${esc(LANG_LABEL[x.lang] || x.lang)} · da «${esc(x.from)}»">${esc(x.lang.toUpperCase())}</small></label>`;
+    box.innerHTML = `<p class="note">Togli quelle sbagliate: il traduttore a volte sbaglia il senso. Le ricerche in altre lingue si usano solo su Vinted ed eBay, dove vendono da tutta Europa.</p>
+      ${qs.length ? `<div class="trgroup"><b>Ricerche</b><div class="chips">${qs.map(x => chip(x, "q")).join("")}</div></div>` : ""}
+      ${rq.length ? `<div class="trgroup"><b>Parole richieste nel titolo</b><div class="chips">${rq.map(x => chip(x, "r")).join("")}</div></div>` : ""}
+      <button class="btn primary block" type="button" id="tr-add">Aggiungi le selezionate</button>`;
+    $("#tr-add").onclick = () => {
+      const add = (name, k) => { const inp = form.elements[name], cur = list(inp.value);
+        box.querySelectorAll(`input[data-k="${k}"]:checked`).forEach(c => { if (!cur.includes(c.dataset.v)) cur.push(c.dataset.v); });
+        inp.value = cur.join(", "); };
+      add("queries", "q"); add("require_any", "r");
+      box.innerHTML = `<p class="note">Aggiunte. Ricordati di salvare l'avviso.</p>`;
+    };
+    return;
+  }
+  box.innerHTML = `<div class="err-box">Il PC non ha risposto: è acceso? Riprova tra poco.</div>`;
 }
 
 /* ---------------- Mercato ---------------- */
