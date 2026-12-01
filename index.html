@@ -377,8 +377,8 @@ const buyerTotal = l => l.source === "vinted" ? Math.round((Number(l.price) * 1.
 const norm = t => String(t || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9€ ]/g, " ").replace(/\s+/g, " ").trim().replace(/\b(\d+) (tb|gb|mb|w|hz|mhz|mm)\b/g, "$1$2");
 const hasWord = (t, w) => new RegExp(`(^|[^a-z0-9])${norm(w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z0-9]|$)`).test(t);
 /* regola @oggetto (come filters.py): il nome dell'oggetto viene per primo, niente accessorio subito dopo */
-const LEAD_OK = new Set("sony console consola consolle konsole vendo vendesi vendita cedo nuova nuovo usata usato perfetta perfetto bellissima ottima ottimo la una mia offerta occasione urgente guasta guasto rotta rotto difettosa originale playstation play".split(" "));
-const NEXT_ACC = new Set("controller joystick joypad gamepad pad manette mando dualsense cover custodia custodie skin cuffie headset auricolari alimentatore stand base ventola telecomando camera gioco game juego jeu".split(" "));
+const LEAD_OK = new Set("sony console consola consolle konsole vendo vendesi vendita cedo nuova nuovo usata usato perfetta perfetto bellissima ottima ottimo la una mia offerta occasione urgente guasta guasto rotta rotto difettosa originale playstation play apple smartphone telefono cellulare iphone".split(" "));
+const NEXT_ACC = new Set("controller joystick joypad gamepad pad manette mando dualsense cover custodia custodie skin cuffie headset auricolari alimentatore stand base ventola telecomando camera gioco game juego jeu pellicola vetro caricatore cavo".split(" "));
 const leadOk = (title, terms) => { const t = norm(String(title).replace(/[+,&/]/g, " piu ")); let first = null;
   for (const x of terms) { const m = new RegExp(`(^|[^a-z0-9])(${norm(x).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})([^a-z0-9]|$)`).exec(t);
     if (m) { const st = m.index + m[1].length; if (!first || st < first.st) first = { st, en: st + m[2].length }; } }
