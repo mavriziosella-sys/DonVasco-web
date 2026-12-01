@@ -461,6 +461,9 @@ const hiddenReason = l => { const w = watches.find(x => x.id === l.watch_id);
   if (SHOP_SOURCES.includes(l.source)) return "Prezzo del nuovo da negozio (riferimento)";
   if (l.gone_at) return "Non più disponibile";
   if (w && !stillValid(w, l.title)) return "Non passa più i filtri";
+  // come sul PC (D67): con @oggetto, oltre il 90% sotto il prezzo tipico è un accessorio
+  const d = dealInfo(l.market);
+  if (w && (w.exclude || []).some(x => String(x).toLowerCase() === "@oggetto") && d.diff != null && d.diff <= -90) return "Prezzo incompatibile: probabile accessorio";
   return null; };
 let showHidden = false;
 let quick = null;   /* filtro dai riquadri in alto: "24h" o "hot" */
