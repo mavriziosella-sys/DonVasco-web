@@ -755,6 +755,8 @@ function editWatch(w) {
       <label class="field">Nome <input type="text" name="name" required value="${esc(v.name)}" placeholder="es. Monitor 27 QHD"></label>
       <label class="field">Cosa cercare <small>più ricerche separate da virgola</small>
         <input type="text" name="queries" required value="${esc((v.queries || []).join(", "))}" placeholder="es. rx 9070 xt, 9070xt"></label>
+      <button class="btn block" type="button" id="ph-btn">📷 Riconosci da una foto</button>
+      <div id="ph-form" class="trbox" aria-live="polite"></div>
       <div class="row2">
         <label class="field">Da € <input type="number" name="price_min" min="0" step="1" inputmode="numeric" value="${v.price_min}"></label>
         <label class="field">A € <input type="number" name="price_max" min="0" step="1" inputmode="numeric" value="${Math.min(v.price_max, 999999)}"></label>
@@ -777,6 +779,13 @@ function editWatch(w) {
   document.addEventListener("keydown", function esck(e) { if (e.key === "Escape") { closeSheet(); document.removeEventListener("keydown", esck); } });
   $("#wf input").focus();
   $("#tr-btn").onclick = () => translateForm();
+  $("#ph-btn").onclick = () => photoSearch($("#ph-form"), t => {
+    const fm = $("#wf"), q = list(fm.elements.queries.value);
+    if (!q.includes(t)) q.push(t);
+    fm.elements.queries.value = q.join(", ");
+    if (!fm.elements.name.value.trim()) fm.elements.name.value = t.charAt(0).toUpperCase() + t.slice(1);
+    $("#ph-form").innerHTML = `<p class="note">Aggiunta «${esc(t)}». Controlla prezzo e parole richieste, poi salva.</p>`;
+  });
   $("#wf").onsubmit = async ev => {
     ev.preventDefault(); const f = new FormData(ev.target);
     const row = { name: f.get("name").trim(), queries: list(f.get("queries")), price_min: Number(f.get("price_min") || 0),
@@ -794,6 +803,42 @@ function editWatch(w) {
     if (error) return toast("Non eliminato: " + error.message, true);
     closeSheet(); toast("Avviso eliminato"); pageAvvisi();
   };
+}
+
+/* Cerca da foto (come Google Lens): il telefono rimpicciolisce la foto, il PC la fa riconoscere a Google Cloud
+   Vision e propone cosa cercare. La foto non resta salvata: il PC la cancella dalla richiesta. */
+const shrinkPhoto = file => new Promise((ok, ko) => {
+  const img = new Image(), url = URL.createObjectURL(file);
+  img.onload = () => { const k = Math.min(1, 800 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL("image/jpeg", 0.8)); };
+  img.onerror = () => { URL.revokeObjectURL(url); ko(new Error("formato non supportato")); };
+  img.src = url; });
+function photoSearch(box, onChoose) {
+  const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*";
+  inp.onchange = async () => {
+    const file = inp.files && inp.files[0]; if (!file) return;
+    box.innerHTML = `<p class="note">📷 Riconosco l'oggetto… il PC risponde in qualche secondo.</p>`;
+    let data; try { data = await shrinkPhoto(file); } catch (e) { box.innerHTML = `<div class="err-box">Foto non leggibile: ${esc(e.message)}</div>`; return; }
+    const { data: req, error } = await sb.from("search_requests").insert({ query: "/foto " + data }).select("id").single();
+    if (error) { box.innerHTML = `<div class="err-box">Foto non inviata: ${esc(error.message)}</div>`; return; }
+    const started = Date.now();
+    while (Date.now() - started < 90000) {
+      await new Promise(r => setTimeout(r, 2000));
+      if (!document.body.contains(box)) return;
+      const { data: r } = await sb.from("search_requests").select("state,results,error").eq("id", req.id).single();
+      if (!r || r.state === "pending" || r.state === "running") continue;
+      if (r.state === "error") { box.innerHTML = `<div class="err-box">Riconoscimento non riuscito: ${esc(r.error)}</div>`; return; }
+      const props = (r.results || {}).proposte || [];
+      if (!props.length) { box.innerHTML = `<p class="note">Non ho riconosciuto l'oggetto: prova una foto più vicina, con la marca o l'etichetta visibile.</p>`; return; }
+      box.innerHTML = `<p class="note">Cosa vuoi cercare? Tocca quella giusta (poi puoi correggerla).</p>
+        <div class="chips">${props.map(t => `<button class="chip" type="button" data-p="${esc(t)}">${esc(t)}</button>`).join("")}</div>`;
+      box.onclick = e => { const b = e.target.closest("[data-p]"); if (b) { box.onclick = null; onChoose(b.dataset.p); } };
+      return;
+    }
+    box.innerHTML = `<div class="err-box">Il PC non ha risposto: è acceso? Riprova tra poco.</div>`;
+  };
+  inp.click();
 }
 
 /* "Aggiungi le altre lingue": il PC traduce con DeepL ricerche e parole richieste; qui si scelgono quelle giuste.
@@ -1408,11 +1453,14 @@ const multiLang = () => { try { return localStorage.getItem("dv-multi") === "1";
 async function pageCerca() {
   view.innerHTML = topbar("Cerca", "Su tutti i siti, adesso") +
     `<form id="sf" class="searchbox">${icon("search")}<input type="search" id="sq" placeholder="es. rx 9070 xt 500-850 -mining" aria-label="Cosa cercare" required enterkeyhint="search">
+      <button class="btn fb" type="button" id="cam" aria-label="Cerca da una foto" title="Cerca da una foto">📷</button>
       <button class="btn primary" type="submit">Cerca</button></form>
+    <div id="ph-box" class="trbox" aria-live="polite"></div>
     <div class="chips" style="margin-top:12px"><button class="chip" type="button" id="multi" aria-pressed="${multiLang()}">🌍 Anche in altre lingue</button></div>
     <div class="chips" style="margin-top:12px" id="rec">${recent().map(q => `<button class="chip" type="button">${esc(q)}</button>`).join("")}</div>
     <p class="note">Prezzo: 40-100, max 100 o 100€. Escludi con -parola. Solo certi siti: su:hwupgrade. Prezzo del nuovo: tocca ${icon("tag")} su un annuncio. La ricerca la esegue il PC di casa.</p>
     <div class="feed" id="sr"></div>`;
+  $("#cam").onclick = () => photoSearch($("#ph-box"), t => { $("#ph-box").innerHTML = ""; $("#sq").value = t; $("#sf").requestSubmit(); });
   $("#multi").onclick = e => { const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
     e.currentTarget.setAttribute("aria-pressed", String(on)); try { localStorage.setItem("dv-multi", on ? "1" : ""); } catch {} };
   $("#rec").onclick = e => { const c = e.target.closest(".chip"); if (!c) return; $("#sq").value = c.textContent; $("#sf").requestSubmit(); };
