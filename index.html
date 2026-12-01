@@ -410,14 +410,14 @@ const buyerTotal = l => l.source === "vinted" ? Math.round((Number(l.price) * 1.
 const norm = t => String(t || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9€ ]/g, " ").replace(/\s+/g, " ").trim().replace(/\b(\d+) (tb|gb|mb|w|hz|mhz|mm)\b/g, "$1$2");
 const hasWord = (t, w) => new RegExp(`(^|[^a-z0-9])${norm(w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z0-9]|$)`).test(t);
 /* regola @oggetto (come filters.py): il nome dell'oggetto viene per primo, niente accessorio subito dopo */
-const LEAD_OK = new Set("sony console consola consolle konsole vendo vendesi vendita cedo nuova nuovo usata usato perfetta perfetto bellissima ottima ottimo la una mia offerta occasione urgente guasta guasto rotta rotto difettosa originale playstation play apple smartphone telefono cellulare iphone".split(" "));
-const NEXT_ACC = new Set("controller joystick joypad gamepad pad manette mando dualsense cover custodia custodie skin cuffie headset auricolari alimentatore stand base ventola telecomando camera gioco game juego jeu pellicola vetro caricatore cavo".split(" "));
-const leadOk = (title, terms) => { const t = norm(String(title).replace(/[+,&/]/g, " piu ")); let first = null;
+const LEAD_OK = new Set("apple bellissima cedo cellulare consola console consolle difettosa guasta guasto iphone konsole la mia nuova nuovo occasione offerta originale ottima ottimo perfetta perfetto play playstation rotta rotto smartphone sony telefonia telefono una urgente usata usato vendesi vendita vendo".split(" "));
+const NEXT_ACC = new Set("alimentatore auricolari base bumper cable camera capa cargador caricatore case cavo charger chargeur cinturino controller coque cover cristal cuffie custodia custodie displayschutz dualsense etui funda fundas game gamepad gioco glass headset holder huelle hulle jeu joypad joystick juego kabel ladegerat magsafe mando manette pad panzerglas pellicola portacarte protecteur protection protector schutzglas schutzhulle skin stand strap supporto telecomando ventola verre vetro wallet".split(" "));
+const leadOk = (title, terms) => { const t = norm(String(title).replace(/[+,&]|(?<!\d)\/|\/(?!\d)/g, " piu ")); let first = null;
   for (const x of terms) { const m = new RegExp(`(^|[^a-z0-9])(${norm(x).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})([^a-z0-9]|$)`).exec(t);
     if (m) { const st = m.index + m[1].length; if (!first || st < first.st) first = { st, en: st + m[2].length }; } }
   if (!first) return true;
   if (t.slice(0, first.st).split(" ").filter(Boolean).some(w => !LEAD_OK.has(w))) return false;
-  const nxt = t.slice(first.en).split(" ").filter(Boolean).slice(0, 3).find(w => !/^(\d+|pro|slim|fat|digital|edition)$/.test(w));
+  const nxt = t.slice(first.en).split(" ").filter(Boolean).slice(0, 5).find(w => !/^(\d+|\d+(gb|tb)|pro|max|plus|mini|air|ultra|e|slim|fat|digital|edition)$/.test(w));
   return !NEXT_ACC.has(nxt); };
 /* modello dentro l'avviso (come filters.variant): "iPhone 17 Pro Max" -> "pro max", senza parole di modello -> "base" */
 const VARIANT_WORDS = ["pro", "max", "plus", "air", "mini", "ultra", "lite", "fe", "slim", "fat", "digital", "xl"];
