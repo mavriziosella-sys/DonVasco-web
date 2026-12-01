@@ -603,6 +603,7 @@ async function pageAnnunci(filter) {
           ${l.is_auction ? `<span>⏱ ${esc(endsIn(l.auction_end))}</span>` : ""}</div>
         <div class="actions">
           <a class="btn primary" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">Apri annuncio ${icon("ext")}</a>
+          <button class="btn fb" data-ask="${l.id}" aria-label="Chiedi un parere a un'AI" title="Chiedi un parere">💬</button>
           <button class="btn fb" data-cmp="${l.id}" aria-label="Confronta col prezzo del nuovo">${icon("tag")}</button>
           <button class="btn fb" data-fb="ok" data-id="${l.id}" aria-pressed="${l.feedback === "ok"}" aria-label="Annuncio utile">${icon("up")}</button>
           ${l.feedback === "no"
@@ -612,6 +613,8 @@ async function pageAnnunci(filter) {
       </div></article>`; }).join("");
   const setFb = (id, fb) => sb.from("listings").update({ feedback: fb }).eq("id", id);
   feed.onclick = async e => {
+    const a = e.target.closest("button[data-ask]");
+    if (a) return askSheet(data.find(x => String(x.id) === a.dataset.ask));
     const c = e.target.closest("button[data-cmp]");
     if (c) return compareSheet(data.find(x => String(x.id) === c.dataset.cmp));
     const rm = e.target.closest("button[data-rm]");
@@ -990,6 +993,54 @@ function exportSheet(b, updated) {
   };
   if ($("#ex-share")) $("#ex-share").onclick = () => navigator.share({ title: b.nome, text: $("#ex-text").textContent }).catch(() => {});
 }
+/* "Chiedi un parere": l'annuncio con i numeri del mercato di DonVasco, pronto da incollare in Claude o ChatGPT */
+async function askSheet(l) {
+  openSheet(`<h2>Chiedi un parere</h2>
+    <p class="note">Il testo contiene l'annuncio e i prezzi che DonVasco ha visto per lo stesso modello: incollalo in Claude o ChatGPT.</p>
+    <pre class="qs" id="ask-text" style="max-height:45vh;overflow:auto;white-space:pre-wrap;font-size:13px">Preparo i numeri del mercato…</pre>
+    <button class="btn primary block" type="button" id="ask-copy">${icon("copy")} Copia</button>
+    ${navigator.share ? `<button class="btn block" type="button" id="ask-share">${icon("share")} Condividi con un'app…</button>` : ""}`);
+  const w = watches.find(x => x.id === l.watch_id) || {};
+  let text;
+  try { text = await askText(l, w); } catch (e) { text = askText.base(l, w) + "\n(Dati di mercato non disponibili ora.)"; }
+  $("#ask-text").textContent = text;
+  $("#ask-copy").onclick = async () => {
+    try { await navigator.clipboard.writeText(text); }
+    catch { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+    toast("Copiato: incollalo in Claude o ChatGPT", false);
+  };
+  if ($("#ask-share")) $("#ask-share").onclick = () => navigator.share({ title: l.title, text }).catch(() => {});
+}
+async function askText(l, w) {
+  const terms = w.require_any || [], v = terms.length ? variantOf(l.title, terms) : null;
+  const since = new Date(Date.now() - 30 * 864e5).toISOString();
+  const { data, error } = await sb.from("prices").select("price,title,condition,seen_at").eq("watch_id", l.watch_id)
+    .gte("seen_at", since).limit(8000);
+  if (error) throw error;
+  const rows = data.filter(r => r.condition === l.condition && stillValid(w, r.title) && (!v || variantOf(r.title, terms) === v));
+  const vals = clean(rows.map(r => Number(r.price)));
+  const r5 = x => x >= 100 ? Math.round(x / 5) * 5 : Math.round(x);
+  const cond = l.condition === "guasto" ? "guasti o da riparare" : "funzionanti";
+  const model = v ? (v === "base" ? " del modello base" : ` del modello «${v}»`) : "";
+  let mk;
+  if (vals.length >= 5) {
+    const p = x => r5(pct(vals, x)), med = pct(vals, 50), below = vals.filter(x => x < Number(l.price)).length;
+    const diff = Math.round(100 * (Number(l.price) - med) / med);
+    mk = [`Dati di mercato (DonVasco, ultimi 30 giorni, ${vals.length} annunci${model}, ${cond}, sui siti di usato italiani):`,
+      `- prezzo tipico (mediana): ${eur(r5(med))}`,
+      `- metà degli annunci tra ${eur(p(25))} e ${eur(p(75))}`,
+      `- 1 annuncio su 10 sotto ${eur(p(10))}`,
+      `- questo annuncio: ${diff > 0 ? "+" : ""}${diff}% rispetto al tipico; costa meno di questo il ${Math.round(100 * below / vals.length)}% degli annunci`,
+      ...(Number(l.price) <= med * 0.7 ? ["- attenzione: è oltre il 30% sotto il prezzo tipico (possibile truffa o oggetto diverso da quello cercato)"] : [])].join("\n");
+  } else mk = `Dati di mercato: troppo pochi annunci${model}, ${cond}, negli ultimi 30 giorni (${vals.length}) per un prezzo tipico affidabile.`;
+  return askText.base(l, w) + "\n\n" + mk + "\n\nRispondi in modo pratico: 1) è un buon affare? 2) segnali di truffa o rischi; 3) cosa chiedere al venditore prima di comprare; 4) che prezzo proporre.";
+}
+askText.base = (l, w) => ["Mi aiuti a valutare questo annuncio di usato?", "",
+  `Annuncio: ${l.title}`,
+  `Prezzo: ${eur(l.price)} su ${l.source}${l.is_auction ? ` (asta, ${endsIn(l.auction_end)})` : ""}${l.location ? ` · ${l.location}` : ""}`,
+  `Condizione indicata: ${l.condition === "guasto" ? "guasto / da riparare" : "funzionante"}`,
+  `Link: ${l.url}`,
+  `Cosa cerco: ${shortName(w.name || "")}, budget ${eur(w.price_min || 0)}–${eur(w.price_max)}`].join("\n");
 function openSheet(html) {
   $("#sheet-root").innerHTML = `<div class="sheet-wrap" id="sw"><div class="sheet" role="dialog" aria-modal="true">${'<div class="grabber"></div>'}${html}</div></div>`;
   $("#sw").onclick = e => { if (e.target.id === "sw") closeSheet(); };
