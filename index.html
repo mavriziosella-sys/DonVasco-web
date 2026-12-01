@@ -417,6 +417,7 @@ const leadOk = (title, terms) => { const t = norm(String(title).replace(/[+,&]|(
     if (m) { const st = m.index + m[1].length; if (!first || st < first.st) first = { st, en: st + m[2].length }; } }
   if (!first) return true;
   if (t.slice(0, first.st).split(" ").filter(Boolean).some(w => !LEAD_OK.has(w))) return false;
+  if (/h(u|ue)lle|panzerglas|schutzglas|displayschutz|handytasche/.test(t)) return false;   // composti tedeschi
   const nxt = t.slice(first.en).split(" ").filter(Boolean).slice(0, 5).find(w => !/^(\d+|\d+(gb|tb)|pro|max|plus|mini|air|ultra|e|slim|fat|digital|edition)$/.test(w));
   return !NEXT_ACC.has(nxt); };
 /* modello dentro l'avviso (come filters.variant): "iPhone 17 Pro Max" -> "pro max", senza parole di modello -> "base" */
