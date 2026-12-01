@@ -266,6 +266,20 @@ nav.tabbar .brand { display: none; }
 .cand.bad { box-shadow: inset 4px 0 0 var(--bad), var(--shadow); }
 .cand .title { font-weight: 600; margin: 4px 0; overflow-wrap: anywhere; }
 .cand .cline { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.mhero { margin-top: 14px; padding: 18px 18px 16px; }
+.mhero p { margin: 6px 0 12px; line-height: 1.45; }
+.mhero .zones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.mhero .z { border-radius: 12px; padding: 10px; font-size: 12.5px; line-height: 1.35; color: var(--muted); background: var(--card2); }
+.mhero .z b { display: block; color: var(--text); font-size: 16px; margin: 2px 0; white-space: nowrap; }
+.mhero .mbig { font-size: 40px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; margin: 2px 0 4px; }
+.mhero .z1 { box-shadow: inset 0 3px 0 var(--deal); } .mhero .z2 { box-shadow: inset 0 3px 0 color-mix(in srgb, var(--deal) 55%, transparent); } .mhero .z3 { box-shadow: inset 0 3px 0 var(--muted); }
+.mbudget { margin-top: 10px; padding: 14px 16px; display: grid; gap: 4px; font-size: 14px; line-height: 1.45; }
+.mbudget.bad { box-shadow: inset 4px 0 0 var(--warn), var(--shadow); }
+.mlist a { display: flex; gap: 12px; justify-content: space-between; align-items: center; padding: 12px 16px; color: inherit; text-decoration: none; border-top: 1px solid var(--line); }
+.mlist a:first-child { border-top: 0; }
+.mlist .t { min-width: 0; overflow-wrap: anywhere; font-weight: 600; font-size: 14px; }
+.mlist .t small { display: block; color: var(--muted); font-weight: 500; margin-top: 2px; }
+.mlist .price { flex: none; }
 .cand .why { margin: 6px 0 0; font-size: 14px; line-height: 1.4; }
 .cand a.title { display: block; color: inherit; text-decoration: none; }
 .cand a.title svg { width: 14px; height: 14px; vertical-align: -2px; opacity: .6; }
@@ -704,66 +718,107 @@ function editWatch(w) {
 /* ---------------- Mercato ---------------- */
 async function pageMercato(arg) {
   const wid = Number(arg) || (watches[0] || {}).id;
-  view.innerHTML = topbar("Mercato", "Prezzi richiesti, ultimi 30 giorni") +
+  view.innerHTML = topbar("Mercato", "Quanto costa davvero, dagli annunci degli ultimi 30 giorni") +
     (wid ? `<select class="select" id="mw" aria-label="Avviso">${watches.map(w => `<option value="${w.id}" ${w.id === wid ? "selected" : ""}>${esc(shortName(w.name))}</option>`).join("")}</select>
-    <div style="margin:14px 0 0"><span class="seg" role="group" aria-label="Condizione"><button data-c="funzionante" aria-pressed="true">Funzionante</button><button data-c="guasto" aria-pressed="false">Guasto</button></span></div>
+    <div style="margin:14px 0 0"><span class="seg" role="group" aria-label="Condizione"><button data-c="funzionante" aria-pressed="true">Funzionanti</button><button data-c="guasto" aria-pressed="false">Guasti</button></span></div>
     <div id="mvar" class="chips" style="flex-wrap:wrap;margin-top:10px"></div>
-    <div id="mstats">${skeleton(1)}</div><div class="card chartcard" id="cc"><canvas id="mc" aria-label="Prezzi nel tempo"></canvas></div>
-    <p class="note">Ogni punto è un annuncio; la linea è la mediana settimanale; la tratteggiata è il tuo prezzo massimo.</p>`
+    <div id="mstats">${skeleton(2)}</div>`
     : `<div class="card empty"><div class="big">📈</div><b>Nessun avviso</b>Crea un avviso per vedere il mercato.</div>`);
   if (!wid) return;
   $("#mw").onchange = e => location.hash = `mercato/${e.target.value}`;
-  let cond = "funzionante", vsel = "";
+  const w = watches.find(x => x.id === wid) || {};
+  const since = new Date(Date.now() - 30 * 864e5).toISOString();
+  const { data: all, error } = await sb.from("prices").select("price,source,seen_at,title,url,condition").eq("watch_id", wid)
+    .gte("seen_at", since).order("seen_at").limit(8000);
+  if (error) throw error;
+  const rows = all.filter(r => stillValid(w, r.title)), terms = w.require_any || [];   // regole cambiate dopo: storico ripulito
+  rows.forEach(r => { r.price = Number(r.price); r.v = terms.length ? variantOf(r.title, terms) : null; });
+  // condizione di partenza: quella con il prezzo tipico più vicino al tuo budget (per "PS5 rotta" sono i guasti)
+  const med = c => { const v = clean(rows.filter(r => r.condition === c).map(r => r.price)); return v.length >= 5 ? pct(v, 50) : null; };
+  const mF = med("funzionante"), mG = med("guasto");
+  let cond = mG != null && (mF == null || Math.abs(mG - w.price_max) < Math.abs(mF - w.price_max)) ? "guasto" : "funzionante", vsel = "";
   const css = getComputedStyle(document.documentElement), col = n => css.getPropertyValue(n).trim();
-  const draw = async () => {
-    const since = new Date(Date.now() - 30 * 864e5).toISOString();
-    const { data, error } = await sb.from("prices").select("price,source,seen_at,title").eq("watch_id", wid).eq("condition", cond)
-      .gte("seen_at", since).order("seen_at").limit(5000);
-    if (error) throw error;
-    const w = watches.find(x => x.id === wid) || {};
-    data.splice(0, data.length, ...data.filter(r => stillValid(w, r.title)));   // regole cambiate dopo: storico ripulito
-    // modelli diversi dentro lo stesso avviso (iPhone 17 / Pro / Pro Max): prezzi tipici separati
-    const terms = w.require_any || [], counts = {};
-    data.forEach(r => { r.v = terms.length ? variantOf(r.title, terms) : null; if (r.v) counts[r.v] = (counts[r.v] || 0) + 1; });
+  const setSeg = () => view.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.c === cond)));
+  const draw = () => {
+    setSeg();
+    let data = rows.filter(r => r.condition === cond);
+    // modelli diversi dentro lo stesso avviso (iPhone 17 / Pro / Pro Max, PS5 / Slim / Pro): prezzi separati
+    const counts = {}; data.forEach(r => { if (r.v) counts[r.v] = (counts[r.v] || 0) + 1; });
     const models = Object.entries(counts).filter(([, n]) => n >= 5).sort((a, b) => b[1] - a[1]);
     if (vsel && !counts[vsel]) vsel = "";
-    $("#mvar").innerHTML = models.length > 1 ? [["", "Tutti i modelli"], ...models.map(([v]) => [v, v === "base" ? "Modello base" : v.replace(/\b\w/g, c => c.toUpperCase())])]
+    const mname = v => v === "base" ? "Modello base" : v.replace(/\b\w/g, c => c.toUpperCase());
+    $("#mvar").innerHTML = models.length > 1 ? [["", "Tutti i modelli"], ...models.map(([v]) => [v, mname(v)])]
       .map(([v, l]) => `<button class="chip" type="button" data-v="${esc(v)}" aria-pressed="${v === vsel}">${esc(l)}${v ? ` · ${counts[v]}` : ""}</button>`).join("") : "";
     $("#mvar").onclick = e => { const b = e.target.closest("[data-v]"); if (!b) return; vsel = b.dataset.v; draw(); };
-    if (vsel) data.splice(0, data.length, ...data.filter(r => r.v === vsel));
-    const vals = clean(data.map(r => Number(r.price)));
-    if (chart) { chart.destroy(); chart = null; }
-    $("#cc").classList.toggle("hidden", vals.length < 5);
-    if (vals.length < 5) { $("#mstats").innerHTML = `<div class="card empty" style="margin-top:14px"><div class="big">⏳</div><b>Dati in raccolta</b>${data.length} annunci finora: ne servono almeno 5. L'osservatorio aggiunge prezzi ogni ora.</div>`; return; }
-    const p = x => pct(vals, x), inside = vals.filter(v => v >= w.price_min && v <= w.price_max).length, share = inside / vals.length;
-    $("#mstats").innerHTML = `<div class="tiles">
-      <div class="card tile hero"><b class="num">${eur(p(50))}</b><span>prezzo tipico, mediana di ${vals.length} annunci${vsel ? "" : models.length > 1 ? " (modelli misti: scegline uno sopra)" : ""}</span></div>
-      <div class="card tile"><b class="num">${eur(p(25))}</b><span>un affare sotto</span></div>
-      <div class="card tile"><b class="num">${eur(p(10))}</b><span>un'occasione sotto</span></div>
-      <div class="card tile"><b class="num">${eur(vals[0])}</b><span>il più basso</span></div>
-      <div class="card tile"><b class="num">${Math.round(100 * share)}%</b><span>dentro il tuo budget di ${eur(w.price_max)}</span></div></div>
-      ${share < 0.1 ? `<div class="callout">💡 Budget poco realistico: con circa ${eur(p(25))} rientreresti tra il 25% più economico.</div>` : ""}`;
-    const lo = vals[0], hi = vals[vals.length - 1];
-    const pts = data.filter(r => r.price >= lo && r.price <= hi).map(r => ({ x: new Date(r.seen_at).getTime(), y: Number(r.price), t: r.title, s: r.source }));
-    const weeks = {}; pts.forEach(q => { const k = Math.floor((Date.now() - q.x) / 6048e5); (weeks[k] ||= []).push(q.y); });
-    const line = Object.entries(weeks).filter(([, v]) => v.length >= 3)
-      .map(([k, v]) => ({ x: Date.now() - (Number(k) + 0.5) * 6048e5, y: pct(v.sort((a, b) => a - b), 50) })).sort((a, b) => a.x - b.x);
-    const xs = pts.map(q => q.x), ctx = $("#mc").getContext("2d");
-    const grad = ctx.createLinearGradient(0, 0, 0, 280); grad.addColorStop(0, col("--primary") + "55"); grad.addColorStop(1, col("--primary") + "00");
+    if (vsel) data = data.filter(r => r.v === vsel);
+    const vals = clean(data.map(r => r.price));
+    if (window.mChart) { window.mChart.destroy(); window.mChart = null; }   // anche quello di un avviso precedente
+    if (vals.length < 5) {
+      $("#mstats").innerHTML = `<div class="card empty" style="margin-top:14px"><div class="big">⏳</div><b>Pochi dati</b>${data.length} annunci ${cond === "guasto" ? "guasti" : "funzionanti"} finora: ne servono almeno 5. DonVasco aggiunge prezzi ogni ora.</div>`;
+      return;
+    }
+    const lo = vals[0], hi = vals[vals.length - 1], p = x => pct(vals, x);
+    const r5 = x => x >= 100 ? Math.round(x / 5) * 5 : Math.round(x);   // cifre tonde: 129,25 € non aiuta nessuno
+    const p10 = r5(p(10)), p25 = r5(p(25)), p50 = r5(p(50)), p75 = r5(p(75));
+    const inside = vals.filter(v => v >= w.price_min && v <= w.price_max).length;
+    const what = (vsel ? mname(vsel) + " " : "") + (cond === "guasto" ? "guasti" : "funzionanti");
+    const mixed = !vsel && models.length > 1;
+    // andamento: mediana delle ultime due settimane con dati
+    const wk = [0, 1].map(k => clean(data.filter(r => { const age = (Date.now() - new Date(r.seen_at)) / 6048e5; return age >= k && age < k + 1; }).map(r => r.price)));
+    const trend = wk[0].length >= 5 && wk[1].length >= 5 ? (() => { const a = pct(wk[1], 50), b = pct(wk[0], 50), d = 100 * (b - a) / a;
+      return `Rispetto alla settimana prima: ${eur(a)} → ${eur(b)} (${d >= 0 ? "+" : "−"}${Math.abs(d).toFixed(0)}%) · ${Math.abs(d) < 3 ? "stabile" : d < 0 ? "in calo" : "in salita"}`; })()
+      : "Andamento: servono almeno due settimane di dati.";
+    // i più economici visti negli ultimi 7 giorni (uno per annuncio)
+    const recent = data.filter(r => Date.now() - new Date(r.seen_at) < 7 * 864e5 && r.price >= lo), seenT = new Set();
+    const cheap = recent.sort((a, b) => a.price - b.price).filter(r => { const k = norm(r.title) + r.price; if (seenT.has(k)) return false; seenT.add(k); return true; }).slice(0, 5);
+    $("#mstats").innerHTML = `
+      <section class="card mhero">
+        <div class="note">Prezzo tipico, ${esc(what)}</div>
+        <div class="mbig num">${eur(p50)}</div>
+        <p>La metà degli annunci sta tra <b>${eur(p25)}</b> e <b>${eur(p75)}</b>. Mediana di ${vals.length} annunci${mixed ? ", <b>modelli misti</b>: scegline uno qui sopra per un prezzo più preciso" : ""}.</p>
+        <div class="zones">
+          <span class="z z1">Occasione<b>≤ ${eur(p10)}</b>1 annuncio su 10</span>
+          <span class="z z2">Buon prezzo<b>≤ ${eur(p25)}</b>1 su 4</span>
+          <span class="z z3">Caro<b>&gt; ${eur(p75)}</b>1 su 4</span>
+        </div>
+      </section>
+      <section class="card mbudget ${inside ? "" : "bad"}">
+        <b>Il tuo massimo: ${eur(w.price_max)}</b>
+        <span>${inside} annunci su ${vals.length} rientrano (${Math.round(100 * inside / vals.length)}%).
+        ${inside / vals.length < 0.1 ? `Budget molto basso per ${esc(what)}: per stare tra i buoni prezzi servono circa ${eur(p25)}.` : inside / vals.length > 0.6 ? "Budget largo: ti arriveranno anche annunci a prezzo pieno." : "Budget in linea con il mercato."}
+        ${cond === "funzionante" && mG != null && w.price_max < pct(vals, 10) ? ` Per i guasti il prezzo tipico è ${eur(mG)}: tocca "Guasti".` : ""}</span>
+      </section>
+      <div class="section-title" style="margin-top:18px">Quanti annunci per fascia di prezzo</div>
+      <div class="card chartcard"><canvas id="mc" aria-label="Numero di annunci per fascia di prezzo"></canvas></div>
+      <p class="note">Ogni barra conta gli annunci in quella fascia. Verde = buon prezzo, grigio = caro; la linea arancione è il tuo massimo. ${esc(trend)}</p>
+      ${cheap.length ? `<div class="section-title" style="margin-top:18px">I più economici degli ultimi 7 giorni</div>
+      <div class="card mlist">${cheap.map(r => `<a href="${esc(safeUrl(r.url || "#"))}" target="_blank" rel="noopener">
+        <span class="t">${esc(r.title || "")}<small>${esc(r.source)} · ${ago(r.seen_at)}${!mixed && r.price <= p50 * 0.7 ? " · 🚩 molto sotto il tipico: verifica bene" : !mixed && r.price <= p25 ? " · buon prezzo" : ""}</small></span>
+        <span class="price">${eur(r.price)}</span></a>`).join("")}</div>${mixed ? `<p class="note">Modelli misti: scegli un modello sopra per vedere quali sono davvero sotto il suo prezzo tipico.</p>` : ""}` : ""}`;
+    // istogramma: fasce di prezzo "tonde", 8-14 barre
+    const span = Math.max(1, hi - lo), steps = [5, 10, 20, 25, 50, 100, 200, 250, 500, 1000];
+    const step = steps.find(x => span / x <= 14) || 1000, start = Math.floor(lo / step) * step;
+    const n = Math.floor((hi - start) / step) + 1, bins = Array.from({ length: n }, (_, i) => ({ a: start + i * step, c: 0 }));
+    vals.forEach(v => bins[Math.min(n - 1, Math.floor((v - start) / step))].c++);
+    const colorOf = b => { const mid = b.a + step / 2; return mid <= p10 ? col("--deal") : mid <= p25 ? col("--deal") + "99" : mid <= p75 ? col("--primary") + "99" : col("--muted") + "88"; };
     Chart.defaults.color = col("--muted"); Chart.defaults.font.family = "Manrope, system-ui"; Chart.defaults.font.weight = 600;
-    chart = new Chart(ctx, { data: { datasets: [
-        { type: "line", label: "Mediana settimanale", data: line, borderColor: col("--primary"), backgroundColor: grad, fill: "start", tension: .35, borderWidth: 3, pointRadius: 4, pointBackgroundColor: col("--primary"), order: 1 },
-        { type: "scatter", label: "Annunci", data: pts, backgroundColor: col("--muted") + "88", pointRadius: 3.5, pointHoverRadius: 6, order: 2 },
-        { type: "line", label: "Il tuo massimo", data: [{ x: Math.min(...xs), y: w.price_max }, { x: Math.max(...xs), y: w.price_max }], borderColor: col("--warn"), borderDash: [6, 6], borderWidth: 2, pointRadius: 0, order: 0 } ] },
-      options: { maintainAspectRatio: false, animation: { duration: 500 }, interaction: { mode: "nearest", intersect: true },
-        scales: { x: { type: "linear", grid: { display: false }, ticks: { maxTicksLimit: 5, callback: v => new Date(v).toLocaleDateString("it-IT", { day: "numeric", month: "short" }) } },
-                  y: { grid: { color: col("--line") }, ticks: { callback: v => v + " €" } } },
-        plugins: { legend: { position: "bottom", labels: { usePointStyle: true, boxWidth: 8 } },
-          tooltip: { padding: 10, cornerRadius: 10, callbacks: { label: c => c.raw.t ? `${eur(c.raw.y)} · ${c.raw.s} · ${String(c.raw.t).slice(0, 40)}` : `${c.dataset.label}: ${eur(c.raw.y)}` } } } } });
+    const budgetIdx = (w.price_max - start) / step - 0.5;
+    window.mChart = new Chart($("#mc").getContext("2d"), { type: "bar",
+      data: { labels: bins.map(b => `${b.a}`), datasets: [{ data: bins.map(b => b.c), backgroundColor: bins.map(colorOf), borderRadius: 6, maxBarThickness: 46 }] },
+      options: { maintainAspectRatio: false, animation: { duration: 400 },
+        scales: { x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 7, callback: (v, i) => eur(bins[i].a) }, title: { display: true, text: "prezzo" } },
+                  y: { beginAtZero: true, grid: { color: col("--line") }, ticks: { precision: 0 }, title: { display: true, text: "annunci" } } },
+        plugins: { legend: { display: false },
+          tooltip: { padding: 10, cornerRadius: 10, callbacks: { title: c => `${eur(bins[c[0].dataIndex].a)} – ${eur(bins[c[0].dataIndex].a + step)}`, label: c => `${c.raw} annunci` } } } },
+      plugins: [{ id: "budget", afterDatasetsDraw(ch) {
+        if (budgetIdx < -0.5 || budgetIdx > n - 0.5) return;
+        const x = ch.scales.x.getPixelForValue(0) + (budgetIdx) * (ch.scales.x.getPixelForValue(1) - ch.scales.x.getPixelForValue(0));
+        const { top, bottom } = ch.chartArea, c = ch.ctx; c.save(); c.strokeStyle = col("--warn"); c.lineWidth = 2; c.setLineDash([6, 5]);
+        c.beginPath(); c.moveTo(x, top); c.lineTo(x, bottom); c.stroke(); c.setLineDash([]); c.fillStyle = col("--warn");
+        c.font = "700 12px Manrope, system-ui"; c.textAlign = x > ch.chartArea.right - 80 ? "right" : "left"; c.fillText(` il tuo massimo ${eur(w.price_max)} `, x, top + 12); c.restore(); } }] });
   };
-  view.querySelector(".seg").onclick = e => { const b = e.target.closest("button"); if (!b) return; cond = b.dataset.c;
-    view.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); draw().catch(fail); };
-  await draw();
+  view.querySelector(".seg").onclick = e => { const b = e.target.closest("button"); if (!b) return; cond = b.dataset.c; vsel = ""; draw(); };
+  draw();
 }
 
 /* ---------------- Build ---------------- */
