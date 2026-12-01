@@ -754,7 +754,13 @@ async function pageBuild() {
   view.innerHTML = topbar("Build", "") + skeleton(2);
   const { data, error } = await sb.from("status").select("build,updated_at").eq("id", 1).maybeSingle();
   if (error) throw error;
-  const b = data && data.build; buildData = b;
+  const b = data && data.build; buildData = b; buildUpdated = data && data.updated_at;
+  renderBuild(b, buildUpdated);
+}
+let buildUpdated = null, curPart = null;
+function renderBuild(b, updatedAt) {
+  const gear = `<button class="icon-btn" id="bset" aria-label="Impostazioni della build">${icon("gear")}</button>`;
+  const data = { updated_at: updatedAt };
   if (!b) {
     view.innerHTML = topbar("Build", "Il tuo PC da gaming, pezzo per pezzo") + `<div class="card empty"><div class="big">🖥️</div><b>In attesa dei primi dati</b>
       La build la calcola DonVasco sul PC di casa e la invia qui a ogni giro.<br>Se è appena stato avviato, aspetta qualche minuto.<br><br>
@@ -776,11 +782,11 @@ async function pageBuild() {
         <div class="mark top" style="left:${pos(soglia)}%"><span>soglia ${eur(soglia)}</span></div>
         <div class="mark end" style="left:${pos(ref)}%"><span>preassemblato ${eur(ref)}</span></div>
       </div>
-      <p class="note">${okCount} pezzi su ${b.componenti.length} trovati entro il budget.${t.consigliato_completo ? (t.validato ? ` Con i pezzi consigliati (rischio e qualità) il totale è ${eur(t.consigliato)}.` : ` Con i pezzi consigliati sarebbe ${eur(t.consigliato)}, ma è provvisorio: da verificare ${(t.provvisori || []).map(shortName).join(", ")} (modello non riconosciuto o compatibilità).`) : ""}${t.median ? ` Con i prezzi tipici sarebbe ${eur(t.median)}.` : ""}</p>
+      <p class="note">${okCount} pezzi su ${b.componenti.length} trovati entro il budget.${t.consigliato_completo ? (t.validato ? ` ${(t.scelte || []).length ? "Con le tue scelte e i consigli" : "Con i pezzi consigliati (rischio e qualità)"} il totale è ${eur(t.consigliato)}.` : ` Con i pezzi consigliati sarebbe ${eur(t.consigliato)}, ma è provvisorio: da verificare ${(t.provvisori || []).map(shortName).join(", ")} (modello non riconosciuto o compatibilità).`) : ""}${t.median ? ` Con i prezzi tipici sarebbe ${eur(t.median)}.` : ""}</p>
     </section>
     <div class="section-title">Pezzi <span class="note" style="font-weight:600">tocca per dettagli e budget</span></div>
     <div class="parts" id="parts">${b.componenti.map((c, i) => { const ok = c.best && c.best.price <= c.budget, r = recOf(c);
-      const sub = r ? `${c.consiglio.influenza ? "🔗 " : ""}${c.consiglio.compatibilita ? "⚠️ " : ""}👉 ${r.stato === "verificato" ? "" : `[${esc((STATO[r.stato] || [r.stato])[0])}] `}${esc(r.source)} · ${esc(r.title || "")}${r.key !== (c.best && c.best.key) ? ` · più basso ${eur(c.best.price)}` : ""}`
+      const sub = r ? `${r.scelto ? "✋ " : ""}${c.consiglio.influenza ? "🔗 " : ""}${c.consiglio.compatibilita ? "⚠️ " : ""}👉 ${r.stato === "verificato" ? "" : `[${esc((STATO[r.stato] || [r.stato])[0])}] `}${esc(r.source)} · ${esc(r.title || "")}${r.key !== (c.best && c.best.key) ? ` · più basso ${eur(c.best.price)}` : ""}`
         : c.consiglio && c.best ? `⚠️ nessun annuncio consigliabile · più basso ${esc(c.best.source)}` : c.best ? `${esc(c.best.source)} · ${esc(c.best.title || "")}` : "nessun prezzo negli ultimi 7 giorni";
       return `<button class="card part" data-i="${i}" style="border:0;width:100%;text-align:left">
       <span class="ico ${ok ? "ok" : ""}">${icon(c.best ? (ok ? "check" : "chart") : "hourglass")}</span>
@@ -808,7 +814,7 @@ function buildText(b, updated, opt) {
     const k = c.consiglio || {}, r = k.consigliato;
     L.push(`${i + 1}. ${shortName(c.nome)} — budget ${eur(c.budget)}`);
     if (r) {
-      L.push(line(r, "   Consigliato: "));
+      L.push(line(r, r.scelto ? "   Scelto da me: " : "   Consigliato: "));
       L.push(`   Link: ${r.url}`);
       if (opt.why) L.push(`   Perché: ${r.why}`);
       if (opt.why && r.qualita != null) L.push(`   Qualità ${num(r.qualita)}/10${r.modello ? " (" + r.modello + ")" : ""} · rischio stimato ${eur(r.risk_eur)} · punteggio di convenienza ${eur(r.effective)}`);
@@ -881,13 +887,15 @@ function candCard(x, label, cls) {
   const q = x.qualita == null ? "qualità non valutata" : `qualità ${num(x.qualita)}/10` +
     (x.utile != null && Math.abs(x.utile - x.qualita) >= 0.1 ? ` · utile alla build ${num(x.utile)}` : "");
   return `<div class="card cand ${cls}">
-    <span class="note">${label} · ${esc(x.source)} <span class="badge ${st[1]}">${esc(st[0])}</span></span>
+    <span class="note">${x.scelto ? "✋ Scelto da te" : label} · ${esc(x.source)} <span class="badge ${st[1]}">${esc(st[0])}</span></span>
     <a class="title" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.title || "")} ${icon("ext")}</a>
     <div class="cline"><span class="price">${eur(x.pay)}</span></div>
     <dl class="facts"><dt>Modello</dt><dd>${esc(x.modello || (x.identificato === false ? "non riconosciuto" : "configurazione dal titolo"))}${x.fonte ? ` <span class="note">(fonte: ${esc(x.fonte)})</span>` : ""}</dd>
       <dt>Qualità</dt><dd>${esc(q)}</dd>
       <dt>Offerta</dt><dd>${esc(x.offerta || x.channel || "")} · rischio ~${eur(x.risk_eur)}</dd></dl>
     <p class="why">${esc(x.why)}</p>
+    ${x.scelto ? `<button class="btn block" type="button" data-unpick="1" style="margin-top:10px">Torna al consiglio automatico</button>`
+      : x.stato !== "bloccato" && cls !== "rec" ? `<button class="btn block" type="button" data-pick="${esc(x.key)}" style="margin-top:10px">${icon("check")} Scegli questo</button>` : ""}
     ${x.identificato === false && x.categoria && x.categoria !== "ram" && buildData && buildData.catalogo
       ? `<button class="btn block" type="button" data-addcat="${esc(x.key)}" style="margin-top:10px">${icon("plus")} Aggiungi al catalogo</button>` : ""}
     ${scoreHtml(x)}
@@ -899,17 +907,20 @@ function candCard(x, label, cls) {
 function adviceHtml(c) {
   const k = c.consiglio; if (!k) return "";
   const parts = [];
+  if (k.in_attesa) parts.push(`<div class="card hint">🔄 Scelta salvata: al prossimo giro DonVasco ricontrolla la compatibilità con gli altri pezzi (case, dissipatore, alimentatore) e li adatta se serve.</div>`);
   if (k.influenza) parts.push(`<div class="card hint">🔗 ${esc(k.influenza)}</div>`);
   if (k.compatibilita) parts.push(`<div class="card hint warn">⚠️ ${esc(k.compatibilita)}</div>`);
+  if (k.scelta_persa) parts.push(`<div class="card hint warn">⚠️ ${esc(k.scelta_persa)}</div>`);
   if (k.avviso) parts.push(`<div class="card hint">ℹ️ ${esc(k.avviso)}</div>`);
   if (k.consigliato) parts.push(candCard(k.consigliato, "Consigliato", "rec"));
   else parts.push(`<div class="card empty" style="padding:18px"><b>Nessun annuncio consigliabile</b>Ci sono solo modelli da verificare, sconsigliati o sopra il budget.</div>`);
   if (k.fuori_budget) parts.push(candCard(k.fuori_budget, "Fuori budget", "alt"));
-  if ((k.alternative || []).length) parts.push(`<div class="section-title" style="margin:14px 0 8px">Alternative</div>` + k.alternative.map(a => candCard(a, a.escluso_dalla_combinazione ? "Escluso da questa combinazione" : "Alternativa", "alt")).join(""));
+  if ((k.alternative || []).length) parts.push(`<div class="section-title" style="margin:14px 0 8px">Alternative</div>` + k.alternative.map(a => candCard(a, a.automatico ? "Consiglio automatico" : a.escluso_dalla_combinazione ? "Escluso da questa combinazione" : "Alternativa", "alt")).join(""));
   if ((k.esclusi || []).length) parts.push(`<div class="section-title" style="margin:14px 0 8px">Non consigliabili</div>` + k.esclusi.map(a => candCard(a, (STATO[a.stato] || [""])[0].replace(/^./, m => m.toUpperCase()), "bad")).join(""));
   return `<div class="advice">${parts.join("")}<p class="note" style="margin:8px 0 14px">Vince il punteggio di convenienza più basso: prezzo + rischio dell'offerta − valore della qualità utile alla build (oltre il "sufficiente" vale poco). "Stima" = giudizio da verificare; "verificato" = con fonte. Catalogo in build_models.yaml, pesi in build.yaml.</p></div>`;
 }
 function partSheet(c) {
+  curPart = c;
   const ok = c.best && c.best.price <= c.budget;
   openSheet(`<h2>${esc(shortName(c.nome))}</h2>
     ${adviceHtml(c)}
@@ -1011,6 +1022,61 @@ async function myCatalog(el) {
     toast("Eliminato: il PC lo dimentica dal prossimo giro"); myCatalog(el);
   };
 }
+/* ---------- scelta manuale di un pezzo ---------- */
+function localTotals(b) {
+  const t = b.totali, recs = b.componenti.map(c => (c.consiglio || {}).consigliato);
+  t.consigliato_completo = recs.every(Boolean);
+  t.consigliato = Math.round(recs.reduce((s, r) => s + (r ? r.pay : 0), 0) * 100) / 100;
+  t.scelte = b.componenti.filter(c => c.consiglio && c.consiglio.scelta).map(c => c.nome);
+  const okStato = ["verificato", "tuo", "stima"];
+  t.provvisori = b.componenti.filter(c => { const r = (c.consiglio || {}).consigliato; return r && (!okStato.includes(r.stato) || c.consiglio.compatibilita); }).map(c => c.nome);
+  t.validato = t.provvisori.length === 0;
+}
+async function saveChoice(nome, key) {
+  const { data, error: e1 } = await sb.from("build_settings").select("scelte").eq("id", 1).maybeSingle();
+  if (e1) return e1;
+  const sc = { ...((data && data.scelte) || {}) };
+  if (key) sc[nome] = key; else delete sc[nome];
+  const { error } = await sb.from("build_settings").upsert({ id: 1, scelte: sc });
+  return error;
+}
+async function pickItem(c, x) {
+  const err = await saveChoice(c.nome, x.key);
+  if (err) return toast(/scelte/.test(err.message) ? "Manca la colonna \"scelte\" su Supabase: esegui lo script aggiornato" : "Non salvato: " + err.message, true);
+  const k = c.consiglio, auto = k.scelta ? k.automatico : k.consigliato;
+  const prev = k.consigliato;
+  let alts = (k.alternative || []).filter(a => a.key !== x.key && !a.automatico && (!auto || a.key !== auto.key));
+  if (prev && prev.scelto && (!auto || prev.key !== auto.key)) alts.unshift({ ...prev, scelto: false, why: "Scelto prima da te" });
+  if (auto && auto.key !== x.key) alts.unshift({ ...auto, automatico: true, why: "Consiglio automatico. " + (auto.why || "") });
+  k.automatico = auto; k.scelta = true; k.in_attesa = true;
+  delete k.influenza; delete k.compatibilita; delete k.scelta_persa;
+  k.consigliato = { ...x, scelto: true, automatico: false, why: "Scelto da te. DonVasco ricontrolla compatibilità e altri pezzi al prossimo giro." };
+  k.alternative = alts.slice(0, 6);
+  k.esclusi = (k.esclusi || []).filter(a => a.key !== x.key);
+  if (k.fuori_budget && k.fuori_budget.key === x.key) k.fuori_budget = null;
+  localTotals(buildData); renderBuild(buildData, buildUpdated); partSheet(c);
+  toast("Scelto: totale aggiornato");
+}
+async function unpickItem(c) {
+  const err = await saveChoice(c.nome, null);
+  if (err) return toast("Non salvato: " + err.message, true);
+  const k = c.consiglio, mine = k.consigliato;
+  if (k.automatico) {
+    k.consigliato = { ...k.automatico, automatico: false };
+    k.alternative = [{ ...mine, scelto: false, why: "Scelto prima da te" }, ...(k.alternative || []).filter(a => !a.automatico && a.key !== mine.key)].slice(0, 6);
+  } else k.consigliato = { ...mine, scelto: false };
+  delete k.scelta; delete k.automatico; delete k.influenza; delete k.compatibilita; k.in_attesa = true;
+  localTotals(buildData); renderBuild(buildData, buildUpdated); partSheet(c);
+  toast("Tornato al consiglio automatico");
+}
+document.addEventListener("click", e => {
+  const p = e.target.closest("[data-pick]"), u = e.target.closest("[data-unpick]");
+  if (!curPart || !(p || u)) return;
+  if (u) return unpickItem(curPart);
+  const k = curPart.consiglio || {};
+  const x = [k.consigliato, k.fuori_budget, ...(k.alternative || []), ...(k.esclusi || [])].find(a => a && a.key === p.dataset.pick);
+  if (x) pickItem(curPart, x);
+});
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-addcat]"); if (!b) return;
   const x = CANDS[b.dataset.addcat]; if (x) catalogSheet(x);
