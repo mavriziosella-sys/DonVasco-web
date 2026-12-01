@@ -386,6 +386,15 @@ const leadOk = (title, terms) => { const t = norm(String(title).replace(/[+,&/]/
   if (t.slice(0, first.st).split(" ").filter(Boolean).some(w => !LEAD_OK.has(w))) return false;
   const nxt = t.slice(first.en).split(" ").filter(Boolean).slice(0, 3).find(w => !/^(\d+|pro|slim|fat|digital|edition)$/.test(w));
   return !NEXT_ACC.has(nxt); };
+/* modello dentro l'avviso (come filters.variant): "iPhone 17 Pro Max" -> "pro max", senza parole di modello -> "base" */
+const VARIANT_WORDS = ["pro", "max", "plus", "air", "mini", "ultra", "lite", "fe", "slim", "fat", "digital", "xl"];
+const variantOf = (title, terms) => { const t = norm(title); let first = null;
+  for (const x of terms || []) { const m = new RegExp(`(^|[^a-z0-9])(${norm(x).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})([^a-z0-9]|$)`).exec(t);
+    if (m) { const st = m.index + m[1].length; if (!first || st < first.st) first = { st, en: st + m[2].length }; } }
+  if (!first) return null;
+  const found = [];
+  t.slice(first.en).split(" ").filter(Boolean).slice(0, 5).forEach(w => (w === "promax" ? ["pro", "max"] : [w]).forEach(x => { if (VARIANT_WORDS.includes(x) && !found.includes(x)) found.push(x); }));
+  return found.sort((a, b) => VARIANT_WORDS.indexOf(a) - VARIANT_WORDS.indexOf(b)).join(" ") || "base"; };
 const stillValid = (w, title) => { const t = norm(title);
   if ((w.require_any || []).length && !w.require_any.some(x => hasWord(t, x))) return false;
   if ((w.require_also || []).some(g => !g.some(x => hasWord(t, x)))) return false;
@@ -698,12 +707,13 @@ async function pageMercato(arg) {
   view.innerHTML = topbar("Mercato", "Prezzi richiesti, ultimi 30 giorni") +
     (wid ? `<select class="select" id="mw" aria-label="Avviso">${watches.map(w => `<option value="${w.id}" ${w.id === wid ? "selected" : ""}>${esc(shortName(w.name))}</option>`).join("")}</select>
     <div style="margin:14px 0 0"><span class="seg" role="group" aria-label="Condizione"><button data-c="funzionante" aria-pressed="true">Funzionante</button><button data-c="guasto" aria-pressed="false">Guasto</button></span></div>
+    <div id="mvar" class="chips" style="flex-wrap:wrap;margin-top:10px"></div>
     <div id="mstats">${skeleton(1)}</div><div class="card chartcard" id="cc"><canvas id="mc" aria-label="Prezzi nel tempo"></canvas></div>
     <p class="note">Ogni punto è un annuncio; la linea è la mediana settimanale; la tratteggiata è il tuo prezzo massimo.</p>`
     : `<div class="card empty"><div class="big">📈</div><b>Nessun avviso</b>Crea un avviso per vedere il mercato.</div>`);
   if (!wid) return;
   $("#mw").onchange = e => location.hash = `mercato/${e.target.value}`;
-  let cond = "funzionante";
+  let cond = "funzionante", vsel = "";
   const css = getComputedStyle(document.documentElement), col = n => css.getPropertyValue(n).trim();
   const draw = async () => {
     const since = new Date(Date.now() - 30 * 864e5).toISOString();
@@ -712,13 +722,22 @@ async function pageMercato(arg) {
     if (error) throw error;
     const w = watches.find(x => x.id === wid) || {};
     data.splice(0, data.length, ...data.filter(r => stillValid(w, r.title)));   // regole cambiate dopo: storico ripulito
+    // modelli diversi dentro lo stesso avviso (iPhone 17 / Pro / Pro Max): prezzi tipici separati
+    const terms = w.require_any || [], counts = {};
+    data.forEach(r => { r.v = terms.length ? variantOf(r.title, terms) : null; if (r.v) counts[r.v] = (counts[r.v] || 0) + 1; });
+    const models = Object.entries(counts).filter(([, n]) => n >= 5).sort((a, b) => b[1] - a[1]);
+    if (vsel && !counts[vsel]) vsel = "";
+    $("#mvar").innerHTML = models.length > 1 ? [["", "Tutti i modelli"], ...models.map(([v]) => [v, v === "base" ? "Modello base" : v.replace(/\b\w/g, c => c.toUpperCase())])]
+      .map(([v, l]) => `<button class="chip" type="button" data-v="${esc(v)}" aria-pressed="${v === vsel}">${esc(l)}${v ? ` · ${counts[v]}` : ""}</button>`).join("") : "";
+    $("#mvar").onclick = e => { const b = e.target.closest("[data-v]"); if (!b) return; vsel = b.dataset.v; draw(); };
+    if (vsel) data.splice(0, data.length, ...data.filter(r => r.v === vsel));
     const vals = clean(data.map(r => Number(r.price)));
     if (chart) { chart.destroy(); chart = null; }
     $("#cc").classList.toggle("hidden", vals.length < 5);
     if (vals.length < 5) { $("#mstats").innerHTML = `<div class="card empty" style="margin-top:14px"><div class="big">⏳</div><b>Dati in raccolta</b>${data.length} annunci finora: ne servono almeno 5. L'osservatorio aggiunge prezzi ogni ora.</div>`; return; }
     const p = x => pct(vals, x), inside = vals.filter(v => v >= w.price_min && v <= w.price_max).length, share = inside / vals.length;
     $("#mstats").innerHTML = `<div class="tiles">
-      <div class="card tile hero"><b class="num">${eur(p(50))}</b><span>prezzo tipico, mediana di ${vals.length} annunci</span></div>
+      <div class="card tile hero"><b class="num">${eur(p(50))}</b><span>prezzo tipico, mediana di ${vals.length} annunci${vsel ? "" : models.length > 1 ? " (modelli misti: scegline uno sopra)" : ""}</span></div>
       <div class="card tile"><b class="num">${eur(p(25))}</b><span>un affare sotto</span></div>
       <div class="card tile"><b class="num">${eur(p(10))}</b><span>un'occasione sotto</span></div>
       <div class="card tile"><b class="num">${eur(vals[0])}</b><span>il più basso</span></div>
