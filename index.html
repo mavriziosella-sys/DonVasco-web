@@ -279,7 +279,7 @@ nav.tabbar .brand { display: none; }
 .cand .score td small { display: block; color: var(--muted); font-size: 12px; line-height: 1.35; }
 .cand .score tr.tot td { border-top: 1px solid var(--line); font-weight: 800; }
 .cand .badge { margin-left: 4px; }
-.cand pre.qs { white-space: pre-wrap; font: inherit; font-size: 14px; line-height: 1.45; margin: 8px 0; padding: 10px; border-radius: 10px; background: var(--card2); }
+pre.qs { white-space: pre-wrap; font: inherit; font-size: 14px; line-height: 1.45; margin: 8px 0; padding: 10px; border-radius: 10px; background: var(--card2); }
 .card.hint { padding: 12px 14px; margin-bottom: 10px; font-size: 14px; line-height: 1.4; }
 .card.hint.warn { box-shadow: inset 4px 0 0 var(--warn), var(--shadow); }
 .cand .facts { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 8px 0 0; font-size: 13px; }
@@ -304,7 +304,9 @@ nav.tabbar .brand { display: none; }
   <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
   <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></symbol>
   <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/></symbol>
-  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
   <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6 2h12M6 22h12M7 2c0 6 10 6 10 12v8M17 2c0 6-10 6-10 12v8"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
@@ -785,9 +787,67 @@ async function pageBuild() {
       <span class="txt"><b>${esc(shortName(c.nome))}</b><span>${sub}</span></span>
       <span class="val">${r ? `<span class="price">${eur(r.pay)}</span>` : c.best ? `<span class="price">${eur(c.best.price)}</span>` : `<span class="price" style="color:var(--muted)">–</span>`}<span>budget ${eur(c.budget)}</span></span>
     </button>`; }).join("")}</div>
+    <button class="btn block" type="button" id="bexp" style="margin-top:14px">${icon("share")} Esporta la build con i link</button>
     <p class="note" style="margin-top:14px">Aggiornato ${ago(data.updated_at)}. I migliori prezzi possono riferirsi ad annunci già venduti.</p>`;
+  $("#bexp").onclick = () => exportSheet(b, data.updated_at);
   $("#parts").onclick = e => { const btn = e.target.closest("[data-i]"); if (btn) partSheet(b.componenti[Number(btn.dataset.i)]); };
   $("#bset").onclick = () => buildSettingsSheet(b);
+}
+/* ---------- esporta la build come testo (per incollarla in una chat, anche con un'AI) ---------- */
+function buildText(b, updated, opt) {
+  const t = b.totali, L = [];
+  const when = new Date(updated).toLocaleString("it-IT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  const st = x => x.stato && x.stato !== "verificato" ? ` [${(STATO[x.stato] || [x.stato])[0]}]` : "";
+  const line = (x, lead) => `${lead}${x.title || ""} — ${eur(x.pay)} (${x.source}${x.offerta ? ", " + x.offerta : ""})${st(x)}`;
+  L.push(`Build: ${b.nome} (dati del ${when})`);
+  L.push(`Confronto: ${b.riferimento.descrizione} a ${eur(b.riferimento.prezzo)} · soglia per assemblare ${eur(b.soglia)}`);
+  L.push(`Totale con i prezzi più bassi: ${eur(t.best)}${t.complete ? "" : " (parziale)"}`);
+  if (t.consigliato_completo) L.push(`Totale con i pezzi consigliati: ${eur(t.consigliato)}${t.validato ? "" : " (provvisorio: " + (t.provvisori || []).map(shortName).join(", ") + " da verificare)"}`);
+  L.push("");
+  b.componenti.forEach((c, i) => {
+    const k = c.consiglio || {}, r = k.consigliato;
+    L.push(`${i + 1}. ${shortName(c.nome)} — budget ${eur(c.budget)}`);
+    if (r) {
+      L.push(line(r, "   Consigliato: "));
+      L.push(`   Link: ${r.url}`);
+      if (opt.why) L.push(`   Perché: ${r.why}`);
+      if (opt.why && r.qualita != null) L.push(`   Qualità ${num(r.qualita)}/10${r.modello ? " (" + r.modello + ")" : ""} · rischio stimato ${eur(r.risk_eur)} · punteggio di convenienza ${eur(r.effective)}`);
+    } else if (c.best) {
+      L.push(`   Nessun consigliato. Prezzo più basso: ${c.best.title || ""} — ${eur(c.best.price)} (${c.best.source})`);
+      L.push(`   Link: ${c.best.url}`);
+    } else L.push("   Nessun annuncio negli ultimi 7 giorni");
+    if (k.influenza && !(opt.why && r)) L.push(`   Nota: ${k.influenza}`);
+    if (k.compatibilita) L.push(`   Attenzione: ${k.compatibilita}`);
+    if (k.avviso) L.push(`   Nota: ${k.avviso}`);
+    if (opt.alt) (k.alternative || []).slice(0, 3).forEach(a => {
+      L.push(line(a, "   - Alternativa: "));
+      L.push(`     ${a.url}`);
+      if (opt.why) L.push(`     ${a.why}`);
+    });
+    L.push("");
+  });
+  L.push("Prezzi visti negli ultimi 7 giorni: alcuni annunci potrebbero essere già venduti. Qualità e rischio sono stime di DonVasco.");
+  return L.join("\n");
+}
+function exportSheet(b, updated) {
+  openSheet(`<h2>Esporta la build</h2>
+    <p class="note">Testo con pezzi, prezzi e link, da incollare in una chat o da mandare a un'AI per un parere.</p>
+    <div class="chips" style="flex-wrap:wrap;margin:10px 0">
+      <label class="chip"><input type="checkbox" id="ex-alt" checked> Alternative</label>
+      <label class="chip"><input type="checkbox" id="ex-why" checked> Spiegazioni</label>
+    </div>
+    <pre class="qs" id="ex-text" style="max-height:45vh;overflow:auto;white-space:pre-wrap;font-size:13px"></pre>
+    <button class="btn primary block" type="button" id="ex-copy">${icon("copy")} Copia</button>
+    ${navigator.share ? `<button class="btn block" type="button" id="ex-share">${icon("share")} Condividi…</button>` : ""}`);
+  const render = () => { $("#ex-text").textContent = buildText(b, updated, { alt: $("#ex-alt").checked, why: $("#ex-why").checked }); };
+  $("#ex-alt").onchange = render; $("#ex-why").onchange = render; render();
+  $("#ex-copy").onclick = async () => {
+    const text = $("#ex-text").textContent;
+    try { await navigator.clipboard.writeText(text); }
+    catch { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+    toast("Build copiata: incollala dove vuoi");
+  };
+  if ($("#ex-share")) $("#ex-share").onclick = () => navigator.share({ title: b.nome, text: $("#ex-text").textContent }).catch(() => {});
 }
 function openSheet(html) {
   $("#sheet-root").innerHTML = `<div class="sheet-wrap" id="sw"><div class="sheet" role="dialog" aria-modal="true">${'<div class="grabber"></div>'}${html}</div></div>`;
