@@ -1519,6 +1519,7 @@ async function pageStato() {
       <div class="card tile"><b class="num">${data.last_run ? new Date(data.last_run).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) : "–"}</b><span>ultimo giro</span></div>
       <div class="card tile"><b class="num">${spent.toFixed(2)} $</b><span>${mine ? "i tuoi siti a pagamento" : "Apify"} questo mese, su ${budget} $</span></div>
     </div>
+    ${!mine && Object.keys((data.sources || {})._spesa_fonti || {}).length ? `<p class="note">Spesa Apify del mese per sito: ${Object.entries(data.sources._spesa_fonti).map(([n, v]) => `${esc(n)} ${Number(v).toFixed(2)} $`).join(" · ")}</p>` : ""}
     ${accountCard((data.sources || {})._bot)}
     ${versionCard((data.sources || {})._versione)}
     <div class="section-title">Siti</div>
