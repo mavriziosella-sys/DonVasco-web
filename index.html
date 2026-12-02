@@ -276,6 +276,13 @@ nav.tabbar .brand { display: none; }
 .chip.trp { gap: 6px; } .chip.trp small { color: var(--muted); font-weight: 700; font-size: 11px; }
 .chip.trp input { accent-color: var(--primary); }
 .acct { padding: 4px 0 12px; }
+.totals2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 10px; margin: 14px 0 4px; }
+.totals2 > div { display: grid; gap: 2px; padding: 12px; border-radius: 14px; background: var(--card2); }
+.totals2 b { font-size: 22px; } .totals2 small { color: var(--muted); line-height: 1.35; }
+.totals2 .v-ok, .totals2 .v-check { font-size: 13px; font-weight: 700; }
+.verdetto { margin-top: 8px; padding: 8px 10px; border-radius: 10px; font-size: 13.5px; line-height: 1.4; background: var(--card2); }
+.verdetto.acquistabile { box-shadow: inset 3px 0 0 var(--deal); } .verdetto.da_verificare { box-shadow: inset 3px 0 0 var(--warn); }
+.verdetto.escludere { box-shadow: inset 3px 0 0 var(--danger, #d33); }
 .acct .acct-act { padding: 4px 16px 0; display: grid; gap: 8px; justify-items: start; }
 .acct .acct-act p { margin: 0; line-height: 1.45; }
 .mhero { margin-top: 14px; padding: 18px 18px 16px; }
@@ -1006,26 +1013,35 @@ function renderBuild(b, updatedAt) {
     return;
   }
   const t = b.totali, ref = b.riferimento.prezzo, soglia = b.soglia;
-  const v = !t.complete ? ["mid", t.missing.length === 1 ? "Manca ancora 1 pezzo" : `Mancano ancora ${t.missing.length} pezzi`] : t.best < soglia ? ["ok", "Conviene assemblare"] : t.best < ref ? ["mid", "Più economico del preassemblato, ma sopra la soglia"] : ["no", "Il preassemblato conviene ancora"];
+  // il verdetto si basa sulla build acquistabile, non sui prezzi più bassi (che includono affari da verificare)
+  const real = t.consigliato_completo ? t.consigliato : null, cmp = real ?? t.best;
+  const v = !t.complete ? ["mid", t.missing.length === 1 ? "Manca ancora 1 pezzo" : `Mancano ancora ${t.missing.length} pezzi`] : cmp < soglia ? ["ok", "Conviene assemblare"] : cmp < ref ? ["mid", "Più economico del preassemblato, ma sopra la soglia"] : ["no", "Il preassemblato conviene ancora"];
   const max = Math.max(ref, t.best, soglia) * 1.08, pos = x => Math.min(100, 100 * x / max);
   const fillCol = v[0] === "ok" ? "var(--deal)" : v[0] === "mid" ? "var(--warn)" : "var(--bad)";
   const okCount = b.componenti.filter(c => c.best && c.best.price <= c.budget).length;
   view.innerHTML = topbar(esc(b.nome), `Confronto con: ${esc(b.riferimento.descrizione)}`, gear) +
     `<section class="card gauge">
-      <div class="note">${t.complete ? "Totale dei migliori prezzi degli ultimi 7 giorni" : "Totale parziale dei pezzi trovati"}</div>
-      <div class="total num">${eur(t.best)}</div>
-      <div class="verdict ${v[0]}">${v[1]}${t.complete ? `: ${t.best - ref >= 0 ? "+" : "−"}${eur(Math.abs(t.best - ref))} rispetto al preassemblato` : ""}</div>
-      <div class="bar" role="img" aria-label="Totale ${eur(t.best)}, soglia ${eur(soglia)}, preassemblato ${eur(ref)}">
-        <div class="fill" style="width:${pos(t.best)}%;background:${fillCol}"></div>
+      <div class="note">${real != null ? "Build acquistabile: quanto spendi davvero, senza rischi inutili" : t.complete ? "Totale dei prezzi più bassi (manca un pezzo acquistabile)" : "Totale parziale dei pezzi trovati"}</div>
+      <div class="total num">${eur(cmp)}</div>
+      <div class="verdict ${v[0]}">${v[1]}${t.complete ? `: ${cmp - ref >= 0 ? "+" : "−"}${eur(Math.abs(cmp - ref))} rispetto al preassemblato` : ""}</div>
+      <div class="bar" role="img" aria-label="Totale ${eur(cmp)}, soglia ${eur(soglia)}, preassemblato ${eur(ref)}">
+        <div class="fill" style="width:${pos(cmp)}%;background:${fillCol}"></div>
         <div class="mark top" style="left:${pos(soglia)}%"><span>soglia ${eur(soglia)}</span></div>
         <div class="mark end" style="left:${pos(ref)}%"><span>preassemblato ${eur(ref)}</span></div>
       </div>
-      <p class="note">${okCount} pezzi su ${b.componenti.length} trovati entro il budget.${t.consigliato_completo ? (t.validato ? ` ${(t.scelte || []).length ? "Con le tue scelte e i consigli" : "Con i pezzi consigliati (rischio e qualità)"} il totale è ${eur(t.consigliato)}.` : ` Con i pezzi consigliati sarebbe ${eur(t.consigliato)}, ma è provvisorio: da verificare ${(t.provvisori || []).map(shortName).join(", ")} (modello non riconosciuto o compatibilità).`) : ""}${t.median ? ` Con i prezzi tipici sarebbe ${eur(t.median)}.` : ""}</p>
+      <div class="totals2">
+        <div><span class="v-ok">✅ Build acquistabile</span><b class="num">${t.consigliato_completo ? eur(t.consigliato) : "incompleta"}</b>
+          <small>${t.consigliato_completo ? (t.validato ? "solo pezzi identificati, completi, compatibili e a prezzo plausibile" : "compatibilità da verificare per " + (t.provvisori || []).map(shortName).join(", ")) : "manca un pezzo sicuro per " + b.componenti.filter(c => !(c.consiglio || {}).consigliato).map(c => shortName(c.nome)).join(", ")}</small></div>
+        ${t.potenziale_completo && (!t.consigliato_completo || t.potenziale < t.consigliato - 1) ? `<div><span class="v-check">🔎 Build potenziale</span><b class="num">${eur(t.potenziale)}</b>
+          <small>se gli affari da verificare si rivelano buoni: ${(t.da_verificare || []).map(shortName).join(", ")}</small></div>` : ""}
+      </div>
+      <p class="note">${okCount} pezzi su ${b.componenti.length} trovati entro il budget. Prezzi più bassi visti (anche da verificare): ${eur(t.best)}.${t.median ? ` Con i prezzi tipici sarebbe ${eur(t.median)}.` : ""}</p>
     </section>
     <div class="section-title">Pezzi <span class="note" style="font-weight:600">tocca per dettagli e budget</span></div>
     <div class="parts" id="parts">${b.componenti.map((c, i) => { const ok = c.best && c.best.price <= c.budget, r = recOf(c);
       const sub = r ? `${r.scelto ? "✋ " : ""}${c.consiglio.influenza ? "🔗 " : ""}${c.consiglio.compatibilita ? "⚠️ " : ""}👉 ${r.stato === "verificato" ? "" : `[${esc((STATO[r.stato] || [r.stato])[0])}] `}${esc(r.source)} · ${esc(r.title || "")}${r.key !== (c.best && c.best.key) ? ` · più basso ${eur(c.best.price)}` : ""}`
-        : c.consiglio && c.best ? `⚠️ nessun annuncio consigliabile · più basso ${esc(c.best.source)}` : c.best ? `${esc(c.best.source)} · ${esc(c.best.title || "")}` : "nessun prezzo negli ultimi 7 giorni";
+        : c.consiglio && c.consiglio.potenziale ? `🔎 da verificare: ${esc(c.consiglio.potenziale.source)} · ${eur(c.consiglio.potenziale.pay)}`
+        : c.consiglio && c.best ? `⚠️ nessun annuncio acquistabile · più basso ${esc(c.best.source)}` : c.best ? `${esc(c.best.source)} · ${esc(c.best.title || "")}` : "nessun prezzo negli ultimi 7 giorni";
       return `<button class="card part" data-i="${i}" style="border:0;width:100%;text-align:left">
       <span class="ico ${ok ? "ok" : ""}">${icon(c.best ? (ok ? "check" : "chart") : "hourglass")}</span>
       <span class="txt"><b>${esc(shortName(c.nome))}</b><span>${sub}</span></span>
@@ -1046,7 +1062,8 @@ function buildText(b, updated, opt) {
   L.push(`Build: ${b.nome} (dati del ${when})`);
   L.push(`Confronto: ${b.riferimento.descrizione} a ${eur(b.riferimento.prezzo)} · soglia per assemblare ${eur(b.soglia)}`);
   L.push(`Totale con i prezzi più bassi: ${eur(t.best)}${t.complete ? "" : " (parziale)"}`);
-  if (t.consigliato_completo) L.push(`Totale con i pezzi consigliati: ${eur(t.consigliato)}${t.validato ? "" : " (provvisorio: " + (t.provvisori || []).map(shortName).join(", ") + " da verificare)"}`);
+  if (t.consigliato_completo) L.push(`Build acquistabile: ${eur(t.consigliato)}${t.validato ? "" : " (compatibilità da verificare: " + (t.provvisori || []).map(shortName).join(", ") + ")"}`);
+  if (t.potenziale_completo && t.potenziale < (t.consigliato || Infinity) - 1) L.push(`Build potenziale: ${eur(t.potenziale)} se gli affari da verificare sono buoni (${(t.da_verificare || []).map(shortName).join(", ")})`);
   L.push("");
   b.componenti.forEach((c, i) => {
     const k = c.consiglio || {}, r = k.consigliato;
@@ -1152,7 +1169,7 @@ const STATO = { verificato: ["verificato", "deal"], tuo: ["aggiunto da te", "dea
 const num = v => String(v).replace(".", ",");
 function scoreHtml(x) {
   /* punteggio di convenienza: non è un prezzo, serve solo a confrontare gli annunci (più basso = meglio) */
-  if (!["verificato", "stima", "provvisorio"].includes(x.stato)) return "";
+  if (!["verificato", "stima", "provvisorio", "tuo"].includes(x.stato)) return "";
   const qv = x.quality_eur || 0;
   const qLine = x.utile == null ? "qualità non valutata: nessuno sconto"
     : `${num(x.utile)} punti utili alla build; ogni punto sopra il 5 vale ${eur(x.euro_punto)}` +
@@ -1160,7 +1177,8 @@ function scoreHtml(x) {
   return `<details class="score"><summary>Punteggio di convenienza <b>${eur(x.effective)}</b> <span class="note">più basso = meglio · tocca per il calcolo</span></summary>
     <table>
       <tr><td>Prezzo che paghi</td><td>${eur(x.pay)}</td></tr>
-      <tr><td>+ rischio dell'offerta<small>${num(x.rischio_pct)}% del prezzo: probabilità stimata di un problema non coperto, pesata per quanto il pezzo è delicato</small></td><td>${eur(x.risk_eur)}</td></tr>
+      <tr><td>+ rischio stimato<small>${num(x.rischio_pct)}% del prezzo. È un'ipotesi di DonVasco (canale, delicatezza del pezzo, valore), non una perdita misurata su dati storici: serve a confrontare, non a prevedere</small></td><td>${eur(x.risk_eur)}</td></tr>
+      ${x.garanzia_eur ? `<tr><td>− valore della garanzia<small>nuovo da negozio: 2 anni e reso</small></td><td>${eur(x.garanzia_eur)}</td></tr>` : ""}
       <tr><td>${qv >= 0 ? "−" : "+"} valore della qualità<small>${esc(qLine)}</small></td><td>${eur(Math.abs(qv))}</td></tr>
       <tr class="tot"><td>Punteggio</td><td>${eur(x.effective)}</td></tr>
     </table>
@@ -1178,7 +1196,9 @@ function candCard(x, label, cls) {
     <div class="cline"><span class="price">${eur(x.pay)}</span></div>
     <dl class="facts"><dt>Modello</dt><dd>${esc(x.modello || (x.identificato === false ? "non riconosciuto" : "configurazione dal titolo"))}${x.fonte ? ` <span class="note">(fonte: ${esc(x.fonte)})</span>` : ""}</dd>
       <dt>Qualità</dt><dd>${esc(q)}</dd>
-      <dt>Offerta</dt><dd>${esc(x.offerta || x.channel || "")} · rischio ~${eur(x.risk_eur)}</dd></dl>
+      <dt>Offerta</dt><dd>${esc(x.offerta || x.channel || "")} · rischio stimato ~${eur(x.risk_eur)}</dd></dl>
+    ${x.verdetto ? `<div class="verdetto ${x.verdetto}">${{ acquistabile: "✅ Acquistabile", da_verificare: "🔎 Da verificare", escludere: "⛔ Da escludere" }[x.verdetto]}${(x.motivi || []).length && x.verdetto !== "acquistabile" ? `: ${esc(x.motivi.join("; "))}` : ""}</div>` : ""}
+    ${(x.verifiche || []).map(v => `<div class="verdetto da_verificare">❓ ${esc(v)}</div>`).join("")}
     <p class="why">${esc(x.why)}</p>
     ${x.scelto ? `<button class="btn block" type="button" data-unpick="1" style="margin-top:10px">Torna al consiglio automatico</button>`
       : x.stato !== "bloccato" && cls !== "rec" ? `<button class="btn block" type="button" data-pick="${esc(x.key)}" style="margin-top:10px">${icon("check")} Scegli questo</button>` : ""}
@@ -1199,11 +1219,13 @@ function adviceHtml(c) {
   if (k.scelta_persa) parts.push(`<div class="card hint warn">⚠️ ${esc(k.scelta_persa)}</div>`);
   if (k.avviso) parts.push(`<div class="card hint">ℹ️ ${esc(k.avviso)}</div>`);
   if (k.consigliato) parts.push(candCard(k.consigliato, "Consigliato", "rec"));
-  else parts.push(`<div class="card empty" style="padding:18px"><b>Nessun annuncio consigliabile</b>Ci sono solo modelli da verificare, sconsigliati o sopra il budget.</div>`);
+  else parts.push(`<div class="card empty" style="padding:18px"><b>Nessun annuncio acquistabile</b>Ci sono solo annunci da verificare, sconsigliati o sopra il budget.</div>`);
+  if (k.potenziale) parts.push(`<div class="section-title" style="margin:14px 0 8px">Affare da verificare</div>` + candCard(k.potenziale, "Potenziale", "alt"));
   if (k.fuori_budget) parts.push(candCard(k.fuori_budget, "Fuori budget", "alt"));
   if ((k.alternative || []).length) parts.push(`<div class="section-title" style="margin:14px 0 8px">Alternative</div>` + k.alternative.map(a => candCard(a, a.automatico ? "Consiglio automatico" : a.escluso_dalla_combinazione ? "Escluso da questa combinazione" : "Alternativa", "alt")).join(""));
-  if ((k.esclusi || []).length) parts.push(`<div class="section-title" style="margin:14px 0 8px">Non consigliabili</div>` + k.esclusi.map(a => candCard(a, (STATO[a.stato] || [""])[0].replace(/^./, m => m.toUpperCase()), "bad")).join(""));
-  return `<div class="advice">${parts.join("")}<p class="note" style="margin:8px 0 14px">Vince il punteggio di convenienza più basso: prezzo + rischio dell'offerta − valore della qualità utile alla build (oltre il "sufficiente" vale poco). "Stima" = giudizio da verificare; "verificato" = con fonte. Catalogo in build_models.yaml, pesi in build.yaml.</p></div>`;
+  const others = (k.esclusi || []).filter(a => !k.potenziale || a.key !== k.potenziale.key);
+  if (others.length) parts.push(`<div class="section-title" style="margin:14px 0 8px">Da verificare o da escludere</div>` + others.map(a => candCard(a, a.verdetto === "escludere" ? "Da escludere" : "Da verificare", "bad")).join(""));
+  return `<div class="advice">${parts.join("")}<p class="note" style="margin:8px 0 14px">Si consigliano solo annunci acquistabili (identificati, completi, compatibili, a prezzo plausibile). Tra questi vince il punteggio di convenienza più basso: prezzo + rischio stimato − valore della qualità utile alla build − valore della garanzia del nuovo. "Stima" = giudizio da verificare; "verificato" = con fonte. Catalogo in build_models.yaml, pesi in build.yaml.</p></div>`;
 }
 function partSheet(c) {
   curPart = c;
@@ -1317,6 +1339,10 @@ function localTotals(b) {
   const okStato = ["verificato", "tuo", "stima"];
   t.provvisori = b.componenti.filter(c => { const r = (c.consiglio || {}).consigliato; return r && (!okStato.includes(r.stato) || c.consiglio.compatibilita); }).map(c => c.nome);
   t.validato = t.provvisori.length === 0;
+  const pots = b.componenti.map(c => { const k = c.consiglio || {}; const v = [k.consigliato, k.potenziale].filter(Boolean).map(x => x.pay); return v.length ? Math.min(...v) : null; });
+  t.potenziale_completo = pots.every(p => p != null);
+  t.potenziale = Math.round(pots.reduce((s, p) => s + (p || 0), 0) * 100) / 100;
+  t.da_verificare = b.componenti.filter(c => (c.consiglio || {}).potenziale || !(c.consiglio || {}).consigliato).map(c => c.nome);
 }
 async function saveChoice(nome, key) {
   const { data, error: e1 } = await sb.from("build_settings").select("scelte").eq("id", 1).maybeSingle();
