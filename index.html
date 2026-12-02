@@ -276,6 +276,7 @@ nav.tabbar .brand { display: none; }
 .chip.trp { gap: 6px; } .chip.trp small { color: var(--muted); font-weight: 700; font-size: 11px; }
 .chip.trp input { accent-color: var(--primary); }
 .acct { padding: 4px 0 12px; }
+.seller-warn { margin: 6px 0 0; padding: 6px 8px; border-radius: 8px; background: var(--card2); box-shadow: inset 3px 0 0 var(--warn); }
 .totals2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 10px; margin: 14px 0 4px; }
 .totals2 > div { display: grid; gap: 2px; padding: 12px; border-radius: 14px; background: var(--card2); }
 .totals2 b { font-size: 22px; } .totals2 small { color: var(--muted); line-height: 1.35; }
@@ -620,6 +621,7 @@ async function pageAnnunci(filter) {
         ${d.diff != null ? `<div><span class="badge ${d.cls}">${d.hot ? "🔥 " : ""}${d.diff > 0 ? "+" : ""}${d.diff}% sul mercato</span>
           ${d.median ? `<span class="note">&nbsp;mediana ${esc(d.median)} €</span>` : ""}</div>` : ""}
         ${(n => n ? `<div><span class="badge ${n.cls}">${esc(n.text)}</span></div>` : "")(newInfo(l.market))}
+        ${String(l.market || "").split("\n").filter(x => /^(🔁|⚠️ Questo venditore)/.test(x)).map(x => `<p class="note seller-warn">${esc(x)}</p>`).join("")}
         <div class="meta"><span>${icon("radar")}${esc(watchName(l.watch_id))}</span>${l.location ? `<span>${icon("pin")}${esc(l.location)}</span>` : ""}<span>${icon("clock")}${ago(l.notified_at)}</span>
           ${l.is_auction ? `<span>⏱ ${esc(endsIn(l.auction_end))}</span>` : ""}</div>
         <div class="actions">
