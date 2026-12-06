@@ -195,6 +195,7 @@ nav.tabbar .brand { display: none; }
   border: 1px solid var(--line); background: var(--card2); border-radius: 14px; padding: 13px 14px; font-size: 16px; color: var(--text); width: 100%; }
 .field input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent); }
 .field small { font-weight: 500; }
+[hidden] { display: none !important; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px;
   background: var(--card2); border-radius: 14px; font-weight: 600; font-size: 15px; }
@@ -313,6 +314,17 @@ nav.tabbar .brand { display: none; }
 .cand .score td small { display: block; color: var(--muted); font-size: 12px; line-height: 1.35; }
 .cand .score tr.tot td { border-top: 1px solid var(--line); font-weight: 800; }
 .cand .badge { margin-left: 4px; }
+.cmp-row { padding: 12px 14px; margin-bottom: 10px; }
+.cmp-row .top { display: flex; gap: 10px; align-items: baseline; }
+.cmp-row .top .price { flex: none; font-size: 20px; }
+.cmp-row .t { min-width: 0; font-weight: 600; font-size: 14px; overflow-wrap: anywhere; color: inherit; text-decoration: none; }
+.cmp-row .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 12px; }
+.cmp-row .why2 { font-size: 13px; color: var(--muted); margin-top: 6px; line-height: 1.35; }
+.cmp-row .acts { display: flex; gap: 8px; margin-top: 10px; }
+.cmp-row .acts .btn { flex: 1; padding: 9px 10px; font-size: 14px; }
+.cmp-row.sel { box-shadow: inset 4px 0 0 var(--deal), var(--shadow); }
+.part .cmp { display: block; font-size: 12px; margin-top: 2px; }
+.part .cmp.no { color: var(--bad); } .part .cmp.warn, .part .cmp.unk { color: var(--warn); }
 pre.qs { white-space: pre-wrap; font: inherit; font-size: 14px; line-height: 1.45; margin: 8px 0; padding: 10px; border-radius: 10px; background: var(--card2); }
 .card.hint { padding: 12px 14px; margin-bottom: 10px; font-size: 14px; line-height: 1.4; }
 .card.hint.warn { box-shadow: inset 4px 0 0 var(--warn), var(--shadow); }
@@ -1044,9 +1056,11 @@ function renderBuild(b, updatedAt) {
       const sub = r ? `${r.scelto ? "✋ " : ""}${c.consiglio.influenza ? "🔗 " : ""}${c.consiglio.compatibilita ? "⚠️ " : ""}👉 ${r.stato === "verificato" ? "" : `[${esc((STATO[r.stato] || [r.stato])[0])}] `}${esc(r.source)} · ${esc(r.title || "")}${r.key !== (c.best && c.best.key) ? ` · più basso ${eur(c.best.price)}` : ""}`
         : c.consiglio && c.consiglio.potenziale ? `🔎 da verificare: ${esc(c.consiglio.potenziale.source)} · ${eur(c.consiglio.potenziale.pay)}`
         : c.consiglio && c.best ? `⚠️ nessun annuncio acquistabile · più basso ${esc(c.best.source)}` : c.best ? `${esc(c.best.source)} · ${esc(c.best.title || "")}` : "nessun prezzo negli ultimi 7 giorni";
+      const lc = liveCompat(b, c), lcHtml = lc && lc.state !== "ok" ? `<span class="cmp ${lc.state}">${CMP_BADGE[lc.state][0]}: ${esc(lc.msgs[0] || "")}</span>` : "";
+      const mod = (c.consiglio || {}).modello_scelto && !r ? `🎯 ${esc(c.consiglio.modello_scelto.nome)}: in attesa di un'offerta` : "";
       return `<button class="card part" data-i="${i}" style="border:0;width:100%;text-align:left">
       <span class="ico ${ok ? "ok" : ""}">${icon(c.best ? (ok ? "check" : "chart") : "hourglass")}</span>
-      <span class="txt"><b>${esc(shortName(c.nome))}</b><span>${sub}</span></span>
+      <span class="txt"><b>${esc(shortName(c.nome))}</b><span>${mod || sub}</span>${lcHtml}</span>
       <span class="val">${r ? `<span class="price">${eur(r.pay)}</span>` : c.best ? `<span class="price">${eur(c.best.price)}</span>` : `<span class="price" style="color:var(--muted)">–</span>`}<span>budget ${eur(c.budget)}</span></span>
     </button>`; }).join("")}</div>
     <button class="btn block" type="button" id="bexp" style="margin-top:14px">${icon("share")} Esporta la build con i link</button>
@@ -1212,15 +1226,168 @@ function candCard(x, label, cls) {
       <button class="btn block" type="button" data-copy="${esc(x.domande)}">Copia il messaggio</button>
       <p class="note">DonVasco non scrive ai venditori: copia e incolla tu nella chat dell'annuncio.</p></details>` : ""}</div>`;
 }
+/* ---------- compatibilità nella pagina (stesse regole del PC: recommend.fits e psu_check) ---------- */
+const GPU_MAX_KNOWN = 345, COOLER_MAX_KNOWN = 168;
+const catOf = c => (c.consiglio || {}).categoria;
+function selOf(c) {   /* il pezzo scelto per questo componente: annuncio consigliato o modello scelto da te */
+  const k = c.consiglio || {};
+  if (k.consigliato) return { compat: k.consigliato.compat || {}, nome: k.consigliato.modello || k.consigliato.title || "" };
+  if (k.modello_scelto) return { compat: k.modello_scelto.compat || {}, nome: k.modello_scelto.nome };
+  return null;
+}
+const needW = b => ((b.componenti[0] || {}).combinazione || {}).consumo_w || 680;
+/* una coppia: [stato, motivo]; stato ok · warn (funziona, ma controlla) · unk (non verificabile) · no */
+function pairCheck(ca, a, cb, b, need) {
+  if (ca !== "case" && cb === "case") return pairCheck(cb, b, ca, a, need);
+  if (ca === "case") {
+    if (cb === "gpu") { const L = b.lunghezza_mm, M = a.gpu_max_mm;
+      if (M == null) return ["unk", "spazio per la GPU nel case non noto"];
+      if (L == null) return M >= GPU_MAX_KNOWN ? ["ok", ""] : ["unk", `lunghezza della GPU non nota, spazio nel case ${M} mm`];
+      return L <= M ? ["ok", `GPU ${L} mm, spazio ${M} mm`] : ["no", `GPU ${L} mm, nel case ne entrano ${M}`]; }
+    if (cb === "dissipatore") { const H = b.altezza_mm, M = a.dissipatore_max_mm;
+      if (M == null) return ["unk", "altezza massima del dissipatore nel case non nota"];
+      if (H == null) return M >= COOLER_MAX_KNOWN ? ["ok", ""] : ["unk", `altezza del dissipatore non nota, massimo ${M} mm`];
+      return H <= M ? ["ok", `dissipatore ${H} mm, massimo ${M}`] : ["no", `dissipatore ${H} mm, nel case ne entrano ${M}`]; }
+    if (cb === "scheda_madre") { const f = b.formato, ok = a.formati;
+      if (!ok || !ok.length) return ["unk", "formati di scheda madre del case non noti"];
+      if (!f) return ["unk", "formato della scheda madre non indicato"];
+      return ok.includes(f) ? ["ok", ""] : ["no", `scheda ${f.toUpperCase()}, il case accetta ${ok.map(x => x.toUpperCase()).join(", ")}`]; }
+    return ["ok", ""];
+  }
+  if (ca !== "alimentatore" && cb === "alimentatore") return pairCheck(cb, b, ca, a, need);
+  if (ca === "alimentatore" && cb === "gpu") {
+    const w = a.watt;
+    if (!w) return ["unk", `potenza dell'alimentatore non indicata (servono almeno ${need} W)`];
+    if (w < need) return ["no", `${w} W, la build ne chiede almeno ${need}`];
+    const warn = [];
+    if (b.alimentatore_consigliato_w && w < b.alimentatore_consigliato_w) warn.push(`il produttore della GPU consiglia ${b.alimentatore_consigliato_w} W`);
+    if (b.alimentazione && /12v/i.test(b.alimentazione) && !a.atx3) warn.push(`la GPU usa il connettore ${b.alimentazione}: serve un alimentatore ATX 3.x o l'adattatore`);
+    return warn.length ? ["warn", warn.join("; ")] : ["ok", ""];
+  }
+  return ["ok", ""];
+}
+const RANK = { ok: 0, warn: 1, unk: 2, no: 3 };
+/* un candidato (spec `compat`) per il componente `c`, contro i pezzi scelti per gli altri componenti */
+function checkWith(b, c, compat) {
+  const cat = catOf(c), need = needW(b), out = { state: "ok", msgs: [], items: [] };
+  if (cat === "alimentatore" && compat.watt && compat.watt < need) { out.state = "no"; out.msgs.push(`${compat.watt} W, la build ne chiede almeno ${need}`); }
+  for (const o of b.componenti) {
+    if (o === c) continue;
+    const s = selOf(o); if (!s) continue;
+    const [st, why] = pairCheck(cat, compat || {}, catOf(o), s.compat || {}, need);
+    if (st === "ok") continue;
+    if (RANK[st] > RANK[out.state]) out.state = st;
+    if (why) out.items.push([RANK[st], `${shortName(o.nome)}: ${why}`]);
+  }
+  out.msgs.push(...out.items.sort((a, b) => b[0] - a[0]).map(x => x[1]));   // prima il problema più grave
+  return out;
+}
+const CMP_BADGE = { ok: ["✅ compatibile", "deal"], warn: ["⚠️ compatibile, controlla", "warn"], unk: ["❔ da verificare", "warn"], no: ["❌ non compatibile", "bad"] };
+const cmpBadge = r => `<span class="badge ${CMP_BADGE[r.state][1]}">${CMP_BADGE[r.state][0]}</span>`;
+function liveCompat(b, c) { const s = selOf(c); return s ? checkWith(b, c, s.compat) : null; }
+
+/* ---------- comparatore: tutti gli annunci di un pezzo affiancati ---------- */
+let cmpSort = "score";
+function partCompareSheet(c) {
+  curPart = c;
+  const k = c.consiglio || {}, all = k.confronto || [], cur = recOf(c);
+  const sorted = [...all].sort(cmpSort === "price" ? (a, b) => a.pay - b.pay
+    : cmpSort === "quality" ? (a, b) => (b.qualita ?? -1) - (a.qualita ?? -1) || a.pay - b.pay
+    : (a, b) => ({ acquistabile: 0, da_verificare: 1 }[a.verdetto] ?? 2) - ({ acquistabile: 0, da_verificare: 1 }[b.verdetto] ?? 2) || a.effective - b.effective);
+  const V = { acquistabile: ["✅ acquistabile", "deal"], da_verificare: ["🔎 da verificare", "warn"], escludere: ["⛔ da escludere", "bad"] };
+  const rows = sorted.map(x => { CANDS[x.key] = x; const r = checkWith(buildData, c, x.compat || {}), v = V[x.verdetto] || ["", "plain"];
+    const isSel = cur && cur.key === x.key;
+    return `<div class="card cmp-row ${isSel ? "sel" : ""}">
+      <div class="top"><span class="price">${eur(x.pay)}</span><a class="t" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.title || "")} ${icon("ext")}</a></div>
+      <div class="meta"><span class="badge plain">${esc(x.source)}</span><span class="badge ${v[1]}">${v[0]}</span>
+        <span class="badge plain">${x.qualita == null ? "qualità ?" : "qualità " + num(x.qualita) + "/10"}</span>${cmpBadge(r)}
+        ${x.fuori_budget ? `<span class="badge warn">sopra il budget</span>` : ""}</div>
+      <div class="why2">${esc(x.modello || "modello non riconosciuto")} · punteggio ${eur(x.effective)}${(x.motivi || []).length && x.verdetto !== "acquistabile" ? " · " + esc(x.motivi.join("; ")) : ""}${r.msgs.length ? "<br>" + esc(r.msgs.join(" · ")) : ""}</div>
+      <div class="acts">${isSel ? `<span class="btn" style="pointer-events:none">✓ Scelto</span>` : x.verdetto === "escludere" ? "" : `<button class="btn" type="button" data-cpick="${esc(x.key)}">${icon("check")} Scegli</button>`}</div>
+    </div>`; }).join("");
+  openSheet(`<h2>Confronta · ${esc(shortName(c.nome))}</h2>
+    <p class="note" style="margin:0 0 10px">${all.length} annunci degli ultimi 7 giorni, fino a 1,5 volte il budget. La compatibilità è con i pezzi scelti ora per gli altri componenti.</p>
+    <div class="seg" id="csort" style="margin-bottom:12px">${[["score", "Convenienza"], ["price", "Prezzo"], ["quality", "Qualità"]].map(([v, l]) => `<button type="button" data-s="${v}" aria-pressed="${cmpSort === v}">${l}</button>`).join("")}</div>
+    ${rows || `<div class="card empty" style="padding:18px"><b>Nessun annuncio</b>Il confronto arriva dal PC al prossimo giro.</div>`}
+    <button class="btn block" type="button" id="cback" style="margin-top:8px">Indietro</button>`);
+  $("#csort").onclick = e => { const bt = e.target.closest("[data-s]"); if (bt) { cmpSort = bt.dataset.s; partCompareSheet(c); } };
+  $("#cback").onclick = () => partSheet(c);
+}
+document.addEventListener("click", e => {
+  const bt = e.target.closest("[data-cpick]"); if (!bt || !curPart) return;
+  const x = (curPart.consiglio.confronto || []).find(a => a.key === bt.dataset.cpick);
+  if (x) pickItem(curPart, x);
+});
+
+/* ---------- modello preciso: lo fissi anche se non c'è ancora un'offerta ---------- */
+function modelSheet(c) {
+  curPart = c;
+  const cat = catOf(c), list = (buildData.catalogo || {})[cat] || [];
+  const chosen = (c.consiglio || {}).modello_scelto;
+  const offers = id => (c.consiglio.confronto || []).filter(x => x.model_id === id && x.verdetto !== "escludere");
+  const rows = [...list].sort((a, b) => (b.qualita ?? -1) - (a.qualita ?? -1)).map(m => {
+    const r = checkWith(buildData, c, m.compat || {}), st = STATO[m.stato] || [m.stato || "", "plain"], of = offers(m.id);
+    const best = of.length ? Math.min(...of.map(x => x.pay)) : null;
+    return `<div class="card cmp-row ${chosen && chosen.id === m.id ? "sel" : ""}" data-n="${esc(m.nome.toLowerCase())}">
+      <div class="top"><b class="t">${esc(m.nome)}</b></div>
+      <div class="meta"><span class="badge plain">${m.qualita == null ? "qualità ?" : "qualità " + num(m.qualita) + "/10"}</span><span class="badge ${st[1]}">${esc(st[0])}</span>${cmpBadge(r)}
+        <span class="badge ${best != null ? "deal" : "plain"}">${best != null ? `${of.length === 1 ? "1 annuncio" : of.length + " annunci"}, da ${eur(best)}` : "nessun annuncio ora"}</span></div>
+      ${m.nota && m.nota !== m.nome ? `<div class="why2">${esc(m.nota)}</div>` : ""}${r.msgs.length ? `<div class="why2">${esc(r.msgs.join(" · "))}</div>` : ""}
+      <div class="acts">${chosen && chosen.id === m.id ? `<span class="btn" style="pointer-events:none">✓ Scelto</span>` : `<button class="btn" type="button" data-mpick="${esc(m.id)}">🎯 Voglio questo</button>`}</div></div>`; }).join("");
+  openSheet(`<h2>Modello preciso · ${esc(shortName(c.nome))}</h2>
+    <p class="note" style="margin:0 0 10px">Fissa il modello che vuoi, anche se non c'è ancora un'offerta: DonVasco lo cerca a ogni giro, la build usa le sue misure per la compatibilità e gli altri pezzi si adattano.</p>
+    <label class="field" style="margin-bottom:12px">Cerca nel catalogo<input id="mq" type="text" placeholder="es. Nitro, Lancool, RM850" autocomplete="off"></label>
+    <div id="mlist">${rows || `<div class="card empty" style="padding:18px"><b>Nessun modello</b>Il catalogo per questo pezzo è vuoto.</div>`}</div>
+    <p class="note" id="mnone" hidden>Nessun modello con queste parole. Se manca, aggiungilo al catalogo da un suo annuncio (tasto "Aggiungi al catalogo").</p>
+    <button class="btn block" type="button" id="mback" style="margin-top:8px">Indietro</button>`);
+  $("#mq").oninput = e => { const q = e.target.value.trim().toLowerCase(); let n = 0;
+    document.querySelectorAll("#mlist [data-n]").forEach(el => { const ok = !q || q.split(/\s+/).every(w => el.dataset.n.includes(w)); el.hidden = !ok; n += ok; });
+    $("#mnone").hidden = n > 0; };
+  $("#mback").onclick = () => partSheet(c);
+}
+document.addEventListener("click", e => {
+  const bt = e.target.closest("[data-mpick]"); if (!bt || !curPart) return;
+  const m = ((buildData.catalogo || {})[catOf(curPart)] || []).find(x => x.id === bt.dataset.mpick);
+  if (m) pickModel(curPart, m);
+});
+async function pickModel(c, m) {
+  const err = await saveChoice(c.nome, "modello:" + m.id);
+  if (err) return toast("Non salvato: " + err.message, true);
+  const k = c.consiglio, auto = k.scelta ? k.automatico : k.consigliato;
+  const of = (k.confronto || []).filter(x => x.model_id === m.id && x.verdetto !== "escludere")
+    .sort((a, b) => (a.verdetto !== "acquistabile") - (b.verdetto !== "acquistabile") || a.effective - b.effective);
+  k.automatico = auto; k.scelta = true; k.in_attesa = true;
+  k.modello_scelto = { id: m.id, nome: m.nome, compat: m.compat || {} };
+  delete k.influenza; delete k.compatibilita; delete k.scelta_persa; delete k.attesa_modello;
+  k.alternative = [auto && !of.some(x => x.key === auto.key) ? { ...auto, automatico: true, why: "Consiglio automatico. " + (auto.why || "") } : null,
+    ...(k.alternative || []).filter(a => !a.automatico && (!auto || a.key !== auto.key))].filter(Boolean).slice(0, 6);
+  if (of.length) k.consigliato = { ...of[0], scelto: true, why: `Modello scelto da te (${m.nome}): il migliore dei suoi annunci.` };
+  else { k.consigliato = null; k.attesa_modello = `Hai scelto ${m.nome}: nessun annuncio di questo modello negli ultimi giorni. DonVasco lo cerca a ogni giro e intanto controlla che gli altri pezzi siano compatibili`; }
+  localTotals(buildData); renderBuild(buildData, buildUpdated); partSheet(c);
+  toast(of.length ? "Modello scelto: totale aggiornato" : "Modello scelto: lo cerco a ogni giro");
+}
+
 function adviceHtml(c) {
   const k = c.consiglio; if (!k) return "";
   const parts = [];
+  const nModels = ((buildData && buildData.catalogo || {})[k.categoria] || []).length;
+  parts.push(`<div class="row2" style="margin-bottom:12px"><button class="btn" type="button" id="pcmp">⚖️ Confronta (${(k.confronto || []).length})</button>${nModels ? `<button class="btn" type="button" id="pmod">🎯 Modello preciso</button>` : ""}</div>`);
+  const live = buildData ? liveCompat(buildData, c) : null;
+  if (live && live.state !== "ok") parts.push(`<div class="card hint ${live.state === "no" ? "warn" : ""}">${CMP_BADGE[live.state][0]} con gli altri pezzi scelti: ${esc(live.msgs.join(" · "))}${live.state === "no" ? ". Al prossimo giro DonVasco cambia i pezzi che non hai scelto tu per farli stare insieme; quelli scelti da te restano." : ""}</div>`);
+  if (live && live.state === "no") {   /* modelli del catalogo che stanno con gli altri pezzi scelti: da fissare con un tocco */
+    const fit = ((buildData.catalogo || {})[k.categoria] || []).filter(m => checkWith(buildData, c, m.compat || {}).state === "ok")
+      .sort((a, b) => (b.qualita ?? -1) - (a.qualita ?? -1)).slice(0, 3);
+    if (fit.length) parts.push(`<div class="card hint">Modelli del catalogo compatibili con gli altri pezzi:${fit.map(m => `<button class="btn block" type="button" data-mpick="${esc(m.id)}" style="margin-top:8px">🎯 ${esc(m.nome)}${m.qualita != null ? ` · ${num(m.qualita)}/10` : ""}</button>`).join("")}</div>`);
+  }
+  if (k.modello_scelto) parts.push(`<div class="card hint">🎯 Modello scelto da te: <b>${esc(k.modello_scelto.nome)}</b>${k.attesa_modello ? `<br>${esc(k.attesa_modello)}` : ""}
+    <button class="btn block" type="button" data-unpick="1" style="margin-top:10px">Torna al consiglio automatico</button></div>`);
   if (k.in_attesa) parts.push(`<div class="card hint">🔄 Scelta salvata: al prossimo giro DonVasco ricontrolla la compatibilità con gli altri pezzi (case, dissipatore, alimentatore) e li adatta se serve.</div>`);
   if (k.influenza) parts.push(`<div class="card hint">🔗 ${esc(k.influenza)}</div>`);
-  if (k.compatibilita) parts.push(`<div class="card hint warn">⚠️ ${esc(k.compatibilita)}</div>`);
+  if (k.compatibilita && !live) parts.push(`<div class="card hint warn">⚠️ ${esc(k.compatibilita)}</div>`);
   if (k.scelta_persa) parts.push(`<div class="card hint warn">⚠️ ${esc(k.scelta_persa)}</div>`);
   if (k.avviso) parts.push(`<div class="card hint">ℹ️ ${esc(k.avviso)}</div>`);
   if (k.consigliato) parts.push(candCard(k.consigliato, "Consigliato", "rec"));
+  else if (k.modello_scelto) {}
   else parts.push(`<div class="card empty" style="padding:18px"><b>Nessun annuncio acquistabile</b>Ci sono solo annunci da verificare, sconsigliati o sopra il budget.</div>`);
   if (k.potenziale) parts.push(`<div class="section-title" style="margin:14px 0 8px">Affare da verificare</div>` + candCard(k.potenziale, "Potenziale", "alt"));
   if (k.fuori_budget) parts.push(candCard(k.fuori_budget, "Fuori budget", "alt"));
@@ -1251,6 +1418,8 @@ function partSheet(c) {
     </form>
     ${c.watch_id ? `<div class="row2" style="margin-top:12px"><a class="btn" href="#annunci/${c.watch_id}">Annunci</a><a class="btn" href="#mercato/${c.watch_id}">Prezzi</a></div>` : ""}
     <button class="btn block" type="button" id="cancel" style="margin-top:12px">Chiudi</button>`);
+  if ($("#pcmp")) $("#pcmp").onclick = () => partCompareSheet(c);
+  if ($("#pmod")) $("#pmod").onclick = () => modelSheet(c);
   $("#cancel").onclick = closeSheet;
   const drop = $("#drop");
   if (drop) drop.onclick = async () => {
@@ -1363,7 +1532,7 @@ async function pickItem(c, x) {
   if (prev && prev.scelto && (!auto || prev.key !== auto.key)) alts.unshift({ ...prev, scelto: false, why: "Scelto prima da te" });
   if (auto && auto.key !== x.key) alts.unshift({ ...auto, automatico: true, why: "Consiglio automatico. " + (auto.why || "") });
   k.automatico = auto; k.scelta = true; k.in_attesa = true;
-  delete k.influenza; delete k.compatibilita; delete k.scelta_persa;
+  delete k.influenza; delete k.compatibilita; delete k.scelta_persa; delete k.modello_scelto; delete k.attesa_modello;
   k.consigliato = { ...x, scelto: true, automatico: false, why: "Scelto da te. DonVasco ricontrolla compatibilità e altri pezzi al prossimo giro." };
   k.alternative = alts.slice(0, 6);
   k.esclusi = (k.esclusi || []).filter(a => a.key !== x.key);
@@ -1377,8 +1546,9 @@ async function unpickItem(c) {
   const k = c.consiglio, mine = k.consigliato;
   if (k.automatico) {
     k.consigliato = { ...k.automatico, automatico: false };
-    k.alternative = [{ ...mine, scelto: false, why: "Scelto prima da te" }, ...(k.alternative || []).filter(a => !a.automatico && a.key !== mine.key)].slice(0, 6);
-  } else k.consigliato = { ...mine, scelto: false };
+    k.alternative = [mine ? { ...mine, scelto: false, why: "Scelto prima da te" } : null, ...(k.alternative || []).filter(a => !a.automatico && (!mine || a.key !== mine.key))].filter(Boolean).slice(0, 6);
+  } else k.consigliato = mine ? { ...mine, scelto: false } : null;
+  delete k.modello_scelto; delete k.attesa_modello;
   delete k.scelta; delete k.automatico; delete k.influenza; delete k.compatibilita; k.in_attesa = true;
   localTotals(buildData); renderBuild(buildData, buildUpdated); partSheet(c);
   toast("Tornato al consiglio automatico");
@@ -1388,7 +1558,7 @@ document.addEventListener("click", e => {
   if (!curPart || !(p || u)) return;
   if (u) return unpickItem(curPart);
   const k = curPart.consiglio || {};
-  const x = [k.consigliato, k.fuori_budget, ...(k.alternative || []), ...(k.esclusi || [])].find(a => a && a.key === p.dataset.pick);
+  const x = [k.consigliato, k.fuori_budget, ...(k.alternative || []), ...(k.esclusi || []), ...(k.confronto || [])].find(a => a && a.key === p.dataset.pick);
   if (x) pickItem(curPart, x);
 });
 document.addEventListener("click", e => {
