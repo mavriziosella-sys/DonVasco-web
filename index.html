@@ -498,6 +498,13 @@ const hiddenReason = l => { const w = watches.find(x => x.id === l.watch_id);
   return null; };
 let showHidden = false;
 let quick = null;   /* filtro dai riquadri in alto: "24h" o "hot" */
+/* Annunci: tutti, solo usato o solo nuovo (D82). Nuovo = negozi, oppure privati che scrivono "nuovo",
+   "sigillato", "mai usato" (non "come nuovo") */
+let condFilter = (() => { try { return localStorage.getItem("dv-cond") || "all"; } catch { return "all"; } })();
+const NEW_SRC = ["amazon", "idealo", "trovaprezzi", "aliexpress"];
+const NEW_RX = /(^|[^a-z])(nuov[oa]|sigillat[oa]|mai usat[oa]|brand new|neu|neuf|nuev[oa]|nieuw|nowy|new)([^a-z]|$)/;
+const LIKE_NEW_RX = /(come|quasi|pari al|tipo|wie|comme|como|like|as)\s+(nuov[oa]|neu|neuf|nuev[oa]|new)/;
+const isNewItem = l => NEW_SRC.includes(l.source) || (NEW_RX.test(norm(l.title)) && !LIKE_NEW_RX.test(norm(l.title)));
 const skeleton = (n = 3) => Array.from({ length: n }, () => `<div class="skeleton" aria-hidden="true"></div>`).join("");
 function fail(e) { view.innerHTML = `<div class="err-box" role="alert">${esc(e.message || e)}<br><span class="note">Controlla la connessione e ricarica la pagina.</span></div>`; }
 async function loadMe() {
@@ -596,15 +603,21 @@ async function pageAnnunci(filter) {
        <a class="chip" href="#annunci" aria-pressed="${!wid}">Tutti</a>
        ${watches.map(w => `<a class="chip" href="#annunci/${w.id}" aria-pressed="${w.id === wid}">${esc(shortName(w.name))}</a>`).join("")}
        <button class="chip" type="button" id="hid" aria-pressed="${showHidden}">Nascosti</button>
+     </div>
+     <div class="seg" id="cond" style="margin:0 0 12px" role="group" aria-label="Usato o nuovo">
+       ${[["all", "Usato e nuovo"], ["used", "Usato"], ["new", "Nuovo"]].map(([v, l]) => `<button type="button" data-c="${v}" aria-pressed="${condFilter === v}">${l}</button>`).join("")}
      </div><div class="feed" id="feed">${skeleton(3)}</div>`;
   $("#hid").onclick = () => { showHidden = !showHidden; pageAnnunci(filter); };
+  $("#cond").onclick = e => { const bt = e.target.closest("[data-c]"); if (!bt) return;
+    condFilter = bt.dataset.c; try { localStorage.setItem("dv-cond", condFilter); } catch {} pageAnnunci(filter); };
   let q = sb.from("listings").select("*").order("notified_at", { ascending: false }).limit(80);
   if (wid) q = q.eq("watch_id", wid);
   let [{ data, error }, st] = await Promise.all([q, sb.from("status").select("updated_at").eq("id", 1).maybeSingle()]);
   if (error) throw error;
   const all = data, hiddenCount = all.filter(l => hiddenReason(l)).length;
   $("#hid").textContent = `Nascosti (${hiddenCount})`;
-  data = all.filter(l => showHidden ? hiddenReason(l) : !hiddenReason(l));
+  data = all.filter(l => showHidden ? hiddenReason(l) : !hiddenReason(l))
+    .filter(l => condFilter === "all" || (condFilter === "new") === isNewItem(l));
   const is24 = l => Date.now() - new Date(l.notified_at) < 864e5, isHot = l => dealInfo(l.market).hot;
   const today = data.filter(is24).length, hot = data.filter(isHot).length;
   const alive = st.data && Date.now() - new Date(st.data.updated_at) < 40 * 60000;
@@ -618,6 +631,7 @@ async function pageAnnunci(filter) {
   const feed = $("#feed");
   if (!data.length) { feed.innerHTML = showHidden
     ? `<div class="card empty" style="grid-column:1/-1"><div class="big">🧹</div><b>Nessun annuncio nascosto</b>Qui finiscono quelli che rimuovi, quelli venduti o tolti dal sito e quelli che non passano più i filtri dell'avviso.</div>`
+    : condFilter !== "all" && !quick ? `<div class="card empty" style="grid-column:1/-1"><div class="big">🔎</div><b>Nessun annuncio ${condFilter === "new" ? "nuovo" : "usato"}</b>Tocca "Usato e nuovo" per vederli tutti.</div>`
     : quick ? `<div class="card empty" style="grid-column:1/-1"><div class="big">🔎</div><b>${quick === "hot" ? "Nessuna occasione 🔥 al momento" : "Niente nelle ultime 24 ore"}</b>Tocca di nuovo il riquadro in alto per vedere tutti gli annunci.</div>`
     : `<div class="card empty" style="grid-column:1/-1"><div class="big">🕵️</div><b>Ancora niente</b>DonVasco sta cercando. Appena trova un annuncio che passa i filtri, compare qui e su Telegram.</div>`; return; }
   feed.innerHTML = data.map(l => {
@@ -1018,6 +1032,55 @@ async function pageBuild() {
   renderBuild(b, buildUpdated);
 }
 let buildUpdated = null, curPart = null;
+/* Build: "mix" = con l'usato (consiglio di sempre), "new" = tutto nuovo nei negozi (D82) */
+let buildMode = (() => { try { return localStorage.getItem("dv-bmode") || "mix"; } catch { return "mix"; } })();
+const SHOPS = ["amazon", "idealo", "trovaprezzi"];
+/* totale di una build: acquistabile se completa, altrimenti i prezzi più bassi trovati */
+const buildTotal = t => t ? (t.consigliato_completo ? t.consigliato : t.best) : null;
+function modeSeg(b) {
+  if (!b.nuovo) return "";
+  return `<div class="seg" id="bmode" style="margin:0 0 14px" role="group" aria-label="Tipo di build">
+    <button type="button" data-m="mix" aria-pressed="${buildMode !== "new"}">Con l'usato</button>
+    <button type="button" data-m="new" aria-pressed="${buildMode === "new"}">Tutto nuovo</button></div>`;
+}
+function wireMode(b) {
+  const el = $("#bmode"); if (!el) return;
+  el.onclick = e => { const bt = e.target.closest("[data-m]"); if (!bt) return;
+    buildMode = bt.dataset.m; try { localStorage.setItem("dv-bmode", buildMode); } catch {}
+    renderBuild(b, buildUpdated); };
+}
+/* differenza tra la build con l'usato e quella tutta nuova */
+function usedVsNew(b) {
+  const n = b.nuovo; if (!n) return null;
+  const mix = buildTotal(b.totali), nw = buildTotal(n.totali);
+  if (mix == null || nw == null || !b.totali.complete || !n.totali.complete) return null;
+  const used = b.componenti.filter(c => { const r = recOf(c); return r && !SHOPS.includes(r.source); }).length;
+  return { mix, nw, diff: nw - mix, used };
+}
+function renderNewBuild(b) {
+  const n = b.nuovo, t = n.totali, tot = buildTotal(t), ref = b.riferimento.prezzo, cmp = usedVsNew(b);
+  const gear = `<button class="icon-btn" id="bset" aria-label="Impostazioni della build">${icon("gear")}</button>`;
+  view.innerHTML = topbar(esc(b.nome), `Confronto con: ${esc(b.riferimento.descrizione)}`, gear) + modeSeg(b) +
+    `<section class="card gauge">
+      <div class="note">Tutto nuovo, da negozio (Amazon, Idealo, Trovaprezzi): garanzia di 2 anni su ogni pezzo</div>
+      <div class="total num">${tot != null ? eur(tot) : "–"}</div>
+      ${t.complete && tot != null ? `<div class="verdict ${tot < ref ? "ok" : "no"}">${tot < ref ? "−" : "+"}${eur(Math.abs(tot - ref))} rispetto al preassemblato</div>` : `<div class="verdict mid">Mancano offerte nuove per ${(t.missing || []).map(shortName).join(", ") || "alcuni pezzi"}</div>`}
+      ${cmp ? `<p class="note" style="margin-top:10px">${cmp.diff > 0 ? `Con l'usato spendi <b>${eur(cmp.diff)} in meno</b> (${eur(cmp.mix)}), con ${cmp.used} ${cmp.used === 1 ? "pezzo usato" : "pezzi usati"} senza garanzia di negozio.` : `Il nuovo costa quanto la build con l'usato o meno: conviene il nuovo.`}</p>` : ""}
+      ${t.consigliato_completo || !t.complete ? "" : `<p class="note">Alcuni pezzi nuovi sono da verificare (modello non riconosciuto o prezzo strano): il totale usa i prezzi più bassi.</p>`}
+    </section>
+    <div class="section-title">Pezzi nuovi <span class="note" style="font-weight:600">tocca per aprire l'offerta</span></div>
+    <div class="parts">${n.componenti.map(c => { const k = c.consiglio || {}, r = k.consigliato;
+      const mod = k.modello_scelto ? `🎯 ${esc(k.modello_scelto.nome)} · ` : "";
+      const body = `<span class="ico ${r ? "ok" : ""}">${icon(r ? "check" : "hourglass")}</span>
+        <span class="txt"><b>${esc(shortName(c.nome))}</b><span>${r ? `${mod}${esc(r.source)} · ${esc(r.title || "")}` : k.attesa_modello ? esc(k.attesa_modello) : "nessuna offerta nuova adatta negli ultimi giorni"}</span>
+        ${k.compatibilita ? `<span class="cmp warn">⚠️ ${esc(k.compatibilita)}</span>` : ""}</span>
+        <span class="val">${r ? `<span class="price">${eur(r.pay)}</span>` : `<span class="price" style="color:var(--muted)">–</span>`}</span>`;
+      return r ? `<a class="card part" href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">${body}</a>`
+               : `<div class="card part">${body}</div>`; }).join("")}</div>
+    <p class="note" style="margin-top:14px">Scelte e confronto si fanno nella vista "Con l'usato"; qui valgono solo i modelli precisi che hai fissato. Aggiornato ${ago(buildUpdated)}.</p>`;
+  wireMode(b);
+  $("#bset").onclick = () => buildSettingsSheet(b);
+}
 function renderBuild(b, updatedAt) {
   const gear = `<button class="icon-btn" id="bset" aria-label="Impostazioni della build">${icon("gear")}</button>`;
   const data = { updated_at: updatedAt };
@@ -1027,6 +1090,7 @@ function renderBuild(b, updatedAt) {
       <a class="btn primary" href="#stato">Controlla se il PC è attivo</a></div>`;
     return;
   }
+  if (buildMode === "new" && b.nuovo) return renderNewBuild(b);
   const t = b.totali, ref = b.riferimento.prezzo, soglia = b.soglia;
   // il verdetto si basa sulla build acquistabile, non sui prezzi più bassi (che includono affari da verificare)
   const real = t.consigliato_completo ? t.consigliato : null, cmp = real ?? t.best;
@@ -1034,7 +1098,8 @@ function renderBuild(b, updatedAt) {
   const max = Math.max(ref, t.best, soglia) * 1.08, pos = x => Math.min(100, 100 * x / max);
   const fillCol = v[0] === "ok" ? "var(--deal)" : v[0] === "mid" ? "var(--warn)" : "var(--bad)";
   const okCount = b.componenti.filter(c => c.best && c.best.price <= c.budget).length;
-  view.innerHTML = topbar(esc(b.nome), `Confronto con: ${esc(b.riferimento.descrizione)}`, gear) +
+  const uvn = usedVsNew(b);
+  view.innerHTML = topbar(esc(b.nome), `Confronto con: ${esc(b.riferimento.descrizione)}`, gear) + modeSeg(b) +
     `<section class="card gauge">
       <div class="note">${real != null ? "Build acquistabile: quanto spendi davvero, senza rischi inutili" : t.complete ? "Totale dei prezzi più bassi (manca un pezzo acquistabile)" : "Totale parziale dei pezzi trovati"}</div>
       <div class="total num">${eur(cmp)}</div>
@@ -1050,6 +1115,7 @@ function renderBuild(b, updatedAt) {
         ${t.potenziale_completo && (!t.consigliato_completo || t.potenziale < t.consigliato - 1) ? `<div><span class="v-check">🔎 Build potenziale</span><b class="num">${eur(t.potenziale)}</b>
           <small>se gli affari da verificare si rivelano buoni: ${(t.da_verificare || []).map(shortName).join(", ")}</small></div>` : ""}
       </div>
+      ${uvn && uvn.diff > 0 ? `<p class="note">🆕 Tutto nuovo: ${eur(uvn.nw)}. Con l'usato risparmi <b>${eur(uvn.diff)}</b> (${uvn.used} ${uvn.used === 1 ? "pezzo usato" : "pezzi usati"}, senza garanzia di negozio).</p>` : ""}
       <p class="note">${okCount} pezzi su ${b.componenti.length} trovati entro il budget. Prezzi più bassi visti (anche da verificare): ${eur(t.best)}.${t.median ? ` Con i prezzi tipici sarebbe ${eur(t.median)}.` : ""}</p>
     </section>
     <div class="section-title">Pezzi <span class="note" style="font-weight:600">tocca per dettagli e budget</span></div>
@@ -1069,6 +1135,7 @@ function renderBuild(b, updatedAt) {
   $("#bexp").onclick = () => exportSheet(b, data.updated_at);
   $("#parts").onclick = e => { const btn = e.target.closest("[data-i]"); if (btn) partSheet(b.componenti[Number(btn.dataset.i)]); };
   $("#bset").onclick = () => buildSettingsSheet(b);
+  wireMode(b);
 }
 /* ---------- esporta la build come testo (per incollarla in una chat, anche con un'AI) ---------- */
 function buildText(b, updated, opt) {
