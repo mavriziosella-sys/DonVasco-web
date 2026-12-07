@@ -426,8 +426,9 @@ const dealInfo = market => {
   const med = (m.match(/mediana ([\d.,]+)/) || [])[1];
   return { cls, diff: d != null ? Number(d) : null, median: med, hot: /🔥/.test(m) };
 };
-/* riga "nuovo" scritta dal PC: "🟢 Nuovo equivalente da 258,50 € (idealo): risparmi …" */
-const newInfo = market => { const m = String(market || "").split("\n").find(x => /Nuovo/.test(x)); if (!m) return null;
+/* riga "nuovo" scritta dal PC: "🟢 Stesso prodotto nuovo da 258,50 € (idealo): risparmi …" (D79). Le vecchie righe
+   "Nuovo equivalente" confrontavano con il nuovo più economico di qualsiasi prodotto: non le mostro più */
+const newInfo = market => { const m = String(market || "").split("\n").find(x => /Stesso prodotto nuovo da/.test(x)); if (!m) return null;
   return { text: m.replace(/^[🟢🟡🔴]\uFE0F?\s*/u, ""), cls: m.startsWith("🟢") ? "deal" : m.startsWith("🟡") ? "plain" : "warn" }; };
 /* commissione per l'acquirente (come market.py sul PC): Vinted 5% + 0,70 € */
 const buyerTotal = l => l.source === "vinted" ? Math.round((Number(l.price) * 1.05 + 0.7) * 100) / 100 : Number(l.price);
