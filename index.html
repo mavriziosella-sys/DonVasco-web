@@ -648,6 +648,7 @@ async function pageAnnunci(filter) {
         ${d.diff != null ? `<div><span class="badge ${d.cls}">${d.hot ? "🔥 " : ""}${d.diff > 0 ? "+" : ""}${d.diff}% sul mercato</span>
           ${d.median ? `<span class="note">&nbsp;mediana ${esc(d.median)} €</span>` : ""}</div>` : ""}
         ${(n => n ? `<div><span class="badge ${n.cls}">${esc(n.text)}</span></div>` : "")(newInfo(l.market))}
+        ${/📌 Già in vendita/.test(l.market || "") ? `<div><span class="badge plain">📌 già in vendita alla creazione dell'avviso</span></div>` : ""}
         ${String(l.market || "").split("\n").filter(x => /^(🔁|⚠️ Questo venditore)/.test(x)).map(x => `<p class="note seller-warn">${esc(x)}</p>`).join("")}
         <div class="meta"><span>${icon("radar")}${esc(watchName(l.watch_id))}</span>${l.location ? `<span>${icon("pin")}${esc(l.location)}</span>` : ""}<span>${icon("clock")}${ago(l.notified_at)}</span>
           ${l.is_auction ? `<span>⏱ ${esc(endsIn(l.auction_end))}</span>` : ""}</div>
