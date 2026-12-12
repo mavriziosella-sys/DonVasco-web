@@ -491,6 +491,7 @@ const hiddenReason = l => { const w = watches.find(x => x.id === l.watch_id);
   if (l.feedback === "no") return "Rimosso da te";
   if (SHOP_SOURCES.includes(l.source)) return "Prezzo del nuovo da negozio (riferimento)";
   if (l.gone_at) return "Non più disponibile";
+  if (l.is_auction && l.auction_end && new Date(l.auction_end) < Date.now()) return "Asta chiusa";
   if (w && !stillValid(w, l.title)) return "Non passa più i filtri";
   // come sul PC (D67): con @oggetto, oltre il 90% sotto il prezzo tipico è un accessorio
   const d = dealInfo(l.market);
