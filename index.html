@@ -1152,7 +1152,8 @@ function renderBuild(b, updatedAt) {
         : c.consiglio && c.consiglio.potenziale ? `🔎 da verificare: ${esc(c.consiglio.potenziale.source)} · ${eur(c.consiglio.potenziale.pay)}`
         : c.consiglio && c.best ? `⚠️ nessun annuncio acquistabile · più basso ${esc(c.best.source)}` : c.best ? `${esc(c.best.source)} · ${esc(c.best.title || "")}` : "nessun prezzo negli ultimi 7 giorni";
       const lc = liveCompat(b, c), lcHtml = lc && lc.state !== "ok" ? `<span class="cmp ${lc.state}">${CMP_BADGE[lc.state][0]}: ${esc(lc.msgs[0] || "")}</span>` : "";
-      const mod = (c.consiglio || {}).modello_scelto && !r ? `🎯 ${esc(c.consiglio.modello_scelto.nome)}: in attesa di un'offerta` : "";
+      const mod = (c.consiglio || {}).comprato ? `✅ comprato: ${esc(c.consiglio.comprato.titolo)}`
+        : (c.consiglio || {}).modello_scelto && !r ? `🎯 ${esc(c.consiglio.modello_scelto.nome)}: in attesa di un'offerta` : "";
       return `<button class="card part" data-i="${i}" style="border:0;width:100%;text-align:left">
       <span class="ico ${ok ? "ok" : ""}">${icon(c.best ? (ok ? "check" : "chart") : "hourglass")}</span>
       <span class="txt"><b>${esc(shortName(c.nome))}</b><span>${mod || sub}</span>${lcHtml}</span>
@@ -1467,7 +1468,14 @@ function adviceHtml(c) {
   const k = c.consiglio; if (!k) return "";
   const parts = [];
   const nModels = ((buildData && buildData.catalogo || {})[k.categoria] || []).length;
-  parts.push(`<div class="row2" style="margin-bottom:12px"><button class="btn" type="button" id="pcmp">⚖️ Confronta (${(k.confronto || []).length})</button>${nModels ? `<button class="btn" type="button" id="pmod">🎯 Modello preciso</button>` : ""}</div>`);
+  if (k.comprato) {
+    parts.push(`<div class="card hint">✅ <b>Già comprato</b>: ${esc(k.comprato.titolo)} a <b>${eur(k.comprato.prezzo)}</b>.
+      DonVasco non lo cerca più e adatta gli altri pezzi alle sue misure.
+      <button class="btn block" type="button" id="pnotbought" style="margin-top:10px">Annulla: non l'ho comprato</button></div>`);
+    return parts.join("");
+  }
+  parts.push(`<div class="row2" style="margin-bottom:12px"><button class="btn" type="button" id="pcmp">⚖️ Confronta (${(k.confronto || []).length})</button>${nModels ? `<button class="btn" type="button" id="pmod">🎯 Modello preciso</button>` : ""}</div>
+    <button class="btn block" type="button" id="pbought" style="margin-bottom:12px">✅ L'ho comprato</button>`);
   const live = buildData ? liveCompat(buildData, c) : null;
   if (live && live.state !== "ok") parts.push(`<div class="card hint ${live.state === "no" ? "warn" : ""}">${CMP_BADGE[live.state][0]} con gli altri pezzi scelti: ${esc(live.msgs.join(" · "))}${live.state === "no" ? ". Al prossimo giro DonVasco cambia i pezzi che non hai scelto tu per farli stare insieme; quelli scelti da te restano." : ""}</div>`);
   if (live && live.state === "no") {   /* modelli del catalogo che stanno con gli altri pezzi scelti: da fissare con un tocco */
@@ -1515,6 +1523,8 @@ function partSheet(c) {
     ${c.watch_id ? `<div class="row2" style="margin-top:12px"><a class="btn" href="#annunci/${c.watch_id}">Annunci</a><a class="btn" href="#mercato/${c.watch_id}">Prezzi</a></div>` : ""}
     <button class="btn block" type="button" id="cancel" style="margin-top:12px">Chiudi</button>`);
   if ($("#pcmp")) $("#pcmp").onclick = () => partCompareSheet(c);
+  if ($("#pbought")) $("#pbought").onclick = () => boughtSheet(c);
+  if ($("#pnotbought")) $("#pnotbought").onclick = () => notBought(c);
   if ($("#pmod")) $("#pmod").onclick = () => modelSheet(c);
   $("#cancel").onclick = closeSheet;
   const drop = $("#drop");
@@ -1610,6 +1620,58 @@ function localTotals(b) {
   t.potenziale_completo = pots.every(p => p != null);
   t.potenziale = Math.round(pots.reduce((s, p) => s + (p || 0), 0) * 100) / 100;
   t.da_verificare = b.componenti.filter(c => (c.consiglio || {}).potenziale || !(c.consiglio || {}).consigliato).map(c => c.nome);
+}
+/* ---------- "L'ho comprato" (D89): il pezzo entra nella build con il prezzo pagato ---------- */
+async function boughtSheet(c) {
+  curPart = c;
+  const k = c.consiglio || {}, cat = k.categoria, models = (buildData.catalogo || {})[cat] || [];
+  const r = recOf(c);
+  openSheet(`<h2>L'ho comprato · ${esc(shortName(c.nome))}</h2>
+    <p class="note" style="margin:0 0 10px">Scegli l'annuncio da cui l'hai comprato (ci sono anche quelli già venduti) oppure scrivilo tu.</p>
+    <div id="blist">${skeleton(1)}</div>
+    <label class="field">Cosa hai comprato<input id="bt" type="text" value="${esc(r ? r.title : "")}" autocomplete="off"></label>
+    <label class="field">Prezzo pagato (€), spedizione compresa<input id="bp" type="number" inputmode="decimal" step="0.01" min="0" value="${r ? r.pay : ""}"></label>
+    ${models.length ? `<label class="field">Modello (per la compatibilità)<select class="select" id="bm" style="width:100%;margin-top:6px"><option value="">Riconoscilo dal nome</option>${models.map(m => `<option value="${esc(m.id)}" ${r && r.model_id === m.id ? "selected" : ""}>${esc(m.nome)}</option>`).join("")}</select></label>` : ""}
+    <input id="bu" type="hidden" value="${esc(r ? r.url || "" : "")}">
+    <button class="btn primary block" type="button" id="bsave">${icon("check")} Segna come comprato</button>
+    <button class="btn block" type="button" id="bback" style="margin-top:8px">Indietro</button>`);
+  $("#bback").onclick = () => partSheet(c);
+  $("#bsave").onclick = () => saveBought(c);
+  const { data } = await sb.from("listings").select("key,title,price,url,source,gone_at,notified_at").eq("watch_id", c.watch_id)
+    .order("notified_at", { ascending: false }).limit(15);
+  const conf = (k.confronto || []).slice(0, 5).map(x => ({ title: x.title, price: x.pay, url: x.url, source: x.source, model_id: x.model_id }));
+  const seen = new Set(), all = [...(data || []), ...conf].filter(x => { const id = x.url || x.title; if (seen.has(id)) return false; seen.add(id); return true; });
+  $("#blist").innerHTML = all.length ? `<div class="card mlist" style="margin-bottom:12px">${all.map((x, i) => `<a href="#" data-bi="${i}">
+      <span class="t">${esc(x.title || "")}<small>${esc(x.source || "")}${x.gone_at ? " · venduto" : ""}${x.notified_at ? " · " + ago(x.notified_at) : ""}</small></span>
+      <span class="price">${eur(x.price)}</span></a>`).join("")}</div>` : "";
+  $("#blist").onclick = e => { const a = e.target.closest("[data-bi]"); if (!a) return; e.preventDefault();
+    const x = all[+a.dataset.bi]; $("#bt").value = x.title || ""; $("#bp").value = x.price ?? ""; $("#bu").value = x.url || "";
+    if ($("#bm")) $("#bm").value = x.model_id && models.some(m => m.id === x.model_id) ? x.model_id : "";
+    $("#bp").focus(); };
+}
+async function saveBought(c) {
+  const titolo = $("#bt").value.trim(), prezzo = parseFloat(String($("#bp").value).replace(",", "."));
+  if (!titolo || !(prezzo >= 0)) return toast("Scrivi cosa hai comprato e quanto l'hai pagato", true);
+  const modello = $("#bm") ? $("#bm").value || null : null, url = $("#bu").value || "";
+  const err = await saveChoice(c.nome, "comprato:" + JSON.stringify({ titolo, prezzo, modello, url }));
+  if (err) return toast("Non salvato: " + err.message, true);
+  const k = c.consiglio, m = modello && ((buildData.catalogo || {})[k.categoria] || []).find(x => x.id === modello);
+  k.automatico = k.scelta ? k.automatico : k.consigliato; k.scelta = true; k.in_attesa = true;
+  k.comprato = { titolo, prezzo, modello, url };
+  k.consigliato = { key: "comprato", title: titolo, source: "comprato", url, price: prezzo, pay: prezzo, effective: prezzo,
+    comprato: true, scelto: true, stato: "tuo", model_id: modello, compat: m ? m.compat || {} : (k.consigliato || {}).compat || {} };
+  delete k.modello_scelto; delete k.attesa_modello; delete k.compatibilita; delete k.influenza;
+  c.best = { price: prezzo, source: "comprato", title: titolo, url };
+  localTotals(buildData); renderBuild(buildData, buildUpdated); closeSheet();
+  toast("Segnato come comprato: gli altri pezzi si adattano al prossimo giro");
+}
+async function notBought(c) {
+  const err = await saveChoice(c.nome, null);
+  if (err) return toast("Non salvato: " + err.message, true);
+  const k = c.consiglio;
+  k.consigliato = k.automatico || null; delete k.comprato; delete k.scelta; delete k.automatico;
+  localTotals(buildData); renderBuild(buildData, buildUpdated); partSheet(c);
+  toast("Tolto: DonVasco torna a cercarlo dal prossimo giro");
 }
 async function saveChoice(nome, key) {
   const { data, error: e1 } = await sb.from("build_settings").select("scelte").eq("id", 1).maybeSingle();
