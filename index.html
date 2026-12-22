@@ -1263,7 +1263,7 @@ async function askText(l, w) {
       `- questo annuncio: ${diff > 0 ? "+" : ""}${diff}% rispetto al tipico; costa meno di questo il ${Math.round(100 * below / vals.length)}% degli annunci`,
       ...(Number(l.price) <= med * 0.7 ? ["- attenzione: è oltre il 30% sotto il prezzo tipico (possibile truffa o oggetto diverso da quello cercato)"] : [])].join("\n");
   } else mk = `Dati di mercato: troppo pochi annunci${model}, ${cond}, negli ultimi 30 giorni (${vals.length}) per un prezzo tipico affidabile.`;
-  return askText.base(l, w) + "\n\n" + mk + "\n\nRispondi in modo pratico: 1) è un buon affare? 2) segnali di truffa o rischi; 3) cosa chiedere al venditore prima di comprare; 4) che prezzo proporre.";
+  return askText.base(l, w) + "\n\n" + mk + "\n\nRispondi in modo pratico: 1) è un buon affare? 2) segnali di truffa o rischi; 3) cosa chiedere al venditore prima di comprare (non lo scontrino o la fattura: tra privati quasi nessuno ce l'ha); 4) che prezzo proporre.";
 }
 askText.base = (l, w) => ["Mi aiuti a valutare questo annuncio di usato?", "",
   `Annuncio: ${l.title}`,
