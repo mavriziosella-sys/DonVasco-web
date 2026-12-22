@@ -1813,9 +1813,35 @@ async function pageCerca() {
       <button class="btn primary" type="submit">Cerca</button></form>
     <div id="ph-box" class="trbox" aria-live="polite"></div>
     <div class="chips" style="margin-top:12px"><button class="chip" type="button" id="multi" aria-pressed="${multiLang()}">🌍 Anche in altre lingue</button></div>
+    <div id="sites"></div>
     <div class="chips" style="margin-top:12px" id="rec">${recent().map(q => `<button class="chip" type="button">${esc(q)}</button>`).join("")}</div>
-    <p class="note">Prezzo: 40-100, max 100 o 100€. Escludi con -parola. Solo certi siti: su:hwupgrade. Prezzo del nuovo: tocca ${icon("tag")} su un annuncio. La ricerca la esegue il PC di casa.</p>
+    <p class="note">Prezzo: 40-100, max 100 o 100€. Escludi con -parola. Prezzo del nuovo: tocca ${icon("tag")} su un annuncio. La ricerca la esegue il PC di casa.</p>
     <div class="feed" id="sr"></div>`;
+  // siti in cui cercare (D94): di default quelli dell'usato; i negozi passano da Apify e costano ~1 cent a ricerca
+  let sites = [];
+  const siteKey = "dv-siti";
+  const savedSites = () => { try { return JSON.parse(localStorage.getItem(siteKey) || "null"); } catch { return null; } };
+  const chosenSites = () => [...document.querySelectorAll("#sites .chip[aria-pressed=true]")].map(c => c.dataset.s);
+  sb.from("status").select("sources").eq("id", 1).maybeSingle().then(({ data }) => {
+    sites = ((data && data.sources) || {})._cerca || [];
+    if (!sites.length) return;
+    const saved = savedSites();
+    const on = x => saved ? saved.includes(x.n) : x.def;
+    const NAMES = { ebay: "eBay", hwupgrade: "HWupgrade", "amazon-usato": "Amazon Seconda Mano", aliexpress: "AliExpress" };
+    const nice = n => NAMES[n] || n.charAt(0).toUpperCase() + n.slice(1);
+    const group = (title, list) => list.length ? `<p class="note" style="margin:12px 0 6px">${title}</p><div class="chips" style="flex-wrap:wrap">${list.map(x =>
+      `<button class="chip" type="button" data-s="${esc(x.n)}" aria-pressed="${on(x)}">${esc(nice(x.n))}</button>`).join("")}</div>` : "";
+    $("#sites").innerHTML = group("Usato", sites.filter(x => !x.paid)) + group("Negozi · circa 1 cent a ricerca", sites.filter(x => x.paid));
+    $("#sites").onclick = e => { const c = e.target.closest(".chip"); if (!c) return;
+      c.setAttribute("aria-pressed", String(c.getAttribute("aria-pressed") !== "true"));
+      try { localStorage.setItem(siteKey, JSON.stringify(chosenSites())); } catch {} };
+  });
+  const siteSuffix = q => {
+    if (!sites.length || /(^|\s)su:/i.test(q)) return "";
+    const ch = chosenSites(), def = sites.filter(x => x.def).map(x => x.n);
+    if (ch.length === def.length && ch.every(x => def.includes(x))) return "";   // scelta di default: niente su:
+    return ch.length ? " su:" + ch.join(",") : "";
+  };
   $("#cam").onclick = () => photoSearch($("#ph-box"), t => { $("#ph-box").innerHTML = ""; $("#sq").value = t; $("#sf").requestSubmit(); });
   $("#multi").onclick = e => { const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
     e.currentTarget.setAttribute("aria-pressed", String(on)); try { localStorage.setItem("dv-multi", on ? "1" : ""); } catch {} };
@@ -1824,7 +1850,10 @@ async function pageCerca() {
     ev.preventDefault(); const query = $("#sq").value.trim(); addRecent(query);
     const out = $("#sr"); out.innerHTML = skeleton(2);
     const multi = $("#multi").getAttribute("aria-pressed") === "true";
-    const { data, error } = await sb.from("search_requests").insert({ query: multi ? "/lingue " + query : query }).select().single();
+    if (sites.length && !chosenSites().length && !/(^|\s)su:/i.test(query)) {
+      out.innerHTML = `<div class="err-box">Scegli almeno un sito in cui cercare.</div>`; return; }
+    const full = query + siteSuffix(query);
+    const { data, error } = await sb.from("search_requests").insert({ query: multi ? "/lingue " + full : full }).select().single();
     if (error) { out.innerHTML = `<div class="err-box">Richiesta non inviata: ${esc(error.message)}</div>`; return; }
     const started = Date.now();
     while (Date.now() - started < 150000) {
