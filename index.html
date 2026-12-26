@@ -241,6 +241,17 @@ nav.tabbar .brand { display: none; }
 .part .val span { font-size: 12px; color: var(--muted); font-weight: 600; }
 
 /* ---------------- cerca / stato ---------------- */
+.spin { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid color-mix(in srgb, currentColor 30%, transparent); border-top-color: currentColor; display: inline-block; flex: none; animation: spin .8s linear infinite; }
+.spin.big { width: 28px; height: 28px; color: var(--primary); }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 3s; } }
+.btn:disabled { opacity: .75; cursor: progress; }
+.s-filt { margin-top: 10px; font-size: 14px; }
+.s-prog { display: flex; gap: 14px; align-items: center; padding: 16px; margin: 14px 0; }
+.s-head { margin: 18px 0 10px; font-size: 17px; outline: none; }
+.s-watch { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 16px; margin: 12px 0; font-size: 14px; }
+.s-watch .btn { white-space: nowrap; flex: none; }
+#s-more { margin: 16px 0; }
 .searchbox { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 16px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); color: var(--muted); }
 .searchbox input { flex: 1; border: 0; background: transparent; padding: 10px 0; font-size: 17px; outline: none; min-width: 0; color: var(--text); }
 .statusrow { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
@@ -433,7 +444,7 @@ const newInfo = market => { const m = String(market || "").split("\n").find(x =>
 /* commissione per l'acquirente (come market.py sul PC): Vinted 5% + 0,70 € */
 const buyerTotal = l => l.source === "vinted" ? Math.round((Number(l.price) * 1.05 + 0.7) * 100) / 100 : Number(l.price);
 /* ricontrolla un titolo con le regole ATTUALI dell'avviso (versione semplificata di quelle del PC) */
-const norm = t => String(t || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9€ ]/g, " ").replace(/\s+/g, " ").trim().replace(/\b(\d+) (tb|gb|mb|w|hz|mhz|mm)\b/g, "$1$2");
+const norm = t => String(t || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9€ ]/g, " ").replace(/\s+/g, " ").trim().replace(/\bplay station/g, "playstation").replace(/\b(\d+) (tb|gb|mb|w|hz|mhz|mm)\b/g, "$1$2");
 const hasWord = (t, w) => new RegExp(`(^|[^a-z0-9])${norm(w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z0-9]|$)`).test(t);
 /* regola @oggetto (come filters.py): il nome dell'oggetto viene per primo, niente accessorio subito dopo */
 const LEAD_OK = new Set("apple bellissima cedo cellulare consola console consolle difettosa guasta guasto iphone konsole la mia nuova nuovo occasione offerta originale ottima ottimo perfetta perfetto play playstation rotta rotto smartphone sony telefonia telefono una urgente usata usato vendesi vendita vendo".split(" "));
@@ -824,7 +835,8 @@ function editWatch(w, pre) {
         <input type="text" name="require_any" value="${esc((v.require_any || []).join(", "))}"></label>
       <button class="btn block" type="button" id="tr-btn">🌍 Aggiungi le altre lingue</button>
       <div id="tr-box" class="trbox hidden" aria-live="polite"></div>
-      <label class="field">Scarta se il titolo contiene <input type="text" name="exclude" value="${esc((v.exclude || []).join(", "))}" placeholder="es. scatola, cover, rotto"></label>
+      <label class="field">Scarta se il titolo contiene <input type="text" name="exclude" value="${esc((v.exclude || []).filter(x => x.toLowerCase() !== "@pertinente").join(", "))}" placeholder="es. scatola, cover, rotto"></label>
+      <label class="toggle-row"><span>Solo l'oggetto che cerco<small style="display:block;color:var(--muted);font-weight:500">Niente cover, accessori e annunci che parlano d'altro</small></span> <span class="switch"><input type="checkbox" name="strict" ${!w || (v.exclude || []).some(x => x.toLowerCase() === "@pertinente") ? "checked" : ""}><span></span></span></label>
       <label class="toggle-row">Solo oggetti funzionanti <span class="switch"><input type="checkbox" name="exclude_broken" ${v.exclude_broken ? "checked" : ""}><span></span></span></label>
       <label class="toggle-row">Scarta chi compra ("cerco", "compro") <span class="switch"><input type="checkbox" name="exclude_buyers" ${v.exclude_buyers ? "checked" : ""}><span></span></span></label>
       <label class="toggle-row">Attivo <span class="switch"><input type="checkbox" name="active" ${v.active ? "checked" : ""}><span></span></span></label>
@@ -848,7 +860,8 @@ function editWatch(w, pre) {
   $("#wf").onsubmit = async ev => {
     ev.preventDefault(); const f = new FormData(ev.target);
     const row = { name: f.get("name").trim(), queries: list(f.get("queries")), price_min: Number(f.get("price_min") || 0),
-      price_max: Number(f.get("price_max") || 999999), require_any: list(f.get("require_any")), exclude: list(f.get("exclude")),
+      price_max: Number(f.get("price_max") || 999999), require_any: list(f.get("require_any")), 
+      exclude: [...list(f.get("exclude")).filter(x => x.toLowerCase() !== "@pertinente"), ...(f.has("strict") ? ["@pertinente"] : [])],
       exclude_broken: f.has("exclude_broken"), exclude_buyers: f.has("exclude_buyers"), active: f.has("active") };
     if (row.price_min > row.price_max) [row.price_min, row.price_max] = [row.price_max, row.price_min];
     const { error } = w ? await sb.from("watches").update(row).eq("id", w.id)
@@ -1829,30 +1842,34 @@ const addRecent = q => { try { localStorage.setItem(recentKey, JSON.stringify([q
 const multiLang = () => { try { return localStorage.getItem("dv-multi") === "1"; } catch { return false; } };
 async function pageCerca() {
   view.innerHTML = topbar("Cerca", "Su tutti i siti, adesso") +
-    `<form id="sf" class="searchbox">${icon("search")}<input type="search" id="sq" placeholder="es. rx 9070 xt -mining" aria-label="Cosa cercare" required enterkeyhint="search">
-      <button class="btn fb" type="button" id="cam" aria-label="Cerca da una foto" title="Cerca da una foto">📷</button>
-      <button class="btn primary" type="submit">Cerca</button></form>
+    `<form id="sf"><div class="searchbox">${icon("search")}<input type="search" id="sq" placeholder="es. playstation portal" aria-label="Cosa cercare" required enterkeyhint="search">
+      <button class="btn fb" type="button" id="cam" aria-label="Cerca da una foto" title="Cerca da una foto">📷</button></div>
+      <button class="btn primary block" type="submit" id="go" style="margin-top:10px">Cerca</button></form>
     <div id="ph-box" class="trbox" aria-live="polite"></div>
-    <div class="row2" style="margin-top:12px">
-      <label class="field">Prezzo da € <input type="number" id="pmin" min="0" step="1" inputmode="numeric" placeholder="qualsiasi"></label>
-      <label class="field">a € <input type="number" id="pmax" min="0" step="1" inputmode="numeric" placeholder="qualsiasi"></label></div>
-    <div class="chips" style="margin-top:12px"><button class="chip" type="button" id="multi" aria-pressed="${multiLang()}">🌍 Anche in altre lingue</button></div>
-    <div id="sites"></div>
-    <div class="chips" style="margin-top:12px" id="rec">${recent().map(q => `<button class="chip" type="button">${esc(q)}</button>`).join("")}</div>
-    <p class="note">Escludi una parola con -parola. Prezzo del nuovo: tocca ${icon("tag")} su un annuncio. La ricerca la esegue il PC di casa.</p>
-    <div class="feed" id="sr"></div>`;
+    <button class="btn block s-filt hidden" type="button" id="filt" aria-expanded="false" aria-controls="filters"></button>
+    <div id="filters">
+      <div class="row2" style="margin-top:14px">
+        <label class="field">Prezzo da € <input type="number" id="pmin" min="0" step="1" inputmode="numeric" placeholder="qualsiasi"></label>
+        <label class="field">a € <input type="number" id="pmax" min="0" step="1" inputmode="numeric" placeholder="qualsiasi"></label></div>
+      <div id="sites"></div>
+      <div class="chips" style="margin-top:12px"><button class="chip" type="button" id="multi" aria-pressed="${multiLang()}">🌍 Anche in altre lingue</button></div>
+      ${recent().length ? `<p class="note" style="margin:8px 0 6px">Ricerche recenti</p>` : ""}
+      <div class="chips" id="rec">${recent().map(q => `<button class="chip" type="button">${esc(q)}</button>`).join("")}</div>
+    </div>
+    <div id="sr" aria-live="polite"></div>`;
+  const NAMES = { ebay: "eBay", hwupgrade: "HWupgrade", "amazon-usato": "Amazon Seconda Mano", aliexpress: "AliExpress" };
+  const nice = n => NAMES[n] || n.charAt(0).toUpperCase() + n.slice(1);
+  const out = $("#sr"), go = $("#go"), filt = $("#filt"), panel = $("#filters");
   // siti in cui cercare (D94): di default quelli dell'usato; i negozi passano da Apify e costano ~1 cent a ricerca
-  let sites = [];
+  let sites = [], busy = false;
   const siteKey = "dv-siti";
   const savedSites = () => { try { return JSON.parse(localStorage.getItem(siteKey) || "null"); } catch { return null; } };
   const chosenSites = () => [...document.querySelectorAll("#sites .chip[aria-pressed=true]")].map(c => c.dataset.s);
   sb.from("status").select("sources").eq("id", 1).maybeSingle().then(({ data }) => {
     sites = ((data && data.sources) || {})._cerca || [];
-    if (!sites.length) return;
+    if (!sites.length || !$("#sites")) return;
     const saved = savedSites();
     const on = x => saved ? saved.includes(x.n) : x.def;
-    const NAMES = { ebay: "eBay", hwupgrade: "HWupgrade", "amazon-usato": "Amazon Seconda Mano", aliexpress: "AliExpress" };
-    const nice = n => NAMES[n] || n.charAt(0).toUpperCase() + n.slice(1);
     const group = (title, list) => list.length ? `<p class="note" style="margin:12px 0 6px">${title}</p><div class="chips" style="flex-wrap:wrap">${list.map(x =>
       `<button class="chip" type="button" data-s="${esc(x.n)}" data-def="${x.def ? 1 : 0}" aria-pressed="${on(x)}">${esc(nice(x.n))}</button>`).join("")}</div>` : "";
     $("#sites").innerHTML = group("Usato", sites.filter(x => !x.paid)) + group("Negozi · circa 1 cent a ricerca", sites.filter(x => x.paid));
@@ -1866,49 +1883,89 @@ async function pageCerca() {
     if (ch.length === def.length && ch.every(x => def.includes(x))) return "";   // scelta di default: niente su:
     return ch.length ? " su:" + ch.join(",") : "";
   };
+  // filtri: aperti prima di cercare, poi chiusi in una riga così i risultati stanno subito sotto il pulsante (D100)
+  const showFilters = open => {
+    panel.hidden = !open; filt.setAttribute("aria-expanded", String(open)); filt.classList.remove("hidden");
+    const lo = $("#pmin").value, hi = $("#pmax").value, n = chosenSites().length;
+    const price = lo && hi ? `${lo}–${hi} €` : hi ? `fino a ${hi} €` : lo ? `da ${lo} €` : "ogni prezzo";
+    filt.textContent = open ? "Chiudi filtri" : `Filtri: ${price}${n ? ` · ${n} ${n === 1 ? "sito" : "siti"}` : ""}`;
+  };
+  filt.onclick = () => showFilters(panel.hidden);
+  const setBusy = on => { busy = on; go.disabled = on; go.setAttribute("aria-busy", String(on));
+    go.innerHTML = on ? `<span class="spin" aria-hidden="true"></span> Cerco…` : "Cerca"; };
+  const fail = msg => { out.innerHTML = `<div class="err-box" style="margin-top:14px">${msg}</div>`; };
   $("#cam").onclick = () => photoSearch($("#ph-box"), t => { $("#ph-box").innerHTML = ""; $("#sq").value = t; $("#sf").requestSubmit(); });
   $("#multi").onclick = e => { const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
     e.currentTarget.setAttribute("aria-pressed", String(on)); try { localStorage.setItem("dv-multi", on ? "1" : ""); } catch {} };
   $("#rec").onclick = e => { const c = e.target.closest(".chip"); if (!c) return; $("#sq").value = c.textContent; $("#sf").requestSubmit(); };
   $("#sf").onsubmit = async ev => {
-    ev.preventDefault(); const query = $("#sq").value.trim(); addRecent(query);
-    const out = $("#sr"); out.innerHTML = skeleton(2);
+    ev.preventDefault(); if (busy) return;
+    const query = $("#sq").value.trim(); if (!query) return;
     const multi = $("#multi").getAttribute("aria-pressed") === "true";
-    if (sites.length && !chosenSites().length && !/(^|\s)su:/i.test(query)) {
-      out.innerHTML = `<div class="err-box">Scegli almeno un sito in cui cercare.</div>`; return; }
+    if (sites.length && !chosenSites().length && !/(^|\s)su:/i.test(query)) return fail("Scegli almeno un sito in cui cercare.");
     // fascia di prezzo dalle due caselle (D98); se è già scritta nella ricerca vale quella scritta
     const lo = Math.max(0, parseFloat($("#pmin").value) || 0), hi = parseFloat($("#pmax").value) || 0;
-    if (hi && lo > hi) { out.innerHTML = `<div class="err-box">Il prezzo minimo è più alto del massimo.</div>`; return; }
+    if (hi && lo > hi) return fail("Il prezzo minimo è più alto del massimo.");
     const priceTyped = /\d+\s*-\s*\d+|\b(max|sotto|min|sopra)\s*\d|\d\s*(€|euro)\b/i.test(query);
     const price = priceTyped ? "" : hi ? ` ${lo}-${hi}` : lo ? ` ${lo}-100000` : "";
     const full = query + price + siteSuffix(query);
-    const { data, error } = await sb.from("search_requests").insert({ query: multi ? "/lingue " + full : full }).select().single();
-    if (error) { out.innerHTML = `<div class="err-box">Richiesta non inviata: ${esc(error.message)}</div>`; return; }
-    const started = Date.now();
-    while (Date.now() - started < 150000) {
-      await new Promise(r => setTimeout(r, 2500));
-      const { data: r } = await sb.from("search_requests").select("*").eq("id", data.id).single();
-      if (r.state === "error") { out.innerHTML = `<div class="err-box">Ricerca non riuscita: ${esc(r.error)}</div>`; return; }
-      if (r.state === "done") {
-        const items = r.results.items || [];
-        const toWatch = `<div class="card" style="grid-column:1/-1;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:14px 16px">
-            <span style="font-size:14px">${items.length ? "Non c'è al prezzo giusto?" : "Non c'è adesso?"} DonVasco può continuare a cercarlo per te.</span>
-            <button class="btn primary" type="button" id="to-watch" style="white-space:nowrap;flex:none">🔔 Crea un avviso</button></div>`;
-        out.innerHTML = toWatch + (items.length ? items.map(l => `<article class="card lcard">
-            <a class="photo" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${l.image ? `<img src="${esc(safeUrl(l.image))}" alt="" loading="lazy">` : `<span class="ph">${icon("img")}</span>`}
-            <span class="src">${esc(l.source)}</span><span class="pricetag price">${eur(l.price)}</span></a>
-            <div class="body"><div class="title">${esc(l.title)}</div>
-            <div class="meta">${l.location ? `<span>${icon("pin")}${esc(l.location)}</span>` : ""}</div>
-            <div class="actions"><a class="btn primary" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">Apri annuncio ${icon("ext")}</a></div></div></article>`).join("")
-          : `<div class="card empty" style="grid-column:1/-1"><div class="big">🔍</div><b>Nessun risultato</b>Niente passa i filtri in questo momento.</div>`)
-          + ((r.results.lingue || []).length ? `<p class="note" style="grid-column:1/-1">🌍 Su Vinted ed eBay cercato anche come: ${esc(r.results.lingue.map(x => `${x.text} (${x.lang.toUpperCase()})`).join(", "))}</p>` : "")
-          + ((r.results.errors || []).length ? `<p class="note" style="grid-column:1/-1">Non hanno risposto: ${esc(r.results.errors.join(", "))}</p>` : "");
-        $("#to-watch").onclick = () => editWatch(null, watchFromSearch(query, lo, hi, priceTyped));
-        return;
+    // da qui si vede subito che la ricerca è partita: pulsante, tastiera chiusa, scheda di avanzamento
+    addRecent(query); setBusy(true); $("#sq").blur(); showFilters(false);
+    const started = Date.now(); let on = chosenSites().map(nice), state = "invio";
+    const step = () => { const t = Math.round((Date.now() - started) / 1000);
+      const what = state === "running" ? `Sto cercando su ${esc(on.join(", ") || "tutti i siti")}` : t < 12 ? "Ricerca inviata al PC" : "Il PC sta finendo un altro lavoro, tra poco tocca a te";
+      const el = $("#s-step"); if (el) el.innerHTML = `${what} <span class="num">· ${t} s</span>`; };
+    out.innerHTML = `<div class="card s-prog"><span class="spin big" aria-hidden="true"></span><div><b>Cerco «${esc(query)}»</b><p class="note" id="s-step" style="margin:2px 0 0"></p></div></div>${skeleton(2)}`;
+    step(); const timer = setInterval(step, 1000);
+    try {
+      const { data, error } = await sb.from("search_requests").insert({ query: multi ? "/lingue " + full : full }).select().single();
+      if (error) return fail("Richiesta non inviata: " + esc(error.message));
+      while (Date.now() - started < 150000) {
+        await new Promise(r => setTimeout(r, 1500));
+        if (!document.body.contains(out)) return;      // sei passato a un'altra pagina
+        const { data: r } = await sb.from("search_requests").select("*").eq("id", data.id).single();
+        if (!r) continue;                              // rete assente per un attimo: riprovo
+        if (r.state === "error") return fail("Ricerca non riuscita: " + esc(r.error));
+        if (r.state === "running") { state = "running"; if (r.results && r.results.siti) on = r.results.siti.map(nice); step(); }
+        if (r.state === "done") return showResults(r.results || {}, query, () => editWatch(null, watchFromSearch(query, lo, hi, priceTyped)));
       }
-    }
-    out.innerHTML = `<div class="err-box">Il PC non ha risposto entro 2 minuti: controlla che DonVasco sia acceso (sezione Stato).</div>`;
+      fail("Il PC non ha risposto entro 2 minuti: controlla che DonVasco sia acceso (sezione Stato).");
+    } catch (e) { fail("Ricerca interrotta: controlla la connessione e riprova."); }
+    finally { clearInterval(timer); if (document.body.contains(go)) setBusy(false); }
   };
+  // risultati (D100): prima ciò che hai cercato; accessori, lotti e simili chiusi in fondo con il motivo
+  function showResults(res, query, toWatch) {
+    const items = res.items || [], others = res.altri || [];
+    let order = "best"; try { order = localStorage.getItem("dv-sort") || "best"; } catch {}
+    const card = l => `<article class="card lcard">
+        <a class="photo" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${l.image ? `<img src="${esc(safeUrl(l.image))}" alt="" loading="lazy">` : `<span class="ph">${icon("img")}</span>`}
+        <span class="src">${esc(nice(l.source))}</span><span class="pricetag price">${eur(l.price)}</span></a>
+        <div class="body"><div class="title">${esc(l.title)}</div>
+        <div class="meta">${l.perche ? `<span>${esc(l.perche)}</span>` : ""}${l.is_auction ? "<span>⏱ asta</span>" : ""}${l.location ? `<span>${icon("pin")}${esc(l.location)}</span>` : ""}</div>
+        <div class="actions"><a class="btn primary" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">Apri annuncio ${icon("ext")}</a></div></div></article>`;
+    const sorted = () => order === "price" ? [...items].sort((a, b) => a.price - b.price) : items;
+    const per = Object.entries(res.per_fonte || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${nice(k)} ${n}`).join(" · ");
+    out.innerHTML = `<div class="s-head" id="s-head" tabindex="-1"><div><b>${items.length ? `${items.length} ${items.length === 1 ? "annuncio" : "annunci"} per «${esc(query)}»` : `Nessun annuncio per «${esc(query)}»`}</b>
+        ${per ? `<p class="note" style="margin:2px 0 0">${esc(per)}</p>` : ""}</div></div>
+      ${items.length > 1 ? `<div class="seg" id="s-sort" role="group" aria-label="Ordina"><button type="button" data-o="best" aria-pressed="${order !== "price"}">Più pertinenti</button><button type="button" data-o="price" aria-pressed="${order === "price"}">Prezzo più basso</button></div>` : ""}
+      <div class="card s-watch"><span>${items.length ? "Prezzo non giusto?" : "Continuo a cercarlo io?"}</span>
+        <button class="btn primary" type="button" id="to-watch">🔔 Crea un avviso</button></div>
+      <div class="feed" id="s-list">${sorted().map(card).join("")}</div>
+      ${others.length ? `<button class="btn block" type="button" id="s-more" aria-expanded="false">Mostra ${others.length} tra accessori, lotti e simili</button><div class="feed" id="s-others" hidden></div>` : ""}
+      ${(res.lingue || []).length ? `<p class="note">🌍 Su Vinted ed eBay cercato anche come: ${esc(res.lingue.map(x => `${x.text} (${x.lang.toUpperCase()})`).join(", "))}</p>` : ""}
+      ${res.scartati ? `<p class="note">${res.scartati} ${res.scartati === 1 ? "annuncio scartato perché parla" : "annunci scartati perché parlano"} d'altro.</p>` : ""}
+      ${(res.errors || []).length ? `<p class="note">Non hanno risposto: ${esc(res.errors.map(nice).join(", "))}</p>` : ""}`;
+    $("#to-watch").onclick = toWatch;
+    if ($("#s-sort")) $("#s-sort").onclick = e => { const b = e.target.closest("button"); if (!b) return; order = b.dataset.o;
+      try { localStorage.setItem("dv-sort", order); } catch {}
+      document.querySelectorAll("#s-sort button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      $("#s-list").innerHTML = sorted().map(card).join(""); };
+    const more = $("#s-more");
+    if (more) { const box = $("#s-others"), toggle = () => { const open = box.hidden; if (open && !box.innerHTML) box.innerHTML = others.map(card).join("");
+        box.hidden = !open; more.setAttribute("aria-expanded", String(open));
+        more.textContent = open ? "Nascondi accessori, lotti e simili" : `Mostra ${others.length} tra accessori, lotti e simili`; };
+      more.onclick = toggle; if (!items.length) toggle(); }
+  }
   $("#sq").focus();
 }
 
