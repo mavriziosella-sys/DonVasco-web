@@ -1946,7 +1946,7 @@ async function pageCerca() {
     const sorted = () => order === "price" ? [...items].sort((a, b) => a.price - b.price) : items;
     const per = Object.entries(res.per_fonte || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${nice(k)} ${n}`).join(" · ");
     out.innerHTML = `<div class="s-head" id="s-head" tabindex="-1"><div><b>${items.length ? `${items.length} ${items.length === 1 ? "annuncio" : "annunci"} per «${esc(query)}»` : `Nessun annuncio per «${esc(query)}»`}</b>
-        ${per ? `<p class="note" style="margin:2px 0 0">${esc(per)}</p>` : ""}</div></div>
+        ${per ? `<p class="note" style="margin:2px 0 0">${esc(per)}</p>` : ""}${!res.per_fonte ? `<p class="note" style="margin:2px 0 0">⚠️ Il PC non è ancora aggiornato: i risultati possono essere imprecisi. Riprova tra qualche minuto.</p>` : ""}</div></div>
       ${items.length > 1 ? `<div class="seg" id="s-sort" role="group" aria-label="Ordina"><button type="button" data-o="best" aria-pressed="${order !== "price"}">Più pertinenti</button><button type="button" data-o="price" aria-pressed="${order === "price"}">Prezzo più basso</button></div>` : ""}
       <div class="card s-watch"><span>${items.length ? "Prezzo non giusto?" : "Continuo a cercarlo io?"}</span>
         <button class="btn primary" type="button" id="to-watch">🔔 Crea un avviso</button></div>
