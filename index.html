@@ -784,9 +784,29 @@ async function pageAvvisi(editId) {
     editWatch(watches.find(w => w.id === Number(a.dataset.edit))); };
   if (editId) editWatch(editId === "nuovo" ? null : watches.find(w => w.id === Number(editId)));
 }
+// Cerca → Avvisi (D99): la ricerca diventa un avviso già compilato (parole, prezzo, parole escluse, siti scelti)
+function watchFromSearch(query, lo, hi, priceTyped) {
+  let q = " " + query + " ", min = lo || 0, max = hi || "";
+  const exclude = [], sites = [];
+  q = q.replace(/\s-(\S+)/g, (_, w) => { exclude.push(w); return " "; });
+  q = q.replace(/\ssu:(\S+)/gi, (_, l) => { sites.push(...l.split(",").filter(Boolean)); return " "; });
+  if (priceTyped) {
+    let m;
+    if ((m = q.match(/(\d+)\s*-\s*(\d+)/))) { min = +m[1]; max = +m[2]; q = q.replace(m[0], " "); }
+    else if ((m = q.match(/\b(?:max|sotto)\s*(\d+)\s*(?:€|euro)?/i)) || (m = q.match(/(\d+)\s*(?:€|euro)\b/i))) {
+      max = +m[1]; q = q.replace(m[0], " "); }
+  }
+  q = q.replace(/\s+/g, " ").trim();
+  const chosen = [...document.querySelectorAll("#sites .chip[aria-pressed=true]")].map(c => c.dataset.s);
+  const defs = [...document.querySelectorAll("#sites .chip[data-def='1']")].map(c => c.dataset.s);
+  const isDefault = chosen.length === defs.length && chosen.every(x => defs.includes(x));
+  return { name: q.charAt(0).toUpperCase() + q.slice(1), queries: [q], price_min: min, price_max: max >= 100000 ? "" : max,
+    require_any: [], require_also: [], exclude, exclude_buyers: true, exclude_broken: false, active: true,
+    sources: sites.length ? sites : (chosen.length && !isDefault ? chosen : null) };
+}
 function closeSheet() { $("#sheet-root").innerHTML = ""; }
-function editWatch(w) {
-  const v = w || { name: "", queries: [], price_min: 0, price_max: 100, require_any: [], require_also: [], exclude: [],
+function editWatch(w, pre) {
+  const v = w || pre || { name: "", queries: [], price_min: 0, price_max: 100, require_any: [], require_also: [], exclude: [],
     exclude_buyers: true, exclude_broken: false, active: true };
   $("#sheet-root").innerHTML = `<div class="sheet-wrap" id="sw"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t">
     <div class="grabber"></div><h2 id="sh-t">${w ? "Modifica avviso" : "Nuovo avviso"}</h2>
@@ -798,7 +818,7 @@ function editWatch(w) {
       <div id="ph-form" class="trbox" aria-live="polite"></div>
       <div class="row2">
         <label class="field">Da € <input type="number" name="price_min" min="0" step="1" inputmode="numeric" value="${v.price_min}"></label>
-        <label class="field">A € <input type="number" name="price_max" min="0" step="1" inputmode="numeric" value="${Math.min(v.price_max, 999999)}"></label>
+        <label class="field">A € <input type="number" name="price_max" min="0" step="1" inputmode="numeric" value="${v.price_max === "" ? "" : Math.min(v.price_max, 999999)}" placeholder="nessun limite"></label>
       </div>
       <label class="field">Il titolo deve contenere una di queste <small>vuoto = nessun vincolo</small>
         <input type="text" name="require_any" value="${esc((v.require_any || []).join(", "))}"></label>
@@ -831,7 +851,8 @@ function editWatch(w) {
       price_max: Number(f.get("price_max") || 999999), require_any: list(f.get("require_any")), exclude: list(f.get("exclude")),
       exclude_broken: f.has("exclude_broken"), exclude_buyers: f.has("exclude_buyers"), active: f.has("active") };
     if (row.price_min > row.price_max) [row.price_min, row.price_max] = [row.price_max, row.price_min];
-    const { error } = w ? await sb.from("watches").update(row).eq("id", w.id) : await sb.from("watches").insert({ ...row, sources: ["tutte"] });
+    const { error } = w ? await sb.from("watches").update(row).eq("id", w.id)
+      : await sb.from("watches").insert({ ...row, sources: (pre && pre.sources) || ["tutte"] });
     if (error) return toast("Non salvato: " + error.message, true);
     closeSheet(); toast(w ? "Modifiche salvate: il PC le applica al prossimo giro" : "Avviso creato: DonVasco inizia a cercare al prossimo giro");
     location.hash === "#avvisi" ? pageAvvisi() : (location.hash = "avvisi");
@@ -1833,7 +1854,7 @@ async function pageCerca() {
     const NAMES = { ebay: "eBay", hwupgrade: "HWupgrade", "amazon-usato": "Amazon Seconda Mano", aliexpress: "AliExpress" };
     const nice = n => NAMES[n] || n.charAt(0).toUpperCase() + n.slice(1);
     const group = (title, list) => list.length ? `<p class="note" style="margin:12px 0 6px">${title}</p><div class="chips" style="flex-wrap:wrap">${list.map(x =>
-      `<button class="chip" type="button" data-s="${esc(x.n)}" aria-pressed="${on(x)}">${esc(nice(x.n))}</button>`).join("")}</div>` : "";
+      `<button class="chip" type="button" data-s="${esc(x.n)}" data-def="${x.def ? 1 : 0}" aria-pressed="${on(x)}">${esc(nice(x.n))}</button>`).join("")}</div>` : "";
     $("#sites").innerHTML = group("Usato", sites.filter(x => !x.paid)) + group("Negozi · circa 1 cent a ricerca", sites.filter(x => x.paid));
     $("#sites").onclick = e => { const c = e.target.closest(".chip"); if (!c) return;
       c.setAttribute("aria-pressed", String(c.getAttribute("aria-pressed") !== "true"));
@@ -1870,7 +1891,10 @@ async function pageCerca() {
       if (r.state === "error") { out.innerHTML = `<div class="err-box">Ricerca non riuscita: ${esc(r.error)}</div>`; return; }
       if (r.state === "done") {
         const items = r.results.items || [];
-        out.innerHTML = (items.length ? items.map(l => `<article class="card lcard">
+        const toWatch = `<div class="card" style="grid-column:1/-1;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:14px 16px">
+            <span style="font-size:14px">${items.length ? "Non c'è al prezzo giusto?" : "Non c'è adesso?"} DonVasco può continuare a cercarlo per te.</span>
+            <button class="btn primary" type="button" id="to-watch" style="white-space:nowrap;flex:none">🔔 Crea un avviso</button></div>`;
+        out.innerHTML = toWatch + (items.length ? items.map(l => `<article class="card lcard">
             <a class="photo" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${l.image ? `<img src="${esc(safeUrl(l.image))}" alt="" loading="lazy">` : `<span class="ph">${icon("img")}</span>`}
             <span class="src">${esc(l.source)}</span><span class="pricetag price">${eur(l.price)}</span></a>
             <div class="body"><div class="title">${esc(l.title)}</div>
@@ -1879,6 +1903,7 @@ async function pageCerca() {
           : `<div class="card empty" style="grid-column:1/-1"><div class="big">🔍</div><b>Nessun risultato</b>Niente passa i filtri in questo momento.</div>`)
           + ((r.results.lingue || []).length ? `<p class="note" style="grid-column:1/-1">🌍 Su Vinted ed eBay cercato anche come: ${esc(r.results.lingue.map(x => `${x.text} (${x.lang.toUpperCase()})`).join(", "))}</p>` : "")
           + ((r.results.errors || []).length ? `<p class="note" style="grid-column:1/-1">Non hanno risposto: ${esc(r.results.errors.join(", "))}</p>` : "");
+        $("#to-watch").onclick = () => editWatch(null, watchFromSearch(query, lo, hi, priceTyped));
         return;
       }
     }
