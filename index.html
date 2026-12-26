@@ -769,6 +769,7 @@ async function pageAste(filter) {
 }
 
 /* ---------------- Avvisi ---------------- */
+const priceRange = w => w.price_max >= 999999 ? (w.price_min > 0 ? `da ${eur(w.price_min)}` : "Ogni prezzo") : `${eur(w.price_min)} – ${eur(w.price_max)}`;
 async function pageAvvisi(editId) {
   const addBtn = `<button class="icon-btn primary" id="add" aria-label="Nuovo avviso">${icon("plus")}</button>`;
   view.innerHTML = topbar("Avvisi", "Cosa DonVasco cerca per te", addBtn) + skeleton(3);
@@ -777,7 +778,8 @@ async function pageAvvisi(editId) {
     (watches.length ? `<div class="wlist" id="ws">${watches.map(w => `<article class="card wcard ${w.active ? "" : "off"}">
       <div class="head"><span class="name">${esc(shortName(w.name))}</span>
         <label class="switch" aria-label="Avviso attivo: ${esc(w.name)}"><input type="checkbox" data-toggle="${w.id}" ${w.active ? "checked" : ""}><span></span></label></div>
-      <div class="range num">${eur(w.price_min)} – ${eur(w.price_max)}${w.exclude_broken ? " · solo funzionanti" : ""}</div>
+      <div class="range num">${priceRange(w)}${w.exclude_broken ? " · solo funzionanti" : ""}${(w.exclude || []).some(x => x.toLowerCase() === "@pertinente") ? " · solo l'oggetto" : ""}</div>
+      ${(w.sources || []).length && !w.sources.includes("tutte") ? `<div class="note" style="margin:2px 0 0">Su ${esc(w.sources.map(siteName).join(", "))}</div>` : ""}
       <div class="qs">${(w.queries || []).map(q => `<span>${esc(q)}</span>`).join("")}</div>
       <div class="links"><a href="#annunci/${w.id}">Annunci</a><a href="#mercato/${w.id}">Prezzi</a><a href="#" data-edit="${w.id}">Modifica</a></div>
     </article>`).join("")}</div>`
@@ -796,7 +798,7 @@ async function pageAvvisi(editId) {
   if (editId) editWatch(editId === "nuovo" ? null : watches.find(w => w.id === Number(editId)));
 }
 // Cerca → Avvisi (D99): la ricerca diventa un avviso già compilato (parole, prezzo, parole escluse, siti scelti)
-function watchFromSearch(query, lo, hi, priceTyped) {
+function watchFromSearch(query, lo, hi, priceTyped, langs) {
   let q = " " + query + " ", min = lo || 0, max = hi || "";
   const exclude = [], sites = [];
   q = q.replace(/\s-(\S+)/g, (_, w) => { exclude.push(w); return " "; });
@@ -809,12 +811,18 @@ function watchFromSearch(query, lo, hi, priceTyped) {
   }
   q = q.replace(/\s+/g, " ").trim();
   const chosen = [...document.querySelectorAll("#sites .chip[aria-pressed=true]")].map(c => c.dataset.s);
-  const defs = [...document.querySelectorAll("#sites .chip[data-def='1']")].map(c => c.dataset.s);
-  const isDefault = chosen.length === defs.length && chosen.every(x => defs.includes(x));
-  return { name: q.charAt(0).toUpperCase() + q.slice(1), queries: [q], price_min: min, price_max: max >= 100000 ? "" : max,
+  // le ricerche in altre lingue usate da Cerca (solo Vinted ed eBay), nel formato degli avvisi: "réducteur wc @fr"
+  const other = (langs || []).filter(x => x.text && x.lang).map(x => `${x.text.replace(/,/g, " ")} @${x.lang.toLowerCase()}`);
+  return { fromSearch: true, name: q.charAt(0).toUpperCase() + q.slice(1), queries: [q, ...other], price_min: min, price_max: max >= 100000 ? "" : max,
     require_any: [], require_also: [], exclude, exclude_buyers: true, exclude_broken: false, active: true,
-    sources: sites.length ? sites : (chosen.length && !isDefault ? chosen : null) };
+    sources: sites.length ? sites : (chosen.length ? chosen : null) };
 }
+const SITE_NAMES = { ebay: "eBay", hwupgrade: "HWupgrade", "amazon-usato": "Amazon Seconda Mano", aliexpress: "AliExpress" };
+const siteName = n => SITE_NAMES[n] || n.charAt(0).toUpperCase() + n.slice(1);
+const siteList = async () => { const { data } = await sb.from("status").select("sources").eq("id", 1).maybeSingle();
+  return ((data && data.sources) || {})._cerca || []; };
+/* sveglia il PC: un avviso nuovo o cambiato passa davanti agli altri invece di aspettare il prossimo giro (D104) */
+const wakePc = () => sb.from("search_requests").insert({ query: "/avviso" }).then(() => {}, () => {});
 function closeSheet() { $("#sheet-root").innerHTML = ""; }
 function editWatch(w, pre) {
   const v = w || pre || { name: "", queries: [], price_min: 0, price_max: 100, require_any: [], require_also: [], exclude: [],
@@ -822,6 +830,7 @@ function editWatch(w, pre) {
   $("#sheet-root").innerHTML = `<div class="sheet-wrap" id="sw"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t">
     <div class="grabber"></div><h2 id="sh-t">${w ? "Modifica avviso" : "Nuovo avviso"}</h2>
     <form class="form" id="wf">
+      ${v.fromSearch ? `<p class="note" style="margin:0">Ho ripreso le scelte di Cerca: parole, prezzo, siti${(v.queries || []).length > 1 ? ", lingue" : ""}${(v.exclude || []).length ? ", parole escluse" : ""}. Puoi cambiarle.</p>` : ""}
       <label class="field">Nome <input type="text" name="name" required value="${esc(v.name)}" placeholder="es. Monitor 27 QHD"></label>
       <label class="field">Cosa cercare <small>più ricerche separate da virgola</small>
         <input type="text" name="queries" required value="${esc((v.queries || []).join(", "))}" placeholder="es. rx 9070 xt, 9070xt"></label>
@@ -831,6 +840,7 @@ function editWatch(w, pre) {
         <label class="field">Da € <input type="number" name="price_min" min="0" step="1" inputmode="numeric" value="${v.price_min}"></label>
         <label class="field">A € <input type="number" name="price_max" min="0" step="1" inputmode="numeric" value="${v.price_max === "" ? "" : Math.min(v.price_max, 999999)}" placeholder="nessun limite"></label>
       </div>
+      <div id="w-sites"></div>
       <label class="field">Il titolo deve contenere una di queste <small>vuoto = nessun vincolo</small>
         <input type="text" name="require_any" value="${esc((v.require_any || []).join(", "))}"></label>
       <button class="btn block" type="button" id="tr-btn">🌍 Aggiungi le altre lingue</button>
@@ -848,7 +858,19 @@ function editWatch(w, pre) {
   $("#sw").onclick = e => { if (e.target.id === "sw") closeSheet(); };
   $("#cancel").onclick = closeSheet;
   document.addEventListener("keydown", function esck(e) { if (e.key === "Escape") { closeSheet(); document.removeEventListener("keydown", esck); } });
-  $("#wf input").focus();
+  if (!v.fromSearch) $("#wf input").focus();       // da Cerca è già tutto compilato: niente tastiera davanti
+  // siti dell'avviso (D104): se non li tocchi resta la scelta di prima, anche "tutti"
+  let touched = false;
+  const pre_sites = v.sources && v.sources.length ? v.sources : ["tutte"];
+  if (!/^Build · /.test(v.name)) siteList().then(all => {
+    const box = $("#w-sites"); if (!box || !all.length) return;
+    const on = x => pre_sites.includes(x.n) || (pre_sites.includes("tutte") && (x.def || (x.scope === "funzionanti" && v.exclude_broken)));
+    const group = (title, xs) => xs.length ? `<p class="note" style="margin:6px 0">${title}</p><div class="chips" style="flex-wrap:wrap;margin-bottom:0">${xs.map(x =>
+      `<button class="chip" type="button" data-s="${esc(x.n)}" aria-pressed="${on(x)}">${esc(siteName(x.n))}</button>`).join("")}</div>` : "";
+    box.innerHTML = group("Dove cercare · usato", all.filter(x => !x.paid)) + group("Negozi · usano il budget del mese", all.filter(x => x.paid));
+    box.onclick = e => { const c = e.target.closest(".chip"); if (!c) return; touched = true;
+      c.setAttribute("aria-pressed", String(c.getAttribute("aria-pressed") !== "true")); };
+  });
   $("#tr-btn").onclick = () => translateForm();
   $("#ph-btn").onclick = () => photoSearch($("#ph-form"), t => {
     const fm = $("#wf"), q = list(fm.elements.queries.value);
@@ -863,11 +885,14 @@ function editWatch(w, pre) {
       price_max: Number(f.get("price_max") || 999999), require_any: list(f.get("require_any")), 
       exclude: [...list(f.get("exclude")).filter(x => x.toLowerCase() !== "@pertinente"), ...(f.has("strict") ? ["@pertinente"] : [])],
       exclude_broken: f.has("exclude_broken"), exclude_buyers: f.has("exclude_buyers"), active: f.has("active") };
+    row.sources = touched ? [...document.querySelectorAll("#w-sites .chip[aria-pressed=true]")].map(c => c.dataset.s) : pre_sites;
+    if (!row.sources.length) return toast("Scegli almeno un sito in cui cercare", true);
     if (row.price_min > row.price_max) [row.price_min, row.price_max] = [row.price_max, row.price_min];
     const { error } = w ? await sb.from("watches").update(row).eq("id", w.id)
-      : await sb.from("watches").insert({ ...row, sources: (pre && pre.sources) || ["tutte"] });
+      : await sb.from("watches").insert(row);
     if (error) return toast("Non salvato: " + error.message, true);
-    closeSheet(); toast(w ? "Modifiche salvate: il PC le applica al prossimo giro" : "Avviso creato: DonVasco inizia a cercare al prossimo giro");
+    wakePc();
+    closeSheet(); toast(w ? "Modifiche salvate: il PC le applica al prossimo giro" : "Avviso creato: i primi annunci arrivano tra pochi minuti");
     location.hash === "#avvisi" ? pageAvvisi() : (location.hash = "avvisi");
   };
   if (w) $("#del").onclick = async () => {
@@ -1857,8 +1882,7 @@ async function pageCerca() {
       <div class="chips" id="rec">${recent().map(q => `<button class="chip" type="button">${esc(q)}</button>`).join("")}</div>
     </div>
     <div id="sr" aria-live="polite"></div>`;
-  const NAMES = { ebay: "eBay", hwupgrade: "HWupgrade", "amazon-usato": "Amazon Seconda Mano", aliexpress: "AliExpress" };
-  const nice = n => NAMES[n] || n.charAt(0).toUpperCase() + n.slice(1);
+  const nice = siteName;
   const out = $("#sr"), go = $("#go"), filt = $("#filt"), panel = $("#filters");
   // siti in cui cercare (D94): di default quelli dell'usato; i negozi passano da Apify e costano ~1 cent a ricerca
   let sites = [], busy = false;
@@ -1927,7 +1951,7 @@ async function pageCerca() {
         if (!r) continue;                              // rete assente per un attimo: riprovo
         if (r.state === "error") return fail("Ricerca non riuscita: " + esc(r.error));
         if (r.state === "running") { state = "running"; if (r.results && r.results.siti) on = r.results.siti.map(nice); step(); }
-        if (r.state === "done") return showResults(r.results || {}, query, () => editWatch(null, watchFromSearch(query, lo, hi, priceTyped)));
+        if (r.state === "done") return showResults(r.results || {}, query, () => editWatch(null, watchFromSearch(query, lo, hi, priceTyped, (r.results || {}).lingue)));
       }
       fail("Il PC non ha risposto entro 2 minuti: controlla che DonVasco sia acceso (sezione Stato).");
     } catch (e) { fail("Ricerca interrotta: controlla la connessione e riprova."); }
