@@ -1808,14 +1808,17 @@ const addRecent = q => { try { localStorage.setItem(recentKey, JSON.stringify([q
 const multiLang = () => { try { return localStorage.getItem("dv-multi") === "1"; } catch { return false; } };
 async function pageCerca() {
   view.innerHTML = topbar("Cerca", "Su tutti i siti, adesso") +
-    `<form id="sf" class="searchbox">${icon("search")}<input type="search" id="sq" placeholder="es. rx 9070 xt 500-850 -mining" aria-label="Cosa cercare" required enterkeyhint="search">
+    `<form id="sf" class="searchbox">${icon("search")}<input type="search" id="sq" placeholder="es. rx 9070 xt -mining" aria-label="Cosa cercare" required enterkeyhint="search">
       <button class="btn fb" type="button" id="cam" aria-label="Cerca da una foto" title="Cerca da una foto">📷</button>
       <button class="btn primary" type="submit">Cerca</button></form>
     <div id="ph-box" class="trbox" aria-live="polite"></div>
+    <div class="row2" style="margin-top:12px">
+      <label class="field">Prezzo da € <input type="number" id="pmin" min="0" step="1" inputmode="numeric" placeholder="qualsiasi"></label>
+      <label class="field">a € <input type="number" id="pmax" min="0" step="1" inputmode="numeric" placeholder="qualsiasi"></label></div>
     <div class="chips" style="margin-top:12px"><button class="chip" type="button" id="multi" aria-pressed="${multiLang()}">🌍 Anche in altre lingue</button></div>
     <div id="sites"></div>
     <div class="chips" style="margin-top:12px" id="rec">${recent().map(q => `<button class="chip" type="button">${esc(q)}</button>`).join("")}</div>
-    <p class="note">Prezzo: 40-100, max 100 o 100€. Escludi con -parola. Prezzo del nuovo: tocca ${icon("tag")} su un annuncio. La ricerca la esegue il PC di casa.</p>
+    <p class="note">Escludi una parola con -parola. Prezzo del nuovo: tocca ${icon("tag")} su un annuncio. La ricerca la esegue il PC di casa.</p>
     <div class="feed" id="sr"></div>`;
   // siti in cui cercare (D94): di default quelli dell'usato; i negozi passano da Apify e costano ~1 cent a ricerca
   let sites = [];
@@ -1852,7 +1855,12 @@ async function pageCerca() {
     const multi = $("#multi").getAttribute("aria-pressed") === "true";
     if (sites.length && !chosenSites().length && !/(^|\s)su:/i.test(query)) {
       out.innerHTML = `<div class="err-box">Scegli almeno un sito in cui cercare.</div>`; return; }
-    const full = query + siteSuffix(query);
+    // fascia di prezzo dalle due caselle (D98); se è già scritta nella ricerca vale quella scritta
+    const lo = Math.max(0, parseFloat($("#pmin").value) || 0), hi = parseFloat($("#pmax").value) || 0;
+    if (hi && lo > hi) { out.innerHTML = `<div class="err-box">Il prezzo minimo è più alto del massimo.</div>`; return; }
+    const priceTyped = /\d+\s*-\s*\d+|\b(max|sotto|min|sopra)\s*\d|\d\s*(€|euro)\b/i.test(query);
+    const price = priceTyped ? "" : hi ? ` ${lo}-${hi}` : lo ? ` ${lo}-100000` : "";
+    const full = query + price + siteSuffix(query);
     const { data, error } = await sb.from("search_requests").insert({ query: multi ? "/lingue " + full : full }).select().single();
     if (error) { out.innerHTML = `<div class="err-box">Richiesta non inviata: ${esc(error.message)}</div>`; return; }
     const started = Date.now();
