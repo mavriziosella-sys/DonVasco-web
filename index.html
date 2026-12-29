@@ -234,6 +234,10 @@ nav.tabbar .brand { display: none; }
 .part { padding: 14px 16px; display: flex; align-items: center; gap: 14px; color: var(--text); font: inherit; cursor: pointer; }
 .part .ico { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--card2); color: var(--muted); flex: none; }
 .part .ico.ok { background: color-mix(in srgb, var(--deal) 16%, transparent); color: var(--deal); }
+.part .ico.bought { background: var(--deal); color: #fff; border-radius: 50%; }
+.part.is-bought { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--deal) 45%, transparent), var(--shadow); }
+.part .txt .badge { display: inline-block; font-size: 12px; margin: 3px 0 2px; overflow: visible; }
+.part .txt .badge.deal { color: var(--deal); }
 .part .txt { flex: 1; min-width: 0; }
 .part .txt b { display: block; font-size: 15px; }
 .part .txt span { font-size: 12px; color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1150,6 +1154,14 @@ function usedVsNew(b) {
   const used = b.componenti.filter(c => { const r = recOf(c); return r && !SHOPS.includes(r.source); }).length;
   return { mix, nw, diff: nw - mix, used };
 }
+/* pezzo già comprato (D109): spunta verde piena e scritta, che non compaiono su nessun altro pezzo */
+const boughtPart = (c, got) => `<span class="ico bought">${icon("check")}</span>
+      <span class="txt"><b>${esc(shortName(c.nome))}</b><span class="badge deal">Comprato</span><span>${esc(got.titolo)}</span></span>
+      <span class="val"><span class="price">${eur(got.prezzo)}</span><span>pagato</span></span>`;
+function boughtSummary(comps) {
+  const got = comps.map(c => (c.consiglio || {}).comprato).filter(Boolean);
+  return got.length ? `${got.length} di ${comps.length} comprati · spesi ${eur(got.reduce((s, x) => s + Number(x.prezzo || 0), 0))}` : "";
+}
 function renderNewBuild(b) {
   const n = b.nuovo, t = n.totali, tot = buildTotal(t), ref = b.riferimento.prezzo, cmp = usedVsNew(b);
   const gear = `<button class="icon-btn" id="bset" aria-label="Impostazioni della build">${icon("gear")}</button>`;
@@ -1163,8 +1175,9 @@ function renderNewBuild(b) {
     </section>
     <div class="section-title">Pezzi nuovi <span class="note" style="font-weight:600">tocca per aprire l'offerta</span></div>
     <div class="parts">${n.componenti.map(c => { const k = c.consiglio || {}, r = k.consigliato;
+      if (k.comprato) return `<div class="card part is-bought">${boughtPart(c, k.comprato)}</div>`;
       const mod = k.modello_scelto ? `🎯 ${esc(k.modello_scelto.nome)} · ` : "";
-      const body = `<span class="ico ${r ? "ok" : ""}">${icon(r ? "check" : "hourglass")}</span>
+      const body = `<span class="ico">${icon(r ? "chart" : "hourglass")}</span>
         <span class="txt"><b>${esc(shortName(c.nome))}</b><span>${r ? `${mod}${esc(r.source)}${r.visto ? ` · letto ${ago(r.visto * 1000)}` : ""} · ${esc(r.title || "")}` : k.attesa_modello ? esc(k.attesa_modello) : "nessuna offerta nuova adatta negli ultimi giorni"}</span>
         ${k.compatibilita ? `<span class="cmp warn">⚠️ ${esc(k.compatibilita)}</span>` : ""}</span>
         <span class="val">${r ? `<span class="price">${eur(r.pay)}</span>` : `<span class="price" style="color:var(--muted)">–</span>`}</span>`;
@@ -1211,16 +1224,18 @@ function renderBuild(b, updatedAt) {
       ${uvn && uvn.diff > 0 ? `<p class="note">🆕 Tutto nuovo: ${eur(uvn.nw)}. Con l'usato risparmi <b>${eur(uvn.diff)}</b> (${uvn.used} ${uvn.used === 1 ? "pezzo usato" : "pezzi usati"}, senza garanzia di negozio).</p>` : ""}
       <p class="note">${okCount} pezzi su ${b.componenti.length} trovati entro il budget. Prezzi più bassi visti (anche da verificare): ${eur(t.best)}.${t.median ? ` Con i prezzi tipici sarebbe ${eur(t.median)}.` : ""}</p>
     </section>
-    <div class="section-title">Pezzi <span class="note" style="font-weight:600">tocca per dettagli e budget</span></div>
+    <div class="section-title">Pezzi <span class="note" style="font-weight:600">${boughtSummary(b.componenti) || "tocca per dettagli e budget"}</span></div>
     <div class="parts" id="parts">${b.componenti.map((c, i) => { const ok = c.best && c.best.price <= c.budget, r = recOf(c);
       const sub = r ? `${r.scelto ? "✋ " : ""}${c.consiglio.influenza ? "🔗 " : ""}${c.consiglio.compatibilita ? "⚠️ " : ""}👉 ${r.stato === "verificato" ? "" : `[${esc((STATO[r.stato] || [r.stato])[0])}] `}${esc(r.source)} · ${esc(r.title || "")}${r.key !== (c.best && c.best.key) ? ` · più basso ${eur(c.best.price)}` : ""}`
         : c.consiglio && c.consiglio.potenziale ? `🔎 da verificare: ${esc(c.consiglio.potenziale.source)} · ${eur(c.consiglio.potenziale.pay)}`
         : c.consiglio && c.best ? `⚠️ nessun annuncio acquistabile · più basso ${esc(c.best.source)}` : c.best ? `${esc(c.best.source)} · ${esc(c.best.title || "")}` : "nessun prezzo negli ultimi 7 giorni";
       const lc = liveCompat(b, c), lcHtml = lc && lc.state !== "ok" ? `<span class="cmp ${lc.state}">${CMP_BADGE[lc.state][0]}: ${esc(lc.msgs[0] || "")}</span>` : "";
-      const mod = (c.consiglio || {}).comprato ? `✅ comprato: ${esc(c.consiglio.comprato.titolo)}`
-        : (c.consiglio || {}).modello_scelto && !r ? `🎯 ${esc(c.consiglio.modello_scelto.nome)}: in attesa di un'offerta` : "";
+      const got = (c.consiglio || {}).comprato;
+      if (got) return `<button class="card part is-bought" data-i="${i}" style="border:0;width:100%;text-align:left">
+      ${boughtPart(c, got)}</button>`;
+      const mod = (c.consiglio || {}).modello_scelto && !r ? `🎯 ${esc(c.consiglio.modello_scelto.nome)}: in attesa di un'offerta` : "";
       return `<button class="card part" data-i="${i}" style="border:0;width:100%;text-align:left">
-      <span class="ico ${ok ? "ok" : ""}">${icon(c.best ? (ok ? "check" : "chart") : "hourglass")}</span>
+      <span class="ico">${icon(c.best ? "chart" : "hourglass")}</span>
       <span class="txt"><b>${esc(shortName(c.nome))}</b><span>${mod || sub}</span>${lcHtml}</span>
       <span class="val">${r ? `<span class="price">${eur(r.pay)}</span>` : c.best ? `<span class="price">${eur(c.best.price)}</span>` : `<span class="price" style="color:var(--muted)">–</span>`}<span>budget ${eur(c.budget)}</span></span>
     </button>`; }).join("")}</div>
@@ -1247,8 +1262,8 @@ function buildText(b, updated, opt) {
     const k = c.consiglio || {}, r = k.consigliato;
     L.push(`${i + 1}. ${shortName(c.nome)} — budget ${eur(c.budget)}`);
     if (r) {
-      L.push(line(r, r.scelto ? "   Scelto da me: " : "   Consigliato: "));
-      L.push(`   Link: ${r.url}`);
+      L.push(k.comprato ? `   Già comprato: ${r.title || ""} — ${eur(r.pay)}` : line(r, r.scelto ? "   Scelto da me: " : "   Consigliato: "));
+      if (r.url) L.push(`   Link: ${r.url}`);
       if (opt.why) L.push(`   Perché: ${r.why}`);
       if (opt.why && r.qualita != null) L.push(`   Qualità ${num(r.qualita)}/10${r.modello ? " (" + r.modello + ")" : ""} · rischio stimato ${eur(r.risk_eur)} · punteggio di convenienza ${eur(r.effective)}`);
     } else if (c.best) {
