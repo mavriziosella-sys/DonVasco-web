@@ -90,6 +90,7 @@ nav.tabbar .brand { display: none; }
 .badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; }
 .badge.deal { background: color-mix(in srgb, var(--deal) 16%, transparent); color: var(--deal); }
 .badge.warn { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
+.badge.risk { background: color-mix(in srgb, var(--bad) 16%, transparent); color: var(--bad); }
 .badge.plain { background: var(--card2); color: var(--muted); }
 .badge.bad { background: color-mix(in srgb, var(--bad) 14%, transparent); color: var(--bad); }
 .price { font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
@@ -424,6 +425,10 @@ const icon = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
 const eur = n => { if (n == null) return "–"; const v = Number(n);
   return v.toLocaleString("it-IT", Number.isInteger(v) ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €"; };
 const list = s => String(s || "").split(",").map(x => x.trim()).filter(Boolean);
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : "";
+/* quando il PC ha confermato che l'annuncio (o l'offerta del negozio) c'è ancora (D106) */
+const READ_SHOPS = ["amazon", "idealo", "trovaprezzi", "amazon-usato", "aliexpress"];
+const seenLine = x => !x.visto ? "" : `<span class="note">${READ_SHOPS.includes(x.source) ? "Prezzo letto" : "Confermato in vendita"} ${ago(x.visto * 1000)}</span>`;
 const ago = iso => { const m = Math.round((Date.now() - new Date(iso)) / 60000);
   if (m < 1) return "adesso"; if (m < 60) return `${m} min fa`; const h = Math.round(m / 60); if (h < 24) return `${h} h fa`;
   return new Date(iso).toLocaleDateString("it-IT", { day: "numeric", month: "short" }); };
@@ -662,6 +667,7 @@ async function pageAnnunci(filter) {
         ${(n => n ? `<div><span class="badge ${n.cls}">${esc(n.text)}</span></div>` : "")(newInfo(l.market))}
         ${/📌 Già in vendita/.test(l.market || "") ? `<div><span class="badge plain">📌 già in vendita alla creazione dell'avviso</span></div>` : ""}
         ${(m => m ? `<div><span class="badge deal">${esc(m)}</span></div>` : "")(String(l.market || "").split("\n").find(x => x.startsWith("📉")))}
+        ${(m => m ? `<div><span class="badge ${m.startsWith("🔴") ? "risk" : "warn"}">${esc(m.split(":")[0])}</span></div><p class="note seller-warn">${esc(cap(m.slice(m.indexOf(":") + 2)))}</p>` : "")(String(l.market || "").split("\n").find(x => /^(🔴 Rischio alto|🟠 Da verificare):/.test(x)))}
         ${String(l.market || "").split("\n").filter(x => /^(🔁|⚠️ Questo venditore|📸|🕵️|🔗)/.test(x)).map(x => `<p class="note seller-warn">${esc(x)}</p>`).join("")}
         <div class="meta"><span>${icon("radar")}${esc(watchName(l.watch_id))}</span>${l.location ? `<span>${icon("pin")}${esc(l.location)}</span>` : ""}<span>${icon("clock")}${ago(l.notified_at)}</span>
           ${l.is_auction ? `<span>⏱ ${esc(endsIn(l.auction_end))}</span>` : ""}</div>
@@ -1159,7 +1165,7 @@ function renderNewBuild(b) {
     <div class="parts">${n.componenti.map(c => { const k = c.consiglio || {}, r = k.consigliato;
       const mod = k.modello_scelto ? `🎯 ${esc(k.modello_scelto.nome)} · ` : "";
       const body = `<span class="ico ${r ? "ok" : ""}">${icon(r ? "check" : "hourglass")}</span>
-        <span class="txt"><b>${esc(shortName(c.nome))}</b><span>${r ? `${mod}${esc(r.source)} · ${esc(r.title || "")}` : k.attesa_modello ? esc(k.attesa_modello) : "nessuna offerta nuova adatta negli ultimi giorni"}</span>
+        <span class="txt"><b>${esc(shortName(c.nome))}</b><span>${r ? `${mod}${esc(r.source)}${r.visto ? ` · letto ${ago(r.visto * 1000)}` : ""} · ${esc(r.title || "")}` : k.attesa_modello ? esc(k.attesa_modello) : "nessuna offerta nuova adatta negli ultimi giorni"}</span>
         ${k.compatibilita ? `<span class="cmp warn">⚠️ ${esc(k.compatibilita)}</span>` : ""}</span>
         <span class="val">${r ? `<span class="price">${eur(r.pay)}</span>` : `<span class="price" style="color:var(--muted)">–</span>`}</span>`;
       return r ? `<a class="card part" href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">${body}</a>`
@@ -1219,7 +1225,7 @@ function renderBuild(b, updatedAt) {
       <span class="val">${r ? `<span class="price">${eur(r.pay)}</span>` : c.best ? `<span class="price">${eur(c.best.price)}</span>` : `<span class="price" style="color:var(--muted)">–</span>`}<span>budget ${eur(c.budget)}</span></span>
     </button>`; }).join("")}</div>
     <button class="btn block" type="button" id="bexp" style="margin-top:14px">${icon("share")} Esporta la build con i link</button>
-    <p class="note" style="margin-top:14px">Aggiornato ${ago(data.updated_at)}. I migliori prezzi possono riferirsi ad annunci già venduti.</p>`;
+    <p class="note" style="margin-top:14px">Aggiornato ${ago(data.updated_at)}. Gli annunci mostrati vengono ricontrollati ogni 2 ore, le offerte dei negozi a ogni lettura.</p>`;
   $("#bexp").onclick = () => exportSheet(b, data.updated_at);
   $("#parts").onclick = e => { const btn = e.target.closest("[data-i]"); if (btn) partSheet(b.componenti[Number(btn.dataset.i)]); };
   $("#bset").onclick = () => buildSettingsSheet(b);
@@ -1259,7 +1265,7 @@ function buildText(b, updated, opt) {
     });
     L.push("");
   });
-  L.push("Prezzi visti negli ultimi 7 giorni: alcuni annunci potrebbero essere già venduti. Qualità e rischio sono stime di DonVasco.");
+  L.push("Annunci ricontrollati da DonVasco ogni poche ore: verifica comunque il link. Qualità e rischio sono stime di DonVasco.");
   return L.join("\n");
 }
 function exportSheet(b, updated) {
@@ -1365,7 +1371,7 @@ function candCard(x, label, cls) {
   return `<div class="card cand ${cls}">
     <span class="note">${x.scelto ? "✋ Scelto da te" : label} · ${esc(x.source)} <span class="badge ${st[1]}">${esc(st[0])}</span></span>
     <a class="title" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.title || "")} ${icon("ext")}</a>
-    <div class="cline"><span class="price">${eur(x.pay)}</span></div>
+    <div class="cline"><span class="price">${eur(x.pay)}</span>${seenLine(x)}</div>
     <dl class="facts"><dt>Modello</dt><dd>${esc(x.modello || (x.identificato === false ? "non riconosciuto" : "configurazione dal titolo"))}${x.fonte ? ` <span class="note">(fonte: ${esc(x.fonte)})</span>` : ""}</dd>
       <dt>Qualità</dt><dd>${esc(q)}</dd>
       <dt>Offerta</dt><dd>${esc(x.offerta || x.channel || "")} · rischio stimato ~${eur(x.risk_eur)}</dd></dl>
