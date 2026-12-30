@@ -808,21 +808,14 @@ async function pageAvvisi(editId) {
   if (editId) editWatch(editId === "nuovo" ? null : watches.find(w => w.id === Number(editId)));
 }
 // Cerca → Avvisi (D99): la ricerca diventa un avviso già compilato (parole, prezzo, parole escluse, siti scelti)
-function watchFromSearch(query, lo, hi, priceTyped, langs) {
-  let q = " " + query + " ", min = lo || 0, max = hi || "";
-  const exclude = [], sites = [];
-  q = q.replace(/\s-(\S+)/g, (_, w) => { exclude.push(w); return " "; });
-  q = q.replace(/\ssu:(\S+)/gi, (_, l) => { sites.push(...l.split(",").filter(Boolean)); return " "; });
-  if (priceTyped) {
-    let m;
-    if ((m = q.match(/(\d+)\s*-\s*(\d+)/))) { min = +m[1]; max = +m[2]; q = q.replace(m[0], " "); }
-    else if ((m = q.match(/\b(?:max|sotto)\s*(\d+)\s*(?:€|euro)?/i)) || (m = q.match(/(\d+)\s*(?:€|euro)\b/i))) {
-      max = +m[1]; q = q.replace(m[0], " "); }
-  }
-  q = q.replace(/\s+/g, " ").trim();
+function watchFromSearch(query, lo, hi, res) {
+  // testo, prezzo ed esclusioni come li ha letti il PC (D112): una lettura sola, così l'avviso cerca la stessa cosa
+  const r = (res && res.letto) || { testo: query, escludi: [], min: lo || 0, max: hi || null, siti: [] };
+  const q = r.testo, min = r.min || 0, max = r.max || "", exclude = r.escludi || [], langs = (res && res.lingue) || [];
+  const sites = /(^|\s)su:/i.test(query) ? r.siti || [] : [];
   const chosen = [...document.querySelectorAll("#sites .chip[aria-pressed=true]")].map(c => c.dataset.s);
   // le ricerche in altre lingue usate da Cerca (solo Vinted ed eBay), nel formato degli avvisi: "réducteur wc @fr"
-  const other = (langs || []).filter(x => x.text && x.lang).map(x => `${x.text.replace(/,/g, " ")} @${x.lang.toLowerCase()}`);
+  const other = langs.filter(x => x.text && x.lang).map(x => `${x.text.replace(/,/g, " ")} @${x.lang.toLowerCase()}`);
   return { fromSearch: true, name: q.charAt(0).toUpperCase() + q.slice(1), queries: [q, ...other], price_min: min, price_max: max >= 100000 ? "" : max,
     require_any: [], require_also: [], exclude, exclude_buyers: true, exclude_broken: false, active: true,
     sources: sites.length ? sites : (chosen.length ? chosen : null) };
@@ -1948,11 +1941,10 @@ async function pageCerca() {
     const query = $("#sq").value.trim(); if (!query) return;
     const multi = $("#multi").getAttribute("aria-pressed") === "true";
     if (sites.length && !chosenSites().length && !/(^|\s)su:/i.test(query)) return fail("Scegli almeno un sito in cui cercare.");
-    // fascia di prezzo dalle due caselle (D98); se è già scritta nella ricerca vale quella scritta
+    // fascia di prezzo dalle due caselle (D98), sempre indicata: così "18-50" nel testo resta testo (D112)
     const lo = Math.max(0, parseFloat($("#pmin").value) || 0), hi = parseFloat($("#pmax").value) || 0;
     if (hi && lo > hi) return fail("Il prezzo minimo è più alto del massimo.");
-    const priceTyped = /\d+\s*-\s*\d+|\b(max|sotto|min|sopra)\s*\d|\d\s*(€|euro)\b/i.test(query);
-    const price = priceTyped ? "" : hi ? ` ${lo}-${hi}` : lo ? ` ${lo}-100000` : "";
+    const price = ` prezzo:${lo || ""}-${hi || ""}`;
     const full = query + price + siteSuffix(query);
     // da qui si vede subito che la ricerca è partita: pulsante, tastiera chiusa, scheda di avanzamento
     addRecent(query); setBusy(true); $("#sq").blur(); showFilters(false);
@@ -1972,7 +1964,7 @@ async function pageCerca() {
         if (!r) continue;                              // rete assente per un attimo: riprovo
         if (r.state === "error") return fail("Ricerca non riuscita: " + esc(r.error));
         if (r.state === "running") { state = "running"; if (r.results && r.results.siti) on = r.results.siti.map(nice); step(); }
-        if (r.state === "done") return showResults(r.results || {}, query, () => editWatch(null, watchFromSearch(query, lo, hi, priceTyped, (r.results || {}).lingue)));
+        if (r.state === "done") return showResults(r.results || {}, query, () => editWatch(null, watchFromSearch(query, lo, hi, r.results || {})));
       }
       fail("Il PC non ha risposto entro 2 minuti: controlla che DonVasco sia acceso (sezione Stato).");
     } catch (e) { fail("Ricerca interrotta: controlla la connessione e riprova."); }
@@ -1981,6 +1973,7 @@ async function pageCerca() {
   // risultati (D100): prima ciò che hai cercato; accessori, lotti e simili chiusi in fondo con il motivo
   function showResults(res, query, toWatch) {
     const items = res.items || [], others = res.altri || [], near = others.some(l => l.perche === "il più vicino");
+    const p = res.letto || {}, limit = p.max && p.min ? `da ${eur(p.min)} a ${eur(p.max)}` : p.max ? `fino a ${eur(p.max)}` : p.min ? `da ${eur(p.min)} in su` : "";
     const rest = near ? "annunci vicini" : "tra accessori, lotti e simili";
     let order = "best"; try { order = localStorage.getItem("dv-sort") || "best"; } catch {}
     const card = l => `<article class="card lcard">
@@ -1992,6 +1985,7 @@ async function pageCerca() {
     const sorted = () => order === "price" ? [...items].sort((a, b) => a.price - b.price) : items;
     const per = Object.entries(res.per_fonte || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${nice(k)} ${n}`).join(" · ");
     out.innerHTML = `<div class="s-head" id="s-head" tabindex="-1"><div><b>${items.length ? `${items.length} ${items.length === 1 ? "annuncio" : "annunci"} per «${esc(query)}»` : near ? `Nessun titolo con tutte le parole di «${esc(query)}»: ecco i più vicini` : `Nessun annuncio per «${esc(query)}»`}</b>
+        ${limit ? `<p class="note" style="margin:2px 0 0">Prezzo ${esc(limit)}${items.length ? "" : ": prova ad allargarlo"}</p>` : ""}
         ${per ? `<p class="note" style="margin:2px 0 0">${esc(per)}</p>` : ""}${!res.per_fonte ? `<p class="note" style="margin:2px 0 0">⚠️ Il PC non è ancora aggiornato: i risultati possono essere imprecisi. Riprova tra qualche minuto.</p>` : ""}</div></div>
       ${items.length > 1 ? `<div class="seg" id="s-sort" role="group" aria-label="Ordina"><button type="button" data-o="best" aria-pressed="${order !== "price"}">Più pertinenti</button><button type="button" data-o="price" aria-pressed="${order === "price"}">Prezzo più basso</button></div>` : ""}
       <div class="card s-watch"><span>${items.length ? "Prezzo non giusto?" : "Continuo a cercarlo io?"}</span>
