@@ -1980,7 +1980,8 @@ async function pageCerca() {
   };
   // risultati (D100): prima ciò che hai cercato; accessori, lotti e simili chiusi in fondo con il motivo
   function showResults(res, query, toWatch) {
-    const items = res.items || [], others = res.altri || [];
+    const items = res.items || [], others = res.altri || [], near = others.some(l => l.perche === "il più vicino");
+    const rest = near ? "annunci vicini" : "tra accessori, lotti e simili";
     let order = "best"; try { order = localStorage.getItem("dv-sort") || "best"; } catch {}
     const card = l => `<article class="card lcard">
         <a class="photo" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${l.image ? `<img src="${esc(safeUrl(l.image))}" alt="" loading="lazy">` : `<span class="ph">${icon("img")}</span>`}
@@ -1990,13 +1991,13 @@ async function pageCerca() {
         <div class="actions"><a class="btn primary" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">Apri annuncio ${icon("ext")}</a></div></div></article>`;
     const sorted = () => order === "price" ? [...items].sort((a, b) => a.price - b.price) : items;
     const per = Object.entries(res.per_fonte || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${nice(k)} ${n}`).join(" · ");
-    out.innerHTML = `<div class="s-head" id="s-head" tabindex="-1"><div><b>${items.length ? `${items.length} ${items.length === 1 ? "annuncio" : "annunci"} per «${esc(query)}»` : `Nessun annuncio per «${esc(query)}»`}</b>
+    out.innerHTML = `<div class="s-head" id="s-head" tabindex="-1"><div><b>${items.length ? `${items.length} ${items.length === 1 ? "annuncio" : "annunci"} per «${esc(query)}»` : near ? `Nessun titolo con tutte le parole di «${esc(query)}»: ecco i più vicini` : `Nessun annuncio per «${esc(query)}»`}</b>
         ${per ? `<p class="note" style="margin:2px 0 0">${esc(per)}</p>` : ""}${!res.per_fonte ? `<p class="note" style="margin:2px 0 0">⚠️ Il PC non è ancora aggiornato: i risultati possono essere imprecisi. Riprova tra qualche minuto.</p>` : ""}</div></div>
       ${items.length > 1 ? `<div class="seg" id="s-sort" role="group" aria-label="Ordina"><button type="button" data-o="best" aria-pressed="${order !== "price"}">Più pertinenti</button><button type="button" data-o="price" aria-pressed="${order === "price"}">Prezzo più basso</button></div>` : ""}
       <div class="card s-watch"><span>${items.length ? "Prezzo non giusto?" : "Continuo a cercarlo io?"}</span>
         <button class="btn primary" type="button" id="to-watch">🔔 Crea un avviso</button></div>
       <div class="feed" id="s-list">${sorted().map(card).join("")}</div>
-      ${others.length ? `<button class="btn block" type="button" id="s-more" aria-expanded="false">Mostra ${others.length} tra accessori, lotti e simili</button><div class="feed" id="s-others" hidden></div>` : ""}
+      ${others.length ? `<button class="btn block" type="button" id="s-more" aria-expanded="false">Mostra ${others.length} ${rest}</button><div class="feed" id="s-others" hidden></div>` : ""}
       ${(res.lingue || []).length ? `<p class="note">🌍 Su Vinted ed eBay cercato anche come: ${esc(res.lingue.map(x => `${x.text} (${x.lang.toUpperCase()})`).join(", "))}</p>` : ""}
       ${res.scartati ? `<p class="note">${res.scartati} ${res.scartati === 1 ? "annuncio scartato perché parla" : "annunci scartati perché parlano"} d'altro.</p>` : ""}
       ${(res.errors || []).length ? `<p class="note">Non hanno risposto: ${esc(res.errors.map(nice).join(", "))}</p>` : ""}`;
@@ -2008,7 +2009,7 @@ async function pageCerca() {
     const more = $("#s-more");
     if (more) { const box = $("#s-others"), toggle = () => { const open = box.hidden; if (open && !box.innerHTML) box.innerHTML = others.map(card).join("");
         box.hidden = !open; more.setAttribute("aria-expanded", String(open));
-        more.textContent = open ? "Nascondi accessori, lotti e simili" : `Mostra ${others.length} tra accessori, lotti e simili`; };
+        more.textContent = open ? (near ? "Nascondi gli annunci vicini" : "Nascondi accessori, lotti e simili") : `Mostra ${others.length} ${rest}`; };
       more.onclick = toggle; if (!items.length) toggle(); }
   }
   $("#sq").focus();
