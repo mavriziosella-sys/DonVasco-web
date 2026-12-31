@@ -1271,6 +1271,8 @@ async function saveProject(patch, msg) {
 const boughtPart = (it, got, row) => `<span class="ico bought">${icon("check")}</span>
       <span class="txt"><b>${esc(it.nome)}</b><span class="badge deal">Comprato</span><span>${esc(got.titolo)}</span>${newTag(row, got.prezzo)}</span>
       <span class="val"><span class="price">${eur(got.prezzo)}</span><span>pagato</span></span>`;
+/* un prezzo da nuovo di qualche giorno fa può essere cambiato: si dice quando è stato letto */
+const oldNew = n => n.visto && Date.now() / 1000 - n.visto > 2 * 86400 ? ` il ${new Date(n.visto * 1000).toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit" })}` : "";
 /* lo stesso oggetto da nuovo, accanto al prezzo */
 function newTag(row, pay) {
   const n = row.nuovo; if (!n) return "";
@@ -1404,7 +1406,7 @@ function candCard(x, label, cls) {
 function pieceSheet(it) {
   curPiece = it;
   const row = rowOf(it), k = row.consiglio || {}, got = it.comprato || k.comprato, ro = proj.ro, rec = k.consigliato, n = row.nuovo, L = [];
-  const newLine = pay => !n ? "" : n.tipo === "stesso" ? `<a class="card hint link" href="${esc(safeUrl(n.url))}" target="_blank" rel="noopener">🆕 Lo stesso modello nuovo: <b>${eur(n.prezzo)}</b> su ${esc(n.source)}${pay ? `, ${n.prezzo >= pay ? `risparmi ${eur(n.prezzo - pay)}` : `nuovo costa ${eur(pay - n.prezzo)} in meno`}` : ""} ${icon("ext")}</a>`
+  const newLine = pay => !n ? "" : n.tipo === "stesso" ? `<a class="card hint link" href="${esc(safeUrl(n.url))}" target="_blank" rel="noopener">🆕 Lo stesso modello nuovo: <b>${eur(n.prezzo)}</b> su ${esc(n.source)}${oldNew(n)}${pay ? `, ${n.prezzo >= pay ? `risparmi ${eur(n.prezzo - pay)}` : `nuovo costa ${eur(pay - n.prezzo)} in meno`}` : ""} ${icon("ext")}</a>`
     : `<div class="card hint">🆕 Nuovo circa <b>${eur(n.prezzo)}</b>: prezzo indicativo, sto cercando quello dello stesso modello.</div>`;
   if (got) L.push(`<div class="card hint">✅ <b>Comprato</b>: ${esc(got.titolo)} a <b>${eur(got.prezzo)}</b>. DonVasco non lo cerca più e sceglie gli altri pezzi perché stiano con lui.</div>${newLine(got.prezzo)}
       ${ro ? "" : `<button class="btn block" type="button" id="pun">Annulla: non l'ho comprato</button>`}`);
@@ -1417,6 +1419,7 @@ function pieceSheet(it) {
     (k.compatibilita || []).forEach(c => L.push(`<div class="card hint ${c.stato === "no" ? "warn" : ""}">${CMP[c.stato][0]}: ${esc(c.testo)}</div>`));
     if (rec && !rec.scelto && rec.nuovo && row.massimo && rec.pay > row.massimo) L.push(`<p class="note" style="margin:0 0 8px">È nuovo: per la garanzia accetto fino al 25% oltre il massimo.</p>`);
     if (rec) L.push(candCard(rec, "Consigliato", "rec") + newLine(rec.pay));
+    else if (n && n.tipo === "stesso") L.push(newLine(0));
     else if (row.id && !k.modello_scelto) L.push(`<div class="card empty" style="padding:18px"><b>Nessuna offerta sicura</b>${k.potenziale ? "Ci sono solo annunci da verificare." : "DonVasco continua a cercare a ogni giro."}</div>`);
     if (k.salto) L.push(`<div class="card hint ${k.salto.vale ? "up" : ""}"><b>${k.salto.vale ? "⬆️ Un po' di più, molto meglio" : "Spendere di più?"}</b><br>${esc(k.salto.modello || k.salto.title)}. ${esc(k.salto.testo)}${k.salto.fuori_budget ? " Supera il massimo del pezzo." : ""}
       <div class="acts2" style="margin-top:10px"><a class="btn" href="${esc(safeUrl(k.salto.url))}" target="_blank" rel="noopener">Apri ${icon("ext")}</a>${ro ? "" : `<button class="btn" type="button" data-pick="${esc(k.salto.key)}">${icon("check")} Scegli questo</button>`}</div></div>`);
