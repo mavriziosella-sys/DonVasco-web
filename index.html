@@ -219,19 +219,47 @@ nav.tabbar .brand { display: none; }
 .chartcard { padding: 14px; height: 320px; }
 .callout { display: flex; gap: 10px; padding: 14px 16px; border-radius: 16px; background: color-mix(in srgb, var(--warn) 14%, transparent); font-size: 14px; font-weight: 600; margin-bottom: 14px; }
 
-/* ---------------- build ---------------- */
+/* ---------------- progetti ---------------- */
+.back { color: var(--primary); font-weight: 700; font-size: 14px; text-decoration: none; display: inline-block; padding: 4px 0; }
+.hbtns { display: flex; gap: 8px; }
+.busy { display: flex; align-items: center; gap: 10px; margin: -8px 0 12px; color: var(--muted); font-size: 14px; font-weight: 600; }
+.good, .part .txt span.good { color: var(--deal); font-weight: 700; } .badtxt, .part .txt span.badtxt { color: var(--bad); font-weight: 700; } .part .txt span.warntxt { color: var(--warn); font-weight: 700; }
+.section-title.sm { font-size: 16px; margin: 18px 0 8px; }
+.acts2 { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } .acts2 .btn { flex: 1 1 auto; padding: 10px 12px; font-size: 14px; }
+.s-watch .acts2 { margin: 0; }
+.pcard { display: flex; align-items: center; gap: 14px; padding: 16px; color: inherit; text-decoration: none; }
+.pico { font-size: 28px; flex: none; } .ptxt { flex: 1; min-width: 0; display: grid; gap: 3px; } .ptxt b { font-size: 17px; } .ptxt span { font-size: 13px; color: var(--muted); }
+.pbar { height: 6px; border-radius: 99px; background: var(--bg2); overflow: hidden; margin-top: 4px; } .pbar i { display: block; height: 100%; border-radius: 99px; }
+.stack { position: relative; display: flex; height: 14px; border-radius: 99px; background: var(--bg2); margin: 16px 0 10px; overflow: hidden; }
+.stack i, .legend i { display: block; } .s1 { background: var(--deal); } .s2 { background: color-mix(in srgb, var(--primary) 75%, transparent); } .stack .lim { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--text); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; font-weight: 600; color: var(--muted); } .legend span { display: inline-flex; align-items: center; gap: 6px; } .legend i { width: 10px; height: 10px; border-radius: 3px; }
+.combo { padding: 16px 18px; margin-bottom: 14px; } .combo h2, .setup h2 { font-size: 17px; font-weight: 800; margin: 0 0 4px; } .combo .note { margin: 0 0 10px; } .combo .note:last-child { margin: 10px 0 0; }
+.combos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.combos button { border: 2px solid transparent; background: var(--card2); color: var(--text); border-radius: 16px; padding: 10px 6px; display: grid; gap: 2px; justify-items: center; font: inherit; min-width: 0; cursor: pointer; }
+.combos button[aria-pressed="true"] { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, var(--card)); }
+.combos span { font-size: 13px; font-weight: 700; } .combos b { font-size: 17px; } .combos small { font-size: 11px; color: var(--muted); font-weight: 600; }
+.cline.ok { padding: 12px 16px; margin: 0 0 14px; font-weight: 700; font-size: 14px; }
+.cv { margin: 8px 0 0; font-size: 14px; line-height: 1.4; color: inherit; } .cv b { display: block; } .cv.no b { color: var(--bad); } .cv.link, .card.hint.link { display: block; color: inherit; text-decoration: none; }
+.cbar { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; font-size: 14px; margin: 10px 0; } .cbar span { color: var(--muted); font-weight: 600; } .cbar i { grid-column: 1 / -1; height: 10px; border-radius: 99px; display: block; }
+.combo .verdict { font-weight: 800; font-size: 17px; margin: 10px 0 6px; } .verdict.ok { color: var(--deal); } .verdict.mid { color: var(--warn); } .verdict.no { color: var(--bad); }
+.combo .btn.block { margin-top: 4px; }
+.nrow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 2px 14px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 14px; } .nrow:first-child { border: 0; }
+.nrow > div:first-child { grid-column: 1 / -1; } .nrow > div:first-child .note { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .nrow .r .note { display: block; font-size: 12px; } .nrow .r:last-child { text-align: right; font-weight: 800; align-self: center; } .nrow a { color: var(--primary); }
+.setup { padding: 20px 18px; margin-bottom: 16px; display: grid; gap: 10px; } .setup ol { margin: 0; padding-left: 20px; line-height: 1.6; font-size: 15px; } .setup .note { margin: 0; }
+.tpls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .tpls button { text-align: left; border: 2px solid transparent; background: var(--card2); color: var(--text); border-radius: 16px; padding: 12px; font: inherit; display: grid; gap: 2px; cursor: pointer; align-content: start; }
+.tpls button[aria-pressed="true"] { border-color: var(--primary); } .tpls span { font-size: 22px; } .tpls small { color: var(--muted); font-size: 12px; line-height: 1.3; }
+.npiece { display: grid; grid-template-columns: 1fr 92px; gap: 6px 8px; margin-bottom: 12px; font-size: 14px; } .npiece b { grid-column: 1 / -1; }
+.npiece input, .area { border: 1px solid var(--line); background: var(--card2); border-radius: 12px; padding: 11px 12px; font: inherit; font-size: 16px; color: var(--text); width: 100%; min-width: 0; }
+.field .select { background-color: var(--card2); box-shadow: none; border: 1px solid var(--line); font-size: 16px; font-weight: 600; color: var(--text); }
+.wl { background: var(--card2); border-radius: 14px; } .wl .statusrow { padding: 10px 12px; } .wl .icon-btn { width: 36px; height: 36px; } .wl > .note { padding: 12px; }
+.card.hint.up { box-shadow: inset 4px 0 0 var(--deal), var(--shadow); }
+.part .ico .vote { font-size: 16px; font-weight: 800; color: var(--text); }
+.part .val .price { color: var(--text); } .card.hint svg.i, .cv svg.i, .cmp-row .t svg.i { width: 16px; height: 16px; vertical-align: -2px; }
+details.score summary { cursor: pointer; font-weight: 700; }
 .gauge { padding: 18px 18px 10px; margin-bottom: 14px; }
 .gauge .total { font-size: 38px; font-weight: 800; letter-spacing: -.03em; }
-.gauge .verdict { font-weight: 700; margin-top: 2px; }
-.gauge .verdict.ok { color: var(--deal); } .gauge .verdict.mid { color: var(--warn); } .gauge .verdict.no { color: var(--bad); }
-.bar { position: relative; height: 12px; border-radius: 999px; background: var(--bg2); margin: 40px 0 36px; }
-.bar .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; }
-.bar .mark { position: absolute; top: -6px; bottom: -6px; width: 2px; background: var(--text); }
-.bar .mark span { position: absolute; top: 26px; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 700; color: var(--muted); }
-.bar .mark.top span { top: -28px; transform: translateX(-100%); padding-right: 4px; }
-.bar .mark.end span { transform: translateX(-90%); }
 .parts { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
-.part { padding: 14px 16px; display: flex; align-items: center; gap: 14px; color: var(--text); font: inherit; cursor: pointer; }
+.part { padding: 14px 16px; display: flex; align-items: center; gap: 14px; color: var(--text); font: inherit; cursor: pointer; border: 0; width: 100%; text-align: left; }
 .part .ico { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--card2); color: var(--muted); flex: none; }
 .part .ico.ok { background: color-mix(in srgb, var(--deal) 16%, transparent); color: var(--deal); }
 .part .ico.bought { background: var(--deal); color: #fff; border-radius: 50%; }
@@ -294,10 +322,6 @@ nav.tabbar .brand { display: none; }
 .chip.trp input { accent-color: var(--primary); }
 .acct { padding: 4px 0 12px; }
 .seller-warn { margin: 6px 0 0; padding: 6px 8px; border-radius: 8px; background: var(--card2); box-shadow: inset 3px 0 0 var(--warn); }
-.totals2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 10px; margin: 14px 0 4px; }
-.totals2 > div { display: grid; gap: 2px; padding: 12px; border-radius: 14px; background: var(--card2); }
-.totals2 b { font-size: 22px; } .totals2 small { color: var(--muted); line-height: 1.35; }
-.totals2 .v-ok, .totals2 .v-check { font-size: 13px; font-weight: 700; }
 .verdetto { margin-top: 8px; padding: 8px 10px; border-radius: 10px; font-size: 13.5px; line-height: 1.4; background: var(--card2); }
 .verdetto.acquistabile { box-shadow: inset 3px 0 0 var(--deal); } .verdetto.da_verificare { box-shadow: inset 3px 0 0 var(--warn); }
 .verdetto.escludere { box-shadow: inset 3px 0 0 var(--danger, #d33); }
@@ -344,9 +368,6 @@ nav.tabbar .brand { display: none; }
 pre.qs { white-space: pre-wrap; font: inherit; font-size: 14px; line-height: 1.45; margin: 8px 0; padding: 10px; border-radius: 10px; background: var(--card2); }
 .card.hint { padding: 12px 14px; margin-bottom: 10px; font-size: 14px; line-height: 1.4; }
 .card.hint.warn { box-shadow: inset 4px 0 0 var(--warn), var(--shadow); }
-.cand .facts { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 8px 0 0; font-size: 13px; }
-.cand .facts dt { color: var(--muted); font-weight: 600; }
-.cand .facts dd { margin: 0; overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
@@ -403,7 +424,7 @@ pre.qs { white-space: pre-wrap; font: inherit; font-size: 14px; line-height: 1.4
     <a href="#aste"><svg class="i"><use href="#i-hourglass"/></svg>Aste</a>
     <a href="#avvisi"><svg class="i"><use href="#i-radar"/></svg>Avvisi</a>
     <a href="#mercato"><svg class="i"><use href="#i-chart"/></svg>Mercato</a>
-    <a href="#build"><svg class="i"><use href="#i-cpu"/></svg>Build</a>
+    <a href="#progetti"><svg class="i"><use href="#i-cpu"/></svg>Progetti</a>
     <a href="#cerca"><svg class="i"><use href="#i-search"/></svg>Cerca</a>
     <a href="#stato"><svg class="i"><use href="#i-pulse"/></svg>Stato</a>
   </nav>
@@ -533,8 +554,6 @@ async function loadMe() {
   const { data, error } = await sb.from("profiles").select("*").maybeSingle();
   me = error ? null : data;
   try { authUser = (await sb.auth.getUser()).data.user; } catch { authUser = null; }
-  const b = document.querySelector('nav.tabbar a[href="#build"]');
-  if (b) b.classList.toggle("hidden", !isAdmin());   // la Build è solo tua
 }
 async function loadWatches() { const { data, error } = await sb.from("watches").select("*").order("id"); if (error) throw error; return (watches = data || []); }
 
@@ -601,10 +620,10 @@ function subscribeLive() {
 }
 
 /* ---------------- navigazione ---------------- */
-const pages = { aste: pageAste, annunci: pageAnnunci, avvisi: pageAvvisi, mercato: pageMercato, build: pageBuild, cerca: pageCerca, stato: pageStato };
+const pages = { aste: pageAste, annunci: pageAnnunci, avvisi: pageAvvisi, mercato: pageMercato, progetti: pageProgetti, build: pageProgetti, cerca: pageCerca, stato: pageStato };
 function route() {
   let [name, arg] = (location.hash.slice(1) || "annunci").split("/");
-  if (name === "build" && !isAdmin()) name = "annunci";
+  if (name === "build") name = "progetti";            // indirizzo di prima
   if (window.mChart) { window.mChart.destroy(); window.mChart = null; }
   document.querySelectorAll("nav.tabbar a").forEach(a => a.setAttribute("aria-current", a.hash === "#" + name ? "page" : "false"));
   if (chart) { chart.destroy(); chart = null; }
@@ -679,6 +698,7 @@ async function pageAnnunci(filter) {
           <a class="btn primary" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">Apri annuncio ${icon("ext")}</a>
           <button class="btn fb" data-ask="${l.id}" aria-label="Chiedi un parere a un'AI" title="Chiedi un parere">💬</button>
           <button class="btn fb" data-cmp="${l.id}" aria-label="Confronta col prezzo del nuovo">${icon("tag")}</button>
+          <button class="btn fb" data-toproj="${l.id}" aria-label="Scegli per un progetto" title="Scegli per un progetto">🧩</button>
           <button class="btn fb" data-fb="ok" data-id="${l.id}" aria-pressed="${l.feedback === "ok"}" aria-label="Annuncio utile">${icon("up")}</button>
           ${l.feedback === "no"
             ? `<button class="btn fb" data-restore="${l.id}" aria-label="Rimetti nel feed" title="Rimetti nel feed">↩</button>`
@@ -689,6 +709,8 @@ async function pageAnnunci(filter) {
   feed.onclick = async e => {
     const a = e.target.closest("button[data-ask]");
     if (a) return askSheet(data.find(x => String(x.id) === a.dataset.ask));
+    const tp = e.target.closest("button[data-toproj]");
+    if (tp) { const l = data.find(x => String(x.id) === tp.dataset.toproj); return toProjectSheet({ watchRow: watches.find(w => w.id === l.watch_id), key: l.key, query: l.title }); }
     const c = e.target.closest("button[data-cmp]");
     if (c) return compareSheet(data.find(x => String(x.id) === c.dataset.cmp));
     const rm = e.target.closest("button[data-rm]");
@@ -784,6 +806,7 @@ async function pageAvvisi(editId) {
   const addBtn = `<button class="icon-btn primary" id="add" aria-label="Nuovo avviso">${icon("plus")}</button>`;
   view.innerHTML = topbar("Avvisi", "Cosa DonVasco cerca per te", addBtn) + skeleton(3);
   await loadWatches();
+  const linked = new Map(((await sb.from("project_items").select("nome,project_id,avvisi")).data || []).flatMap(i => (i.avvisi || []).map(id => [id, { nome: i.nome, pid: i.project_id }])));
   view.innerHTML = topbar("Avvisi", `${watches.filter(w => w.active).length} attivi su ${watches.length}`, addBtn) +
     (watches.length ? `<div class="wlist" id="ws">${watches.map(w => `<article class="card wcard ${w.active ? "" : "off"}">
       <div class="head"><span class="name">${esc(shortName(w.name))}</span>
@@ -792,6 +815,7 @@ async function pageAvvisi(editId) {
       ${(w.sources || []).length && !w.sources.includes("tutte") ? `<div class="note" style="margin:2px 0 0">Su ${esc(w.sources.map(siteName).join(", "))}</div>` : ""}
       <div class="qs">${(w.queries || []).map(q => `<span>${esc(q)}</span>`).join("")}</div>
       <div class="links"><a href="#annunci/${w.id}">Annunci</a><a href="#mercato/${w.id}">Prezzi</a><a href="#" data-edit="${w.id}">Modifica</a></div>
+      ${linked.has(w.id) ? `<a class="back" href="#progetti/${linked.get(w.id).pid}">🧩 Cerca un pezzo: ${esc(linked.get(w.id).nome)}</a>` : `<a class="back" href="#" data-proj="${w.id}">🧩 Aggiungi a un progetto</a>`}
     </article>`).join("")}</div>`
     : `<div class="card empty"><div class="big">📡</div><b>Nessun avviso</b>Creane uno con il pulsante +.</div>`);
   $("#add").onclick = () => editWatch(null);
@@ -803,7 +827,9 @@ async function pageAvvisi(editId) {
     c.closest(".wcard").classList.toggle("off", !c.checked);
     toast(c.checked ? "Avviso riattivato" : "Avviso in pausa");
   };
-  ws.onclick = e => { const a = e.target.closest("[data-edit]"); if (!a) return; e.preventDefault();
+  ws.onclick = e => { const pj = e.target.closest("[data-proj]");
+    if (pj) { e.preventDefault(); return toProjectSheet({ watchRow: watches.find(w => w.id === Number(pj.dataset.proj)) }); }
+    const a = e.target.closest("[data-edit]"); if (!a) return; e.preventDefault();
     editWatch(watches.find(w => w.id === Number(a.dataset.edit))); };
   if (editId) editWatch(editId === "nuovo" ? null : watches.find(w => w.id === Number(editId)));
 }
@@ -827,7 +853,7 @@ const siteList = async () => { const { data } = await sb.from("status").select("
 /* sveglia il PC: un avviso nuovo o cambiato passa davanti agli altri invece di aspettare il prossimo giro (D104) */
 const wakePc = () => sb.from("search_requests").insert({ query: "/avviso" }).then(() => {}, () => {});
 function closeSheet() { $("#sheet-root").innerHTML = ""; }
-function editWatch(w, pre) {
+function editWatch(w, pre, saved) {
   const v = w || pre || { name: "", queries: [], price_min: 0, price_max: 100, require_any: [], require_also: [], exclude: [],
     exclude_buyers: true, exclude_broken: false, active: true };
   $("#sheet-root").innerHTML = `<div class="sheet-wrap" id="sw"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t">
@@ -865,7 +891,7 @@ function editWatch(w, pre) {
   // siti dell'avviso (D104): se non li tocchi resta la scelta di prima, anche "tutti"
   let touched = false;
   const pre_sites = v.sources && v.sources.length ? v.sources : ["tutte"];
-  if (!/^Build · /.test(v.name)) siteList().then(all => {
+  siteList().then(all => {
     const box = $("#w-sites"); if (!box || !all.length) return;
     const on = x => pre_sites.includes(x.n) || (pre_sites.includes("tutte") && (x.def || (x.scope === "funzionanti" && v.exclude_broken)));
     const group = (title, xs) => xs.length ? `<p class="note" style="margin:6px 0">${title}</p><div class="chips" style="flex-wrap:wrap;margin-bottom:0">${xs.map(x =>
@@ -896,13 +922,14 @@ function editWatch(w, pre) {
     if (error) return toast("Non salvato: " + error.message, true);
     wakePc();
     closeSheet(); toast(w ? "Modifiche salvate: il PC le applica al prossimo giro" : "Avviso creato: i primi annunci arrivano tra pochi minuti");
+    if (saved) { await loadWatches(); return saved(); }
     location.hash === "#avvisi" ? pageAvvisi() : (location.hash = "avvisi");
   };
   if (w) $("#del").onclick = async () => {
     if (!confirm(`Eliminare "${w.name}"? Gli annunci già trovati restano.`)) return;
     const { error } = await sb.from("watches").delete().eq("id", w.id);
     if (error) return toast("Non eliminato: " + error.message, true);
-    closeSheet(); toast("Avviso eliminato"); pageAvvisi();
+    closeSheet(); toast("Avviso eliminato"); if (saved) { await loadWatches(); return saved(); } pageAvvisi();
   };
 }
 
@@ -1111,190 +1138,668 @@ async function pageMercato(arg) {
   draw();
 }
 
-/* ---------------- Build ---------------- */
-let buildData = null;
-async function pageBuild() {
-  const gear = `<button class="icon-btn" id="bset" aria-label="Impostazioni della build">${icon("gear")}</button>`;
-  view.innerHTML = topbar("Build", "") + skeleton(2);
-  const { data, error } = await sb.from("status").select("build,updated_at").eq("id", 1).maybeSingle();
+/* ---------------- Progetti (D113) ----------------
+   Un progetto = nome, budget, priorità e pezzi; ogni pezzo si cerca con uno o più avvisi. Voti, compatibilità,
+   combinazione migliore e confronto col nuovo li calcola il PC (projects.py): qui si mostrano e si modificano. */
+const PRIO = { risparmio: ["Risparmio", "Spendi il meno possibile senza rischi inutili"],
+  equilibrio: ["Equilibrio", "Paghi di più solo dove la qualità lo vale"],
+  qualita: ["Qualità", "I pezzi migliori che stanno nel budget"] };
+/* modelli pronti: [nome del pezzo, categoria, esempio di ricerca]; le regole sono spiegate in compat.py */
+const TEMPLATES = {
+  pc: { nome: "PC", ico: "🖥️", nota: "Voti e compatibilità già pronti: misure, socket, RAM, watt",
+    pezzi: [["Processore", "cpu", "ryzen 5 7600"], ["Scheda video", "gpu", "rtx 4060 ti"], ["Scheda madre", "scheda_madre", "b650 atx"],
+      ["RAM", "ram", "ddr5 32gb 6000"], ["SSD", "ssd", "ssd nvme 1tb"], ["Dissipatore", "dissipatore", "thermalright peerless assassin"],
+      ["Alimentatore", "alimentatore", "alimentatore 750w gold"], ["Case", "case", "case atx airflow"]] },
+  foto: { nome: "Corredo fotografico", ico: "📷", nota: "Controlla che attacco e filtri combacino",
+    pezzi: [["Fotocamera", "fotocamera", "canon eos r7"], ["Obiettivo", "obiettivo", "sigma 18-50 2.8 canon rf"], ["Filtro", "filtro", "filtro nd 55mm"], ["Treppiede", "treppiede", "treppiede manfrotto"], ["Borsa", "borsa", "borsa lowepro"]],
+    regole: [{ da: "obiettivo", car: "attacco", op: "=", a: "fotocamera", con: "attacco", x: "attacco dell'obiettivo", y: "attacco della fotocamera" },
+      { da: "filtro", car: "diametro_mm", op: "=", a: "obiettivo", con: "filtro_mm", unita: "mm", x: "diametro del filtro", y: "diametro filtri dell'obiettivo" }],
+    catalogo: { obiettivo: { caratteristiche: { attacco: { valori: ["RF", "EF-S", "EF-M", "EF", "E-mount", "Nikon Z", "Nikon F", "Fuji X", "Micro 4/3", "L-mount"] } } }, filtro: { caratteristiche: { diametro_mm: { unita: "mm" } } } } },
+  postazione: { nome: "Postazione da scrivania", ico: "🪑", nota: "Controlla che il braccio regga il monitor",
+    pezzi: [["Monitor", "monitor", "monitor 27 qhd 180hz"], ["Braccio monitor", "braccio", "braccio monitor vesa"], ["Scrivania", "scrivania", "scrivania regolabile"], ["Sedia", "sedia", "sedia ergonomica"], ["Tastiera", "tastiera", "tastiera meccanica"], ["Mouse", "mouse", "logitech mx master 3"]],
+    regole: [{ da: "monitor", car: "peso_kg", op: "<=", a: "braccio", con: "portata_kg", unita: "kg", x: "peso del monitor", y: "portata del braccio" }],
+    catalogo: { braccio: { caratteristiche: { portata_kg: { unita: "kg" } } } } },
+  altro: { nome: "Vuoto", ico: "🧩", nota: "Aggiungi tu i pezzi che vuoi, di qualunque cosa", pezzi: [] } };
+const PC_CATS = { cpu: "Processore", gpu: "Scheda video", scheda_madre: "Scheda madre", ram: "RAM", ssd: "SSD", dissipatore: "Dissipatore", alimentatore: "Alimentatore", case: "Case" };
+const typeOf = p => TEMPLATES[p.tipo] || TEMPLATES.altro;
+const slugOf = t => norm(t).replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "pezzo";
+const num = v => String(v).replace(".", ",");
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+let proj = null, curPiece = null, projTimer = null;    /* proj = { p: progetto, items: pezzi, r: risultato, ro: sola lettura } */
+const noTables = e => e && (e.code === "PGRST205" || e.code === "42P01" || /could not find the table/i.test(e.message || ""));
+const rowOf = it => ((proj.r || {}).pezzi || []).find(x => x.id === it.id) || {};
+const recOf = it => (rowOf(it).consiglio || {}).consigliato;
+
+async function pageProgetti(arg) {
+  clearInterval(projTimer);
+  view.innerHTML = topbar("Progetti", "") + skeleton(2);
+  const { data, error } = await sb.from("projects").select("id,nome,tipo,budget,priorita,alternativa,regole,catalogo,risultato,risultato_at").eq("archiviato", false).order("id");
+  if (noTables(error)) return projectsSetup();
   if (error) throw error;
-  const b = data && data.build; buildData = b; buildUpdated = data && data.updated_at;
-  renderBuild(b, buildUpdated);
+  const open = arg ? data.find(p => p.id === Number(arg)) : data.length === 1 ? data[0] : null;
+  return open ? openProject(open, data.length > 1) : projectList(data);
 }
-let buildUpdated = null, curPart = null;
-/* Build: "mix" = con l'usato (consiglio di sempre), "new" = tutto nuovo nei negozi (D82) */
-let buildMode = (() => { try { return localStorage.getItem("dv-bmode") || "mix"; } catch { return "mix"; } })();
-const SHOPS = ["amazon", "idealo", "trovaprezzi"];
-/* totale di una build: acquistabile se completa, altrimenti i prezzi più bassi trovati */
-const buildTotal = t => t ? (t.consigliato_completo ? t.consigliato : t.best) : null;
-function modeSeg(b) {
-  if (!b.nuovo) return "";
-  return `<div class="seg" id="bmode" style="margin:0 0 14px" role="group" aria-label="Tipo di build">
-    <button type="button" data-m="mix" aria-pressed="${buildMode !== "new"}">Con l'usato</button>
-    <button type="button" data-m="new" aria-pressed="${buildMode === "new"}">Tutto nuovo</button></div>`;
+/* prima volta: le tabelle si creano incollando un testo su Supabase; intanto la build si vede in sola lettura */
+async function projectsSetup() {
+  const { data } = await sb.from("status").select("build,updated_at").eq("id", 1).maybeSingle();
+  const b = data && data.build;
+  if (!isAdmin()) { view.innerHTML = topbar("Progetti", "") + `<div class="card empty"><div class="big">🧩</div><b>In arrivo</b>I progetti si stanno preparando: torna tra poco.</div>`; return; }
+  const ref = (String(cfg.supabaseUrl || "").match(/\/\/([a-z0-9]+)\./) || [])[1] || "";
+  const card = `<section class="card setup"><h2>Attiva i Progetti</h2>
+      <ol><li>Copia il testo.</li><li>Apri Supabase, incollalo e premi <b>Run</b>.</li><li>Torna qui e premi <b>Ho fatto</b>.</li></ol>
+      <button class="btn primary block" type="button" id="su-copy">${icon("copy")} 1. Copia il testo</button>
+      <a class="btn block" href="https://supabase.com/dashboard/project/${ref}/sql/new" target="_blank" rel="noopener">2. Apri Supabase ${icon("ext")}</a>
+      <button class="btn block" type="button" id="su-ok">3. Ho fatto</button>
+      <p class="note">Si fa una volta sola. La build del PC diventa il primo progetto, con gli acquisti già segnati, entro pochi minuti.</p></section>`;
+  if (b && b.versione === 2 && b.risultato) {
+    proj = { p: { ...b.progetto, regole: [], catalogo: {} }, r: b.risultato, at: data.updated_at, ro: true,
+      items: b.risultato.pezzi.map(x => ({ id: x.id, nome: x.nome, categoria: x.categoria, quantita: x.quantita, avvisi: x.avvisi, comprato: (x.consiglio || {}).comprato })) };
+    renderProject(card);
+  } else view.innerHTML = topbar("Progetti", "") + card;
+  let sql = ""; fetch("progetti.sql").then(r => r.ok ? r.text() : "").then(t => { sql = t; });
+  $("#su-copy").onclick = async () => { if (!sql) return toast("Testo non ancora caricato: riprova tra un secondo", true); await copyText(sql); toast("Copiato: ora incollalo su Supabase"); };
+  $("#su-ok").onclick = async () => { const { error } = await sb.from("projects").select("id").limit(1);
+    if (noTables(error)) return toast("Le tabelle non ci sono ancora: controlla che Supabase abbia scritto Success", true);
+    wakePc(); view.innerHTML = topbar("Progetti", "") + `<div class="card empty" id="su-wait"><span class="spin big" aria-hidden="true"></span><b style="margin-top:12px">Attivati</b>Il PC sta preparando il primo progetto con i pezzi che hai già comprato: di solito meno di due minuti.</div>`;
+    for (let i = 0; i < 60 && $("#su-wait"); i++) { const { data: ps } = await sb.from("projects").select("id").limit(1); if ((ps || []).length) break; await new Promise(r => setTimeout(r, 4000)); }
+    if ($("#su-wait")) pageProgetti(); };
 }
-function wireMode(b) {
-  const el = $("#bmode"); if (!el) return;
-  el.onclick = e => { const bt = e.target.closest("[data-m]"); if (!bt) return;
-    buildMode = bt.dataset.m; try { localStorage.setItem("dv-bmode", buildMode); } catch {}
-    renderBuild(b, buildUpdated); };
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); }
+  catch { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
 }
-/* differenza tra la build con l'usato e quella tutta nuova */
-function usedVsNew(b) {
-  const n = b.nuovo; if (!n) return null;
-  const mix = buildTotal(b.totali), nw = buildTotal(n.totali);
-  if (mix == null || nw == null || !b.totali.complete || !n.totali.complete) return null;
-  const used = b.componenti.filter(c => { const r = recOf(c); return r && !SHOPS.includes(r.source); }).length;
-  return { mix, nw, diff: nw - mix, used };
+function projectList(data) {
+  const add = `<button class="icon-btn primary" id="padd" aria-label="Nuovo progetto">${icon("plus")}</button>`;
+  view.innerHTML = topbar("Progetti", "Cose fatte di più pezzi, da comprare al meglio", add) + (data.length ? `<div class="parts">${data.map(p => {
+    const t = (p.risultato || {}).totali, w = t && t.budget ? Math.min(100, 100 * t.totale / t.budget) : 0;
+    return `<a class="card pcard" href="#progetti/${p.id}"><span class="pico" aria-hidden="true">${typeOf(p).ico}</span>
+      <span class="ptxt"><b>${esc(p.nome)}</b><span>${t ? `${t.comprati} di ${plural(t.pezzi, "comprato", "comprati")}${t.speso ? ` · spesi ${eur(t.speso)}` : ""}` : "in preparazione"}</span>
+      ${t && t.budget ? `<span class="pbar"><i style="width:${w}%;background:${t.totale > t.budget ? "var(--bad)" : "var(--deal)"}"></i></span>` : ""}</span>
+      <span class="price">${t && t.totale ? eur(t.totale) : ""}</span></a>`; }).join("")}</div>`
+    : `<div class="card empty"><div class="big">🧩</div><b>Nessun progetto</b>Un PC, un corredo fotografico, una postazione: DonVasco cerca ogni pezzo, controlla che stiano insieme e ti dice la combinazione migliore.<br><br><button class="btn primary" type="button" id="padd2">Crea il primo</button></div>`);
+  $("#padd").onclick = newProjectSheet; if ($("#padd2")) $("#padd2").onclick = newProjectSheet;
 }
-/* pezzo già comprato (D109): spunta verde piena e scritta, che non compaiono su nessun altro pezzo */
-const boughtPart = (c, got) => `<span class="ico bought">${icon("check")}</span>
-      <span class="txt"><b>${esc(shortName(c.nome))}</b><span class="badge deal">Comprato</span><span>${esc(got.titolo)}</span></span>
-      <span class="val"><span class="price">${eur(got.prezzo)}</span><span>pagato</span></span>`;
-function boughtSummary(comps) {
-  const got = comps.map(c => (c.consiglio || {}).comprato).filter(Boolean);
-  return got.length ? `${got.length} di ${comps.length} comprati · spesi ${eur(got.reduce((s, x) => s + Number(x.prezzo || 0), 0))}` : "";
+async function openProject(p, many) {
+  const { data: items, error } = await sb.from("project_items").select("*").eq("project_id", p.id).order("posizione").order("id");
+  if (error) throw error;
+  proj = { p, items: items || [], r: p.risultato, at: p.risultato_at, many };
+  renderProject();
+  if (!proj.items.length || proj.items.some(i => !rowOf(i).id)) recalc();
+  /* la pagina segue il PC: quando arriva un risultato nuovo si aggiorna da sola (non mentre stai usando un pannello) */
+  projTimer = setInterval(async () => {
+    if (!location.hash.startsWith("#progetti") || !document.body.contains($("#prj"))) return clearInterval(projTimer);
+    if ($("#sheet-root").innerHTML || proj.busy) return;
+    const { data } = await sb.from("projects").select("risultato,risultato_at").eq("id", p.id).maybeSingle();
+    if (data && data.risultato_at !== proj.at && !$("#sheet-root").innerHTML) { proj.r = data.risultato; proj.at = data.risultato_at; renderProject(); }
+  }, 20000);
 }
-function renderNewBuild(b) {
-  const n = b.nuovo, t = n.totali, tot = buildTotal(t), ref = b.riferimento.prezzo, cmp = usedVsNew(b);
-  const gear = `<button class="icon-btn" id="bset" aria-label="Impostazioni della build">${icon("gear")}</button>`;
-  view.innerHTML = topbar(esc(b.nome), `Confronto con: ${esc(b.riferimento.descrizione)}`, gear) + modeSeg(b) +
-    `<section class="card gauge">
-      <div class="note">Tutto nuovo, da negozio (Amazon, Idealo, Trovaprezzi): garanzia di 2 anni su ogni pezzo</div>
-      <div class="total num">${tot != null ? eur(tot) : "–"}</div>
-      ${t.complete && tot != null ? `<div class="verdict ${tot < ref ? "ok" : "no"}">${tot < ref ? "−" : "+"}${eur(Math.abs(tot - ref))} rispetto al preassemblato</div>` : `<div class="verdict mid">Mancano offerte nuove per ${(t.missing || []).map(shortName).join(", ") || "alcuni pezzi"}</div>`}
-      ${cmp ? `<p class="note" style="margin-top:10px">${cmp.diff > 0 ? `Con l'usato spendi <b>${eur(cmp.diff)} in meno</b> (${eur(cmp.mix)}), con ${cmp.used} ${cmp.used === 1 ? "pezzo usato" : "pezzi usati"} senza garanzia di negozio.` : `Il nuovo costa quanto la build con l'usato o meno: conviene il nuovo.`}</p>` : ""}
-      ${t.consigliato_completo || !t.complete ? "" : `<p class="note">Alcuni pezzi nuovi sono da verificare (modello non riconosciuto o prezzo strano): il totale usa i prezzi più bassi.</p>`}
-    </section>
-    <div class="section-title">Pezzi nuovi <span class="note" style="font-weight:600">tocca per aprire l'offerta</span></div>
-    <div class="parts">${n.componenti.map(c => { const k = c.consiglio || {}, r = k.consigliato;
-      if (k.comprato) return `<div class="card part is-bought">${boughtPart(c, k.comprato)}</div>`;
-      const mod = k.modello_scelto ? `🎯 ${esc(k.modello_scelto.nome)} · ` : "";
-      const body = `<span class="ico">${icon(r ? "chart" : "hourglass")}</span>
-        <span class="txt"><b>${esc(shortName(c.nome))}</b><span>${r ? `${mod}${esc(r.source)}${r.visto ? ` · letto ${ago(r.visto * 1000)}` : ""} · ${esc(r.title || "")}` : k.attesa_modello ? esc(k.attesa_modello) : "nessuna offerta nuova adatta negli ultimi giorni"}</span>
-        ${k.compatibilita ? `<span class="cmp warn">⚠️ ${esc(k.compatibilita)}</span>` : ""}</span>
-        <span class="val">${r ? `<span class="price">${eur(r.pay)}</span>` : `<span class="price" style="color:var(--muted)">–</span>`}</span>`;
-      return r ? `<a class="card part" href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">${body}</a>`
-               : `<div class="card part">${body}</div>`; }).join("")}</div>
-    <p class="note" style="margin-top:14px">Scelte e confronto si fanno nella vista "Con l'usato"; qui valgono solo i modelli precisi che hai fissato. Aggiornato ${ago(buildUpdated)}.</p>`;
-  wireMode(b);
-  $("#bset").onclick = () => buildSettingsSheet(b);
-}
-function renderBuild(b, updatedAt) {
-  const gear = `<button class="icon-btn" id="bset" aria-label="Impostazioni della build">${icon("gear")}</button>`;
-  const data = { updated_at: updatedAt };
-  if (!b) {
-    view.innerHTML = topbar("Build", "Il tuo PC da gaming, pezzo per pezzo") + `<div class="card empty"><div class="big">🖥️</div><b>In attesa dei primi dati</b>
-      La build la calcola DonVasco sul PC di casa e la invia qui a ogni giro.<br>Se è appena stato avviato, aspetta qualche minuto.<br><br>
-      <a class="btn primary" href="#stato">Controlla se il PC è attivo</a></div>`;
-    return;
+/* dopo ogni modifica il PC ricalcola subito questo progetto (pochi secondi) */
+async function recalc(done) {
+  if (!proj || proj.ro) return;
+  const id = proj.p.id, mine = proj.busy = {}, tell = t => { const el = $("#prj-busy"); if (el) { el.hidden = !t; el.innerHTML = t ? `<span class="spin" aria-hidden="true"></span> ${t}` : ""; } };
+  tell("Ricalcolo la combinazione…");
+  const { data: req, error } = await sb.from("search_requests").insert({ query: "/progetto " + id }).select("id").single();
+  let ok = false;
+  for (let i = 0; !error && i < 30 && proj && proj.busy === mine; i++) {
+    await new Promise(r => setTimeout(r, 1500));
+    const { data: r } = await sb.from("search_requests").select("state").eq("id", req.id).single();
+    if (r && r.state === "done") { ok = true; break; }
+    if (r && r.state === "error") break;
   }
-  if (buildMode === "new" && b.nuovo) return renderNewBuild(b);
-  const t = b.totali, ref = b.riferimento.prezzo, soglia = b.soglia;
-  // il verdetto si basa sulla build acquistabile, non sui prezzi più bassi (che includono affari da verificare)
-  const real = t.consigliato_completo ? t.consigliato : null, cmp = real ?? t.best;
-  const v = !t.complete ? ["mid", t.missing.length === 1 ? "Manca ancora 1 pezzo" : `Mancano ancora ${t.missing.length} pezzi`] : cmp < soglia ? ["ok", "Conviene assemblare"] : cmp < ref ? ["mid", "Più economico del preassemblato, ma sopra la soglia"] : ["no", "Il preassemblato conviene ancora"];
-  const max = Math.max(ref, t.best, soglia) * 1.08, pos = x => Math.min(100, 100 * x / max);
-  const fillCol = v[0] === "ok" ? "var(--deal)" : v[0] === "mid" ? "var(--warn)" : "var(--bad)";
-  const okCount = b.componenti.filter(c => c.best && c.best.price <= c.budget).length;
-  const uvn = usedVsNew(b);
-  view.innerHTML = topbar(esc(b.nome), `Confronto con: ${esc(b.riferimento.descrizione)}`, gear) + modeSeg(b) +
-    `<section class="card gauge">
-      <div class="note">${real != null ? "Build acquistabile: quanto spendi davvero, senza rischi inutili" : t.complete ? "Totale dei prezzi più bassi (manca un pezzo acquistabile)" : "Totale parziale dei pezzi trovati"}</div>
-      <div class="total num">${eur(cmp)}</div>
-      <div class="verdict ${v[0]}">${v[1]}${t.complete ? `: ${cmp - ref >= 0 ? "+" : "−"}${eur(Math.abs(cmp - ref))} rispetto al preassemblato` : ""}</div>
-      <div class="bar" role="img" aria-label="Totale ${eur(cmp)}, soglia ${eur(soglia)}, preassemblato ${eur(ref)}">
-        <div class="fill" style="width:${pos(cmp)}%;background:${fillCol}"></div>
-        <div class="mark top" style="left:${pos(soglia)}%"><span>soglia ${eur(soglia)}</span></div>
-        <div class="mark end" style="left:${pos(ref)}%"><span>preassemblato ${eur(ref)}</span></div>
-      </div>
-      <div class="totals2">
-        <div><span class="v-ok">✅ Build acquistabile</span><b class="num">${t.consigliato_completo ? eur(t.consigliato) : "incompleta"}</b>
-          <small>${t.consigliato_completo ? (t.validato ? "solo pezzi identificati, completi, compatibili e a prezzo plausibile" : "compatibilità da verificare per " + (t.provvisori || []).map(shortName).join(", ")) : "manca un pezzo sicuro per " + b.componenti.filter(c => !(c.consiglio || {}).consigliato).map(c => shortName(c.nome)).join(", ")}</small></div>
-        ${t.potenziale_completo && (!t.consigliato_completo || t.potenziale < t.consigliato - 1) ? `<div><span class="v-check">🔎 Build potenziale</span><b class="num">${eur(t.potenziale)}</b>
-          <small>se gli affari da verificare si rivelano buoni: ${(t.da_verificare || []).map(shortName).join(", ")}</small></div>` : ""}
-      </div>
-      ${uvn && uvn.diff > 0 ? `<p class="note">🆕 Tutto nuovo: ${eur(uvn.nw)}. Con l'usato risparmi <b>${eur(uvn.diff)}</b> (${uvn.used} ${uvn.used === 1 ? "pezzo usato" : "pezzi usati"}, senza garanzia di negozio).</p>` : ""}
-      <p class="note">${okCount} pezzi su ${b.componenti.length} trovati entro il budget. Prezzi più bassi visti (anche da verificare): ${eur(t.best)}.${t.median ? ` Con i prezzi tipici sarebbe ${eur(t.median)}.` : ""}</p>
-    </section>
-    <div class="section-title">Pezzi <span class="note" style="font-weight:600">${boughtSummary(b.componenti) || "tocca per dettagli e budget"}</span></div>
-    <div class="parts" id="parts">${b.componenti.map((c, i) => { const ok = c.best && c.best.price <= c.budget, r = recOf(c);
-      const sub = r ? `${r.scelto ? "✋ " : ""}${c.consiglio.influenza ? "🔗 " : ""}${c.consiglio.compatibilita ? "⚠️ " : ""}👉 ${r.stato === "verificato" ? "" : `[${esc((STATO[r.stato] || [r.stato])[0])}] `}${esc(r.source)} · ${esc(r.title || "")}${r.key !== (c.best && c.best.key) ? ` · più basso ${eur(c.best.price)}` : ""}`
-        : c.consiglio && c.consiglio.potenziale ? `🔎 da verificare: ${esc(c.consiglio.potenziale.source)} · ${eur(c.consiglio.potenziale.pay)}`
-        : c.consiglio && c.best ? `⚠️ nessun annuncio acquistabile · più basso ${esc(c.best.source)}` : c.best ? `${esc(c.best.source)} · ${esc(c.best.title || "")}` : "nessun annuncio confermato in vendita";
-      const lc = liveCompat(b, c), lcHtml = lc && lc.state !== "ok" ? `<span class="cmp ${lc.state}">${CMP_BADGE[lc.state][0]}: ${esc(lc.msgs[0] || "")}</span>` : "";
-      const got = (c.consiglio || {}).comprato;
-      if (got) return `<button class="card part is-bought" data-i="${i}" style="border:0;width:100%;text-align:left">
-      ${boughtPart(c, got)}</button>`;
-      const mod = (c.consiglio || {}).modello_scelto && !r ? `🎯 ${esc(c.consiglio.modello_scelto.nome)}: in attesa di un'offerta` : "";
-      return `<button class="card part" data-i="${i}" style="border:0;width:100%;text-align:left">
-      <span class="ico">${icon(c.best ? "chart" : "hourglass")}</span>
-      <span class="txt"><b>${esc(shortName(c.nome))}</b><span>${mod || sub}</span>${lcHtml}</span>
-      <span class="val">${r ? `<span class="price">${eur(r.pay)}</span>` : c.best ? `<span class="price">${eur(c.best.price)}</span>` : `<span class="price" style="color:var(--muted)">–</span>`}<span>budget ${eur(c.budget)}</span></span>
-    </button>`; }).join("")}</div>
-    <button class="btn block" type="button" id="bexp" style="margin-top:14px">${icon("share")} Esporta la build con i link</button>
-    <p class="note" style="margin-top:14px">Aggiornato ${ago(data.updated_at)}. Si vedono solo annunci confermati in vendita nelle ultime ore, ricontrollati ogni mezz'ora. Le offerte dei negozi si aggiornano a ogni lettura.</p>`;
-  $("#bexp").onclick = () => exportSheet(b, data.updated_at);
-  $("#parts").onclick = e => { const btn = e.target.closest("[data-i]"); if (btn) partSheet(b.componenti[Number(btn.dataset.i)]); };
-  $("#bset").onclick = () => buildSettingsSheet(b);
-  wireMode(b);
+  if (!proj || proj.busy !== mine || proj.p.id !== id) return;      // nel frattempo un'altra modifica o un'altra pagina
+  proj.busy = null;
+  const [{ data: p }, { data: items }] = await Promise.all([
+    sb.from("projects").select("id,nome,tipo,budget,priorita,alternativa,regole,catalogo,risultato,risultato_at").eq("id", id).maybeSingle(),
+    sb.from("project_items").select("*").eq("project_id", id).order("posizione").order("id")]);
+  if (p) { proj.p = p; proj.r = p.risultato; proj.at = p.risultato_at; } if (items) proj.items = items;
+  if (!ok) toast("Salvato. Il PC ora non risponde: ricalcola appena può", true);
+  if ($("#prj")) renderProject();
+  if (done) done();
 }
-/* ---------- esporta la build come testo (per incollarla in una chat, anche con un'AI) ---------- */
-function buildText(b, updated, opt) {
-  const t = b.totali, L = [];
-  const when = new Date(updated).toLocaleString("it-IT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
-  const st = x => x.stato && x.stato !== "verificato" ? ` [${(STATO[x.stato] || [x.stato])[0]}]` : "";
-  const line = (x, lead) => `${lead}${x.title || ""} — ${eur(x.pay)} (${x.source}${x.offerta ? ", " + x.offerta : ""})${st(x)}`;
-  L.push(`Build: ${b.nome} (dati del ${when})`);
-  L.push(`Confronto: ${b.riferimento.descrizione} a ${eur(b.riferimento.prezzo)} · soglia per assemblare ${eur(b.soglia)}`);
-  L.push(`Totale con i prezzi più bassi: ${eur(t.best)}${t.complete ? "" : " (parziale)"}`);
-  if (t.consigliato_completo) L.push(`Build acquistabile: ${eur(t.consigliato)}${t.validato ? "" : " (compatibilità da verificare: " + (t.provvisori || []).map(shortName).join(", ") + ")"}`);
-  if (t.potenziale_completo && t.potenziale < (t.consigliato || Infinity) - 1) L.push(`Build potenziale: ${eur(t.potenziale)} se gli affari da verificare sono buoni (${(t.da_verificare || []).map(shortName).join(", ")})`);
+async function saveItem(it, patch, msg) {
+  const { error } = await sb.from("project_items").update(patch).eq("id", it.id);
+  if (error) { toast("Non salvato: " + error.message, true); return false; }
+  Object.assign(it, patch); closeSheet(); if (msg) toast(msg); renderProject(); recalc(); return true;
+}
+async function saveProject(patch, msg) {
+  const { error } = await sb.from("projects").update(patch).eq("id", proj.p.id);
+  if (error) { toast("Non salvato: " + error.message, true); return false; }
+  Object.assign(proj.p, patch); if (msg) toast(msg); renderProject(); recalc(); return true;
+}
+
+/* ---------- la pagina del progetto ---------- */
+const boughtPart = (it, got, row) => `<span class="ico bought">${icon("check")}</span>
+      <span class="txt"><b>${esc(it.nome)}</b><span class="badge deal">Comprato</span><span>${esc(got.titolo)}</span>${newTag(row, got.prezzo)}</span>
+      <span class="val"><span class="price">${eur(got.prezzo)}</span><span>pagato</span></span>`;
+/* lo stesso oggetto da nuovo, accanto al prezzo */
+function newTag(row, pay) {
+  const n = row.nuovo; if (!n) return "";
+  if (n.tipo !== "stesso") return `<span>nuovo circa ${eur(n.prezzo)}</span>`;
+  const d = Math.round(100 * (n.prezzo - pay) / n.prezzo);
+  return `<span class="${d > 0 ? "good" : "badtxt"}">nuovo ${eur(n.prezzo)}${d ? ` · ${d > 0 ? "−" : "+"}${Math.abs(d)}%` : ""}</span>`;
+}
+const CMP = { ok: ["✅ sta con gli altri pezzi", "deal"], avviso: ["⚠️ va bene, ma controlla", "warn"], da_verificare: ["❔ da verificare", "warn"], no: ["❌ non sta con gli altri pezzi", "bad"] };
+const cmpBadge = c => c ? `<span class="badge ${CMP[c.stato][1]}">${CMP[c.stato][0]}</span>` : "";
+function renderProject(top = "") {
+  const { p, items, r, ro } = proj, t = (r || {}).totali;
+  const head = `<header class="topbar" id="prj"><div>${proj.many ? `<a class="back" href="#progetti">‹ Tutti i progetti</a>` : ""}<h1>${esc(p.nome)}</h1>
+      <p>${t ? `${t.comprati} di ${plural(items.length, "pezzo comprato", "pezzi comprati")}` : plural(items.length, "pezzo", "pezzi")}</p></div>
+      ${ro ? "" : `<span class="hbtns">${proj.many ? "" : `<button class="icon-btn" id="pnew" aria-label="Nuovo progetto">${icon("plus")}</button>`}<button class="icon-btn" id="pset" aria-label="Impostazioni del progetto">${icon("gear")}</button></span>`}</header>
+      <p class="busy" id="prj-busy" role="status" hidden></p>`;
+  view.innerHTML = head + top + (t && items.length ? totalCard(p, t, r) + comboCard(p, r, ro) + compatCard(r) : "") +
+    `<div class="section-title">Pezzi</div><div class="parts" id="parts">${items.map(pieceRow).join("") || `<div class="card empty"><b>Ancora nessun pezzo</b>Aggiungi il primo: cosa cercare e quanto vuoi spendere al massimo.</div>`}</div>
+    ${ro ? "" : `<button class="btn primary block" type="button" id="paddp" style="margin-top:14px">${icon("plus")} Aggiungi un pezzo</button>`}
+    ${t ? newCard(p, t, r, items) : ""}
+    ${r && items.length ? `<button class="btn block" type="button" id="pexp" style="margin-top:14px">${icon("share")} Esporta con i link</button>
+    <p class="note" style="margin-top:14px">Aggiornato ${ago(proj.at)}. Si vedono solo annunci confermati in vendita nelle ultime ore.</p>` : ""}`;
+  if (proj.busy) { const el = $("#prj-busy"); el.hidden = false; el.innerHTML = `<span class="spin" aria-hidden="true"></span> Ricalcolo la combinazione…`; }
+  $("#parts").onclick = e => { const b = e.target.closest("[data-i]"); if (b) pieceSheet(items[Number(b.dataset.i)]); };
+  if ($("#pexp")) $("#pexp").onclick = exportSheet;
+  if ($("#newdet")) $("#newdet").onclick = newDetailSheet;
+  if (ro) return;
+  $("#pset").onclick = projectSettings; $("#paddp").onclick = () => pieceForm(null);
+  if ($("#pnew")) $("#pnew").onclick = newProjectSheet;
+  if ($("#combos")) $("#combos").onclick = e => { const b = e.target.closest("[data-pr]"); if (b && b.dataset.pr !== proj.p.priorita) saveProject({ priorita: b.dataset.pr }, `Priorità: ${PRIO[b.dataset.pr][0].toLowerCase()}`); };
+}
+function totalCard(p, t) {
+  const B = t.budget, max = Math.max(B || 0, t.totale) || 1, over = B != null && t.margine < 0;
+  return `<section class="card gauge"><div class="note">${t.completo ? "Totale del progetto" : "Totale dei pezzi trovati finora"}</div>
+    <div class="total num">${eur(t.totale)}</div>
+    ${B != null ? `<div class="verdict ${over ? "no" : "ok"}">${over ? `${eur(-t.margine)} sopra il budget di ${eur(B)}` : t.completo ? `Restano ${eur(t.margine)} del budget di ${eur(B)}` : `Restano ${eur(t.margine)} per i pezzi che mancano`}</div>` : ""}
+    <div class="stack" role="img" aria-label="Spesi ${eur(t.speso)}, da spendere ${eur(t.resta)}"><i class="s1" style="width:${100 * t.speso / max}%"></i><i class="s2" style="width:${100 * t.resta / max}%"></i>${over ? `<i class="lim" style="left:${100 * B / max}%"></i>` : ""}</div>
+    <div class="legend"><span><i class="s1"></i>Spesi ${eur(t.speso)}</span><span><i class="s2"></i>Da spendere ${eur(t.resta)}</span></div>
+    ${t.mancano.length ? `<p class="note">Senza un'offerta sicura: ${t.mancano.map(esc).join(", ")}.</p>` : ""}</section>`;
+}
+/* la combinazione migliore per i pezzi da comprare, con tre priorità a confronto */
+function comboCard(p, r, ro) {
+  const cs = (r.combinazioni || []).filter(c => Object.keys(c.pezzi).length); if (!cs.length) return "";
+  const cur = cs.find(c => c.id === r.priorita) || cs[0], same = cs.every(c => c.resta === cs[0].resta);
+  return `<section class="card combo"><h2>La combinazione migliore</h2>
+    <p class="note">Per i ${plural(Object.keys(cur.pezzi).length, "pezzo", "pezzi")} da comprare con un'offerta sicura, scelti insieme.</p>
+    <div class="combos" id="combos" role="group" aria-label="Priorità">${cs.map(c => `<button type="button" data-pr="${c.id}" aria-pressed="${c.id === r.priorita}" ${ro ? "disabled" : ""}>
+      <span>${PRIO[c.id][0]}</span><b class="num">${eur(c.resta)}</b><small>${c.voto != null ? `voto medio ${num(c.voto)}` : "senza voti"}</small></button>`).join("")}</div>
+    <p class="note">${same ? "Oggi le tre scelte coincidono: non c'è di meglio entro i massimi." : PRIO[r.priorita][1] + "."}</p></section>`;
+}
+function compatCard(r) {
+  const v = r.compatibilita || [], worst = v[0]; if (!(r.regole || []).length) return "";
+  const names = ids => ids.map(i => ((r.pezzi || []).find(x => x.id === i) || {}).nome).filter(Boolean).join(" + ");
+  if (!worst) return `<p class="card cline ok">✅ I pezzi scelti stanno tutti insieme</p>`;
+  return `<section class="card combo"><h2>${worst.stato === "no" ? "❌ Qualcosa non sta insieme" : worst.stato === "da_verificare" ? "❔ Da verificare prima di comprare" : "⚠️ Vanno bene, ma controlla"}</h2>
+    ${v.map(x => `<p class="cv ${x.stato}"><b>${esc(names(x.pezzi))}</b> ${esc(x.testo)}</p>`).join("")}</section>`;
+}
+function pieceRow(it, i) {
+  const row = rowOf(it), k = row.consiglio || {}, rec = k.consigliato, got = it.comprato || k.comprato;
+  if (got) return `<button class="card part is-bought" data-i="${i}">${boughtPart(it, got, row)}</button>`;
+  const bad = (k.compatibilita || []).find(c => c.stato !== "ok"), up = (k.salto || {}).vale ? k.salto : null;
+  const why = !row.id ? "in calcolo…" : row.in_pausa ? "⏸ ricerca in pausa" : row.senza_avviso ? "⚠️ manca un avviso che lo cerchi" : k.modello_scelto ? `🎯 ${esc(k.modello_scelto.nome)}: in attesa di un'offerta`
+    : row.massimo_basso ? `⚠️ il massimo è basso: si parte da ${eur(row.massimo_basso.da)}` : k.potenziale ? `🔎 solo offerte da verificare, da ${eur(k.potenziale.pay)}` : "nessuna offerta sicura entro il massimo";
+  return `<button class="card part" data-i="${i}">
+    <span class="ico">${rec && rec.qualita != null ? `<b class="vote">${num(rec.qualita)}</b>` : icon(rec ? "tag" : "hourglass")}</span>
+    <span class="txt"><b>${esc(it.nome)}${it.quantita > 1 ? ` ×${it.quantita}` : ""}${it.facoltativo ? ` <small>facoltativo</small>` : ""}</b>
+      <span>${rec ? `${rec.scelto ? "✋ " : ""}${esc(rec.source)} · ${esc(rec.title || "")}` : why}</span>
+      ${rec ? newTag(row, rec.pay) : ""}${bad ? `<span class="${bad.stato === "no" ? "badtxt" : "warntxt"}">${CMP[bad.stato][0]}</span>` : ""}
+      ${up ? `<span class="good">⬆️ con ${eur(up.extra)} in più: ${num(up.qualita)}/10</span>` : ""}</span>
+    <span class="val">${rec ? `<span class="price">${eur(rec.pay)}</span>` : `<span class="price" style="color:var(--muted)">–</span>`}<span>${row.massimo ? `max ${eur(row.massimo)}` : ""}</span></span></button>`;
+}
+/* confronto con gli stessi oggetti comprati nuovi (e con l'alternativa già pronta, se c'è) */
+function newCard(p, t, r, items) {
+  const n = t.nuovo, a = r.alternativa; if (!n && !a) return "";
+  const m = n ? Math.max(n.tuo, n.nuovo) : 1, bar = (name, v, c) => `<div class="cbar"><span>${name}</span><b class="num">${eur(v)}</b><i style="width:${100 * v / m}%;background:${c}"></i></div>`;
+  return `<div class="section-title">Confronto</div>` + (n ? `<section class="card combo"><h2>Gli stessi oggetti, tutti nuovi</h2>
+      ${bar("Il tuo progetto", n.tuo, "var(--deal)")}${bar("Tutto nuovo", n.nuovo, "var(--muted)")}
+      <p class="verdict ${n.risparmio >= 0 ? "ok" : "mid"}">${n.risparmio >= 0 ? `Risparmi ${eur(n.risparmio)} (${Math.round(100 * n.risparmio / n.nuovo)}%)` : `Nuovo costerebbe ${eur(-n.risparmio)} in meno`}</p>
+      <p class="note">${n.senza.length ? `Senza ${n.senza.map(esc).join(", ")}: prezzo da nuovo non trovato. ` : ""}${n.indicativi ? `${n.indicativi === 1 ? "Un prezzo è indicativo" : `${n.indicativi} prezzi sono indicativi`}: sto cercando quelli dello stesso modello nei negozi.` : "Prezzi letti nei negozi per gli stessi modelli."}</p>
+      <button class="btn block" type="button" id="newdet">Vedi pezzo per pezzo</button></section>` : "") +
+    (a ? `<section class="card combo"><h2>Già pronto</h2>${a.prezzo ? `<p class="cv"><b>${esc(a.descrizione)}</b> ${eur(a.prezzo)}${t.completo ? ` · il tuo progetto costa ${eur(Math.abs(a.prezzo - t.totale))} in ${a.prezzo >= t.totale ? "meno" : "più"}` : ""}</p>` : ""}
+      ${a.migliore ? `<a class="cv link" href="${esc(safeUrl(a.migliore.url))}" target="_blank" rel="noopener"><b>Il più economico visto ora: ${eur(a.migliore.price)}</b> ${esc(a.migliore.source)} · ${esc(a.migliore.title)} ${icon("ext")}</a>` : ""}</section>` : "");
+}
+function newDetailSheet() {
+  const { items } = proj;
+  openSheet(`<h2>Il tuo progetto e gli stessi oggetti nuovi</h2>
+    <div class="ntab">${items.map(it => { const row = rowOf(it), rec = recOf(it), n = row.nuovo; if (!rec) return "";
+      const d = n ? n.prezzo - rec.pay : 0;
+      return `<div class="nrow"><div><b>${esc(it.nome)}</b><span class="note">${esc(rec.title || "")}</span></div>
+        <div class="r"><b class="num">${eur(rec.pay)}</b><span class="note">${rec.comprato ? "pagato" : esc(rec.source)}</span></div>
+        <div class="r">${n ? (n.url ? `<a href="${esc(safeUrl(n.url))}" target="_blank" rel="noopener"><b class="num">${eur(n.prezzo)}</b></a>` : `<b class="num">≈ ${eur(n.prezzo)}</b>`) + `<span class="note">${n.tipo === "stesso" ? `${esc(n.source)} · ${ago(n.visto * 1000)}` : "indicativo"}</span>` : `<span class="note">non trovato</span>`}</div>
+        <div class="r ${d >= 0 ? "good" : "badtxt"}">${n ? `${d >= 0 ? "−" : "+"}${eur(Math.abs(d))}` : ""}</div></div>`; }).join("")}</div>
+    <p class="note">Prima colonna: quanto paghi tu. Seconda: lo stesso modello nuovo in negozio, con 2 anni di garanzia.</p>
+    <button class="btn block" type="button" id="cancel">Chiudi</button>`);
+  $("#cancel").onclick = closeSheet;
+}
+
+/* ---------- un pezzo ---------- */
+const STATO = { verificato: ["voto verificato", "deal"], tuo: ["voto tuo", "deal"], stima: ["voto stimato", "warn"], provvisorio: ["provvisorio", "warn"], senza_voto: ["senza voto", "plain"],
+  sconsigliato: ["sconsigliato", "bad"], bloccato: ["bloccato", "bad"], da_verificare: ["da verificare", "warn"] };
+const CANDS = {};
+function scoreHtml(x) {
+  /* punteggio di convenienza: non è un prezzo, serve solo a confrontare gli annunci (più basso = meglio) */
+  if (!["verificato", "stima", "provvisorio", "tuo", "senza_voto"].includes(x.stato) || x.comprato) return "";
+  const qv = x.quality_eur || 0;
+  return `<details class="score"><summary>Punteggio di convenienza <b>${eur(x.effective)}</b> <span class="note">più basso = meglio · tocca per il calcolo</span></summary>
+    <table>
+      <tr><td>Prezzo che paghi</td><td>${eur(x.pay)}</td></tr>
+      <tr><td>+ rischio stimato<small>${num(x.rischio_pct)}% del prezzo: un'ipotesi per confrontare, non una perdita misurata</small></td><td>${eur(x.risk_eur)}</td></tr>
+      ${x.garanzia_eur ? `<tr><td>− valore della garanzia<small>nuovo da negozio: 2 anni e reso</small></td><td>${eur(x.garanzia_eur)}</td></tr>` : ""}
+      <tr><td>${qv >= 0 ? "−" : "+"} valore della qualità<small>${x.utile == null ? "senza voto: non conta" : `ogni punto sopra il 5 vale ${eur(x.euro_punto)}${x.qualita > x.sufficiente ? `; oltre ${num(x.sufficiente)} conta meno` : ""}`}</small></td><td>${eur(Math.abs(qv))}</td></tr>
+      <tr class="tot"><td>Punteggio</td><td>${eur(x.effective)}</td></tr>
+    </table></details>`;
+}
+function candCard(x, label, cls) {
+  CANDS[x.key] = x;
+  const st = STATO[x.stato] || [x.stato || "", ""];
+  return `<div class="card cand ${cls}">
+    <span class="note">${x.scelto ? "✋ Scelto da te" : label} · ${esc(x.source)}</span>
+    <a class="title" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.title || "")} ${icon("ext")}</a>
+    <div class="cline"><span class="price">${eur(x.pay)}</span><span class="badge ${st[1]}">${x.qualita != null ? `${num(x.qualita)}/10 · ` : ""}${esc(st[0])}</span>${seenLine(x)}</div>
+    <p class="note" style="margin:6px 0 0">${x.modello ? `<b>${esc(x.modello)}</b> · ` : ""}${esc(x.offerta || x.channel || "")}</p>
+    ${x.verdetto && x.verdetto !== "acquistabile" ? `<div class="verdetto ${x.verdetto}">${x.verdetto === "escludere" ? "⛔" : "🔎"} ${esc((x.motivi || []).join("; ") || "Da verificare")}</div>` : ""}
+    ${(x.verifiche || []).map(v => `<div class="verdetto da_verificare">❓ ${esc(v)}</div>`).join("")}
+    ${x.why ? `<p class="why">${esc(x.why)}</p>` : ""}
+    ${proj.ro ? "" : `<div class="acts2">${x.scelto ? `<button class="btn" type="button" data-unpick="1">Torna al consiglio</button>` : x.stato !== "bloccato" && cls !== "rec" ? `<button class="btn" type="button" data-pick="${esc(x.key)}">${icon("check")} Scegli questo</button>` : ""}
+      <button class="btn" type="button" data-vote="${esc(x.key)}">⭐ ${x.qualita != null ? "Cambia voto" : "Dai un voto"}</button></div>`}
+    ${scoreHtml(x)}
+    ${x.domande ? `<details class="score"><summary>Domande da fare al venditore</summary><pre class="qs">${esc(x.domande)}</pre>
+      <button class="btn block" type="button" data-copy="${esc(x.domande)}">Copia il messaggio</button></details>` : ""}</div>`;
+}
+function pieceSheet(it) {
+  curPiece = it;
+  const row = rowOf(it), k = row.consiglio || {}, got = it.comprato || k.comprato, ro = proj.ro, rec = k.consigliato, n = row.nuovo, L = [];
+  const newLine = pay => !n ? "" : n.tipo === "stesso" ? `<a class="card hint link" href="${esc(safeUrl(n.url))}" target="_blank" rel="noopener">🆕 Lo stesso modello nuovo: <b>${eur(n.prezzo)}</b> su ${esc(n.source)}${pay ? `, ${n.prezzo >= pay ? `risparmi ${eur(n.prezzo - pay)}` : `nuovo costa ${eur(pay - n.prezzo)} in meno`}` : ""} ${icon("ext")}</a>`
+    : `<div class="card hint">🆕 Nuovo circa <b>${eur(n.prezzo)}</b>: prezzo indicativo, sto cercando quello dello stesso modello.</div>`;
+  if (got) L.push(`<div class="card hint">✅ <b>Comprato</b>: ${esc(got.titolo)} a <b>${eur(got.prezzo)}</b>. DonVasco non lo cerca più e sceglie gli altri pezzi perché stiano con lui.</div>${newLine(got.prezzo)}
+      ${ro ? "" : `<button class="btn block" type="button" id="pun">Annulla: non l'ho comprato</button>`}`);
+  else {
+    if (row.massimo_basso) L.push(`<div class="card hint warn">⚠️ Il tuo massimo è ${eur(row.massimo)}, ma le offerte sicure partono da <b>${eur(row.massimo_basso.da)}</b>${row.massimo_basso.tipico ? ` (prezzo tipico ${eur(row.massimo_basso.tipico)})` : ""}.${ro ? "" : `<button class="btn block" type="button" id="pmaxup" style="margin-top:10px">Porta il massimo a ${eur(Math.ceil(row.massimo_basso.da / 10) * 10)}</button>`}</div>`);
+    if (row.in_pausa) L.push(`<div class="card hint warn">⏸ La ricerca è in pausa.${ro ? "" : `<button class="btn block" type="button" id="presume" style="margin-top:10px">Riprendi a cercare</button>`}</div>`);
+    if (row.senza_avviso) L.push(`<div class="card hint warn">⚠️ Nessun avviso cerca questo pezzo: aprilo con Modifica e scrivi cosa cercare.</div>`);
+    if (k.modello_scelto) L.push(`<div class="card hint">🎯 Vuoi <b>${esc(k.modello_scelto.nome)}</b>${k.attesa_modello ? ": nessuna offerta per ora, lo cerco a ogni giro" : ""}.${ro ? "" : `<button class="btn block" type="button" data-unpick="1" style="margin-top:10px">Torna al consiglio</button>`}</div>`);
+    if (k.scelta_persa) L.push(`<div class="card hint warn">⚠️ ${esc(k.scelta_persa)}</div>`);
+    (k.compatibilita || []).forEach(c => L.push(`<div class="card hint ${c.stato === "no" ? "warn" : ""}">${CMP[c.stato][0]}: ${esc(c.testo)}</div>`));
+    if (rec && !rec.scelto && rec.nuovo && row.massimo && rec.pay > row.massimo) L.push(`<p class="note" style="margin:0 0 8px">È nuovo: per la garanzia accetto fino al 25% oltre il massimo.</p>`);
+    if (rec) L.push(candCard(rec, "Consigliato", "rec") + newLine(rec.pay));
+    else if (row.id && !k.modello_scelto) L.push(`<div class="card empty" style="padding:18px"><b>Nessuna offerta sicura</b>${k.potenziale ? "Ci sono solo annunci da verificare." : "DonVasco continua a cercare a ogni giro."}</div>`);
+    if (k.salto) L.push(`<div class="card hint ${k.salto.vale ? "up" : ""}"><b>${k.salto.vale ? "⬆️ Un po' di più, molto meglio" : "Spendere di più?"}</b><br>${esc(k.salto.modello || k.salto.title)}. ${esc(k.salto.testo)}${k.salto.fuori_budget ? " Supera il massimo del pezzo." : ""}
+      <div class="acts2" style="margin-top:10px"><a class="btn" href="${esc(safeUrl(k.salto.url))}" target="_blank" rel="noopener">Apri ${icon("ext")}</a>${ro ? "" : `<button class="btn" type="button" data-pick="${esc(k.salto.key)}">${icon("check")} Scegli questo</button>`}</div></div>`);
+    if (!ro) L.push(`<div class="row2" style="margin:12px 0"><button class="btn" type="button" id="pcmp">⚖️ Confronta (${(k.confronto || []).length})</button><button class="btn" type="button" id="pmod">🎯 Modello preciso</button></div>
+      <button class="btn primary block" type="button" id="pbought">${icon("check")} L'ho comprato</button>`);
+    if (k.potenziale) L.push(`<div class="section-title sm">Affare da verificare</div>` + candCard(k.potenziale, "Da verificare", "alt"));
+    if ((k.alternative || []).length) L.push(`<div class="section-title sm">Alternative</div>` + k.alternative.map(a => candCard(a, a.automatico ? "Consiglio automatico" : "Alternativa", "alt")).join(""));
+    if (k.fuori_budget) L.push(`<div class="section-title sm">Sopra il massimo</div>` + candCard(k.fuori_budget, "Sopra il massimo", "alt"));
+  }
+  openSheet(`<h2>${esc(it.nome)}</h2>${L.join("")}
+    <div class="tiles" style="margin-top:14px"><div class="card tile"><b class="num">${eur(row.tipico)}</b><span>prezzo tipico, 30 giorni</span></div><div class="card tile"><b class="num">${eur(row.massimo)}</b><span>il tuo massimo</span></div></div>
+    ${(it.avvisi || []).length ? `<div class="row2"><a class="btn" href="#annunci/${it.avvisi[0]}">Annunci</a><a class="btn" href="#mercato/${it.avvisi[0]}">Prezzi</a></div>` : ""}
+    ${ro ? "" : `<button class="btn block" type="button" id="pedit" style="margin-top:12px">${icon("gear")} Modifica il pezzo</button>`}
+    <button class="btn block" type="button" id="cancel" style="margin-top:12px">Chiudi</button>`);
+  $("#cancel").onclick = closeSheet;
+  document.querySelectorAll("#sheet-root a[href^='#']").forEach(a => a.addEventListener("click", closeSheet));
+  const on = (id, f) => { const el = $(id); if (el) el.onclick = f; };
+  on("#pun", () => saveItem(it, { comprato: null }, "Tolto: DonVasco torna a cercarlo"));
+  on("#pcmp", () => compareListSheet(it)); on("#pmod", () => modelSheet(it)); on("#pbought", () => boughtSheet(it)); on("#pedit", () => pieceForm(it));
+  on("#pmaxup", () => setMax(it, Math.ceil(row.massimo_basso.da / 10) * 10));
+  on("#presume", async () => { const { error } = await sb.from("watches").update({ active: true }).in("id", it.avvisi); if (error) return toast("Non salvato: " + error.message, true);
+    closeSheet(); wakePc(); toast("Riprendo a cercarlo"); recalc(); });
+}
+async function setMax(it, max) {
+  const { error } = await sb.from("watches").update({ price_max: max }).in("id", it.avvisi || []);
+  if (error) return toast("Non salvato: " + error.message, true);
+  closeSheet(); wakePc(); toast(`Massimo per ${it.nome}: ${eur(max)}`); recalc();
+}
+document.addEventListener("click", e => {
+  const p = e.target.closest("[data-pick]"), u = e.target.closest("[data-unpick]"), m = e.target.closest("[data-mpick]"), v = e.target.closest("[data-vote]");
+  if (!curPiece || !proj || proj.ro) return;
+  if (p) return saveItem(curPiece, { scelta: p.dataset.pick }, "Scelto: gli altri pezzi si adattano");
+  if (u) return saveItem(curPiece, { scelta: null }, "Torno al consiglio automatico");
+  if (m) return saveItem(curPiece, { scelta: "modello:" + m.dataset.mpick }, "Modello scelto: lo cerco a ogni giro");
+  if (v && CANDS[v.dataset.vote]) return voteSheet(curPiece, CANDS[v.dataset.vote]);
+});
+
+/* ---------- comparatore: tutti gli annunci di un pezzo affiancati ---------- */
+let cmpSort = "score";
+function compareListSheet(it) {
+  const k = rowOf(it).consiglio || {}, all = k.confronto || [], cur = k.consigliato, V = { acquistabile: 0, da_verificare: 1 };
+  const sorted = [...all].sort(cmpSort === "price" ? (a, b) => a.pay - b.pay : cmpSort === "quality" ? (a, b) => (b.qualita ?? -1) - (a.qualita ?? -1) || a.pay - b.pay
+    : (a, b) => (V[a.verdetto] ?? 2) - (V[b.verdetto] ?? 2) || a.effective - b.effective);
+  openSheet(`<h2>Confronta · ${esc(it.nome)}</h2>
+    <p class="note" style="margin:0 0 10px">${plural(all.length, "annuncio confermato", "annunci confermati")} in vendita. La compatibilità è con i pezzi scelti ora per gli altri posti.</p>
+    <div class="seg" id="csort" style="margin-bottom:12px">${[["score", "Convenienza"], ["price", "Prezzo"], ["quality", "Voto"]].map(([v, l]) => `<button type="button" data-s="${v}" aria-pressed="${cmpSort === v}">${l}</button>`).join("")}</div>
+    ${sorted.map(x => { CANDS[x.key] = x; const sel = cur && cur.key === x.key, c = x.compat;
+      return `<div class="card cmp-row ${sel ? "sel" : ""}"><div class="top"><span class="price">${eur(x.pay)}</span><a class="t" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.title || "")} ${icon("ext")}</a></div>
+        <div class="meta"><span class="badge plain">${esc(x.source)}</span><span class="badge plain">${x.qualita == null ? "senza voto" : num(x.qualita) + "/10"}</span>${c && c.stato !== "ok" ? cmpBadge(c) : ""}
+          ${x.verdetto === "da_verificare" ? `<span class="badge warn">🔎 da verificare</span>` : x.verdetto === "escludere" ? `<span class="badge bad">⛔ da escludere</span>` : ""}${x.fuori_budget ? `<span class="badge warn">sopra il massimo</span>` : ""}</div>
+        <div class="why2">${[x.modello, `punteggio ${eur(x.effective)}`, ...(x.verdetto !== "acquistabile" ? x.motivi || [] : []), ...((c || {}).testi || [])].filter(Boolean).map(esc).join(" · ")}</div>
+        <div class="acts">${sel ? `<span class="btn" style="pointer-events:none">✓ Scelto</span>` : x.verdetto === "escludere" ? "" : `<button class="btn" type="button" data-pick="${esc(x.key)}">${icon("check")} Scegli</button>`}<button class="btn" type="button" data-vote="${esc(x.key)}">⭐ Voto</button></div></div>`; }).join("")
+      || `<div class="card empty" style="padding:18px"><b>Nessun annuncio</b>Arrivano al prossimo giro del PC.</div>`}
+    <button class="btn block" type="button" id="cback" style="margin-top:8px">Indietro</button>`);
+  $("#csort").onclick = e => { const b = e.target.closest("[data-s]"); if (b) { cmpSort = b.dataset.s; compareListSheet(it); } };
+  $("#cback").onclick = () => pieceSheet(it);
+}
+/* ---------- modello preciso: lo fissi anche se non c'è ancora un'offerta ---------- */
+async function modelsOf(it) {
+  if (!proj.models) { const { data } = await sb.from("projects").select("modelli").eq("id", proj.p.id).maybeSingle(); proj.models = (data && data.modelli) || {}; }
+  return proj.models[it.categoria] || [];
+}
+async function modelSheet(it) {
+  openSheet(`<h2>Modello preciso · ${esc(it.nome)}</h2>${skeleton(2)}`);
+  const list = await modelsOf(it), row = rowOf(it), k = row.consiglio || {}, chosen = (k.modello_scelto || {}).id, C = row.modelli_compat || {};
+  openSheet(`<h2>Modello preciso · ${esc(it.nome)}</h2>
+    <p class="note" style="margin:0 0 10px">Fissa il modello che vuoi anche senza offerte: DonVasco lo cerca a ogni giro e gli altri pezzi si adattano alle sue misure.</p>
+    ${list.length > 6 ? `<label class="field" style="margin-bottom:12px">Cerca nell'elenco<input id="mq" type="text" autocomplete="off"></label>` : ""}
+    <div id="mlist">${[...list].sort((a, b) => (b.qualita ?? -1) - (a.qualita ?? -1)).map(m => { const c = C[m.id], of = (k.confronto || []).filter(x => x.model_id === m.id && x.verdetto !== "escludere"), st = STATO[m.stato] || ["", "plain"];
+      return `<div class="card cmp-row ${chosen === m.id ? "sel" : ""}" data-n="${esc(norm(m.nome))}"><div class="top"><b class="t">${esc(m.nome)}</b></div>
+        <div class="meta"><span class="badge ${st[1]}">${m.qualita == null ? "senza voto" : `${num(m.qualita)}/10 · ${esc(st[0])}`}</span>${c ? cmpBadge(c) : ""}<span class="badge ${of.length ? "deal" : "plain"}">${of.length ? `${plural(of.length, "annuncio", "annunci")}, da ${eur(Math.min(...of.map(x => x.pay)))}` : "nessun annuncio ora"}</span></div>
+        <div class="why2">${esc([m.nota !== m.nome ? m.nota.split(": ").slice(1).join(": ") : "", ...((c || {}).testi || [])].filter(Boolean).join(" · "))}</div>
+        <div class="acts">${chosen === m.id ? `<span class="btn" style="pointer-events:none">✓ Scelto</span>` : `<button class="btn" type="button" data-mpick="${esc(m.id)}">🎯 Voglio questo</button>`}</div></div>`; }).join("")
+      || `<div class="card empty" style="padding:18px"><b>Nessun modello con un voto</b>Dai un voto a un annuncio, oppure fatti aiutare da un'AI dalle impostazioni del progetto.</div>`}</div>
+    <button class="btn block" type="button" id="madd" style="margin-top:8px">${icon("plus")} Aggiungi un modello</button>
+    <button class="btn block" type="button" id="mback" style="margin-top:8px">Indietro</button>`);
+  if ($("#mq")) $("#mq").oninput = e => { const q = norm(e.target.value); document.querySelectorAll("#mlist [data-n]").forEach(el => { el.hidden = q && !q.split(" ").every(w => el.dataset.n.includes(w)); }); };
+  $("#madd").onclick = () => voteSheet(it, null); $("#mback").onclick = () => pieceSheet(it);
+}
+/* ---------- voto: quanto vale un modello, e le misure che servono alla compatibilità ---------- */
+async function voteSheet(it, x) {
+  const list = await modelsOf(it), known = x && x.model_id && list.find(m => m.id === x.model_id), misure = ((proj.r || {}).misure || {})[it.categoria] || [];
+  const car = (x && x.car) || {}, val = v => Array.isArray(v) ? v.join(", ") : v ?? "";
+  openSheet(`<h2>${known ? "Cambia il voto" : "Dai un voto"}</h2>
+    ${x ? `<p class="note">${esc(x.title || "")}</p>` : ""}
+    <form class="form" id="vf">
+      <label class="field">Modello <small>le parole che lo riconoscono: devono esserci tutte nel titolo</small><input type="text" name="nome" required value="${esc(known ? known.nome : x ? modelGuess(x.title) : "")}" ${known ? "readonly" : ""}></label>
+      <label class="field">Voto da 0 a 10 <small>quanto è buono rispetto agli altri dello stesso tipo; 7 = va bene, 9 = tra i migliori</small><input type="number" name="voto" min="0" max="10" step="0.5" inputmode="decimal" value="${known && known.qualita != null ? known.qualita : ""}"></label>
+      ${misure.map(m => `<label class="field">${esc(cap(m.nome))}${m.unita ? ` (${esc(m.unita)})` : ""} <small>${(m.valori || []).length ? `es. ${esc(m.valori.slice(0, 5).join(", "))}` : "serve alla compatibilità; più valori separati da virgola"}</small><input type="text" name="car:${esc(m.car)}" value="${esc(val(car[m.car]))}"></label>`).join("")}
+      <button class="btn primary block" type="submit">Salva</button><button class="btn block" type="button" id="cancel">Annulla</button></form>`);
+  $("#cancel").onclick = () => pieceSheet(it);
+  $("#vf").onsubmit = async ev => {
+    ev.preventDefault(); const f = new FormData(ev.target), voto = f.get("voto") === "" ? null : Number(f.get("voto")), nome = f.get("nome").trim(), spec = {};
+    misure.forEach(m => { const v = String(f.get("car:" + m.car) || "").trim(); if (!v) return; const xs = v.split(",").map(s => s.trim()).filter(Boolean).map(s => /^\d+([.,]\d+)?$/.test(s) ? Number(s.replace(",", ".")) : s); spec[m.car] = xs.length > 1 ? xs : xs[0]; });
+    const entry = { ...(known ? { id: known.id } : {}), nome, voto, da: "tuo", ...(Object.keys(spec).length ? { caratteristiche: spec } : {}) };
+    const catalogo = mergeCatalog(proj.p.catalogo, { [it.categoria]: { modelli: [entry] } });
+    proj.models = null; closeSheet(); saveProject({ catalogo }, "Voto salvato: ricalcolo i consigli");
+  };
+}
+const STOP = new Set("con per e di da the and nuovo nuova usato usata vendo come colore nero nera bianco bianca black white originale garanzia perfetto perfetta ottimo ottime condizioni spedizione scatola".split(" "));
+const modelGuess = t => String(t || "").split(/\s+/).filter(w => w && !STOP.has(norm(w))).slice(0, 5).join(" ");
+/* unisce modelli e caratteristiche: uno stesso modello (id o nome) si aggiorna, non si duplica */
+function mergeCatalog(a, b) {
+  const out = JSON.parse(JSON.stringify(a || {}));
+  for (const [cat, s] of Object.entries(b || {})) {
+    const o = out[cat] = out[cat] || {}; o.modelli = o.modelli || [];
+    (s.modelli || []).forEach(m => { const i = o.modelli.findIndex(x => (m.id && x.id === m.id) || norm(x.nome || "") === norm(m.nome || "")), old = o.modelli[i];
+      if (i < 0) o.modelli.push(m); else if (!(m.da === "ai" && old.da === "tuo")) o.modelli[i] = { ...old, ...m, caratteristiche: { ...(old.caratteristiche || {}), ...(m.caratteristiche || {}) } }; });
+    if (s.caratteristiche) o.caratteristiche = { ...(o.caratteristiche || {}), ...s.caratteristiche };
+  }
+  return out;
+}
+/* ---------- "L'ho comprato" (D89) ---------- */
+async function boughtSheet(it) {
+  const r = recOf(it), models = await modelsOf(it);
+  openSheet(`<h2>L'ho comprato · ${esc(it.nome)}</h2>
+    <p class="note" style="margin:0 0 10px">Scegli l'annuncio da cui l'hai comprato (ci sono anche quelli già venduti) oppure scrivilo tu.</p>
+    <div id="blist">${skeleton(1)}</div>
+    <label class="field">Cosa hai comprato<input id="bt" type="text" value="${esc(r ? r.title : "")}" autocomplete="off"></label>
+    <label class="field">Prezzo pagato (€), spedizione compresa<input id="bp" type="number" inputmode="decimal" step="0.01" min="0" value="${r ? r.pay : ""}"></label>
+    ${models.length ? `<label class="field">Modello <small>per compatibilità, voto e prezzo da nuovo</small><select class="select" id="bm"><option value="">Riconoscilo dal nome</option>${models.map(m => `<option value="${esc(m.id)}" ${r && r.model_id === m.id ? "selected" : ""}>${esc(m.nome)}</option>`).join("")}</select></label>` : ""}
+    <input id="bu" type="hidden" value="${esc(r ? r.url || "" : "")}">
+    <button class="btn primary block" type="button" id="bsave" style="margin-top:12px">${icon("check")} Segna come comprato</button>
+    <button class="btn block" type="button" id="bback" style="margin-top:8px">Indietro</button>`);
+  $("#bback").onclick = () => pieceSheet(it);
+  $("#bsave").onclick = () => {
+    const titolo = $("#bt").value.trim(), prezzo = parseFloat(String($("#bp").value).replace(",", "."));
+    if (!titolo || !(prezzo >= 0)) return toast("Scrivi cosa hai comprato e quanto l'hai pagato", true);
+    saveItem(it, { comprato: { titolo, prezzo, modello: ($("#bm") && $("#bm").value) || null, url: $("#bu").value || "" }, scelta: null }, "Segnato come comprato");
+  };
+  const { data } = (it.avvisi || []).length ? await sb.from("listings").select("key,title,price,url,source,gone_at,notified_at").in("watch_id", it.avvisi).order("notified_at", { ascending: false }).limit(15) : { data: [] };
+  const conf = ((rowOf(it).consiglio || {}).confronto || []).slice(0, 5).map(x => ({ title: x.title, price: x.pay, url: x.url, source: x.source, model_id: x.model_id }));
+  const seen = new Set(), all = [...(data || []), ...conf].filter(x => { const id = x.url || x.title; if (seen.has(id)) return false; seen.add(id); return true; });
+  if (!$("#blist")) return;
+  $("#blist").innerHTML = all.length ? `<div class="card mlist" style="margin-bottom:12px">${all.map((x, i) => `<a href="#" data-bi="${i}"><span class="t">${esc(x.title || "")}<small>${esc(x.source || "")}${x.gone_at ? " · venduto" : ""}${x.notified_at ? " · " + ago(x.notified_at) : ""}</small></span><span class="price">${eur(x.price)}</span></a>`).join("")}</div>` : "";
+  $("#blist").onclick = e => { const a = e.target.closest("[data-bi]"); if (!a) return; e.preventDefault();
+    const x = all[+a.dataset.bi]; $("#bt").value = x.title || ""; $("#bp").value = x.price ?? ""; $("#bu").value = x.url || "";
+    if ($("#bm")) $("#bm").value = x.model_id && models.some(m => m.id === x.model_id) ? x.model_id : ""; $("#bp").focus(); };
+}
+
+/* ---------- aggiungere e modificare i pezzi ---------- */
+const plainWatch = (name, q, max, extra = {}) => ({ name, queries: Array.isArray(q) ? q : list(q), price_min: 0, price_max: Number(max) || 999999, require_any: [], require_also: [], exclude: ["@pertinente"],
+  exclude_broken: true, exclude_buyers: true, active: true, sources: ["tutte"], ...extra });
+const limitMsg = e => /limite|avvisi/i.test(e.message || "") ? "Hai raggiunto il numero massimo di avvisi: ogni pezzo ne usa uno. Fermane o eliminane qualcuno, oppure chiedi di alzare il limite." : "Non salvato: " + e.message;
+async function createPiece(pid, pname, d) {      /* un avviso che lo cerca + il pezzo; ritorna un errore o null */
+  let avvisi = d.avvisi || [];
+  if (d.query && d.query.length) {
+    const { data, error } = await sb.from("watches").insert(plainWatch(`${pname} · ${d.nome}`, d.query, d.max, d.watch || {})).select().single();
+    if (error) return error; avvisi = [...avvisi, data.id]; watches.push(data);
+  }
+  const { error } = await sb.from("project_items").insert({ project_id: pid, nome: d.nome, categoria: d.categoria || slugOf(d.nome), posizione: d.posizione ?? 99, quantita: d.quantita || 1, facoltativo: !!d.facoltativo, condizione: d.condizione || "tutti", avvisi, scelta: d.scelta || null });
+  return error || null;
+}
+function pieceForm(it) {
+  const pc = proj.p.tipo === "pc", used = new Set(proj.items.flatMap(x => x.avvisi || [])), mine = (it ? it.avvisi || [] : []).map(id => watches.find(w => w.id === id)).filter(Boolean);
+  const free = watches.filter(w => !used.has(w.id)), v = it || { nome: "", quantita: 1, condizione: "tutti" };
+  openSheet(`<h2>${it ? "Modifica il pezzo" : "Aggiungi un pezzo"}</h2><form class="form" id="pf">
+    <label class="field">Nome <input type="text" name="nome" required value="${esc(v.nome)}" placeholder="es. Obiettivo"></label>
+    ${pc ? `<label class="field">Tipo di pezzo <small>per voti e compatibilità già pronti</small><select class="select" name="categoria">${Object.entries(PC_CATS).map(([k, l]) => `<option value="${k}" ${v.categoria === k ? "selected" : ""}>${l}</option>`).join("")}<option value="" ${it && !PC_CATS[v.categoria] ? "selected" : ""}>Altro</option></select></label>` : ""}
+    ${it ? `<div class="field">Avvisi che lo cercano<div class="wl">${mine.map(w => `<div class="statusrow"><span class="nm" style="text-transform:none">${esc(shortName(w.name))}<br><span class="note">${esc((w.queries || []).join(", "))} · max ${eur(w.price_max)}${w.active ? "" : " · in pausa"}</span></span><button class="icon-btn" type="button" data-wedit="${w.id}" aria-label="Modifica avviso">${icon("gear")}</button><button class="icon-btn" type="button" data-wdel="${w.id}" aria-label="Scollega avviso">${icon("trash")}</button></div>`).join("") || `<p class="note" style="margin:0">Nessuno: scrivi qui sotto cosa cercare.</p>`}</div></div>` : ""}
+    <label class="field">${it ? "Aggiungi una ricerca" : "Cosa cercare"} <small>come in Cerca; più ricerche separate da virgola</small><input type="text" name="query" ${it || free.length ? "" : "required"} placeholder="es. sigma 18-50 2.8 canon rf"></label>
+    <label class="field">Prezzo massimo € <input type="number" name="max" min="1" step="1" inputmode="numeric" value="${mine.length ? Math.max(...mine.map(w => w.price_max)) : ""}" ${it ? "" : "placeholder=\"quanto vuoi spendere al massimo\""}></label>
+    ${free.length ? `<label class="field">${it ? "Collega un avviso che hai già" : "Oppure usa un avviso che hai già"}<select class="select" name="avviso"><option value="">nessuno</option>${free.map(w => `<option value="${w.id}">${esc(shortName(w.name))}</option>`).join("")}</select></label>` : ""}
+    <div class="row2"><label class="field">Quanti <input type="number" name="quantita" min="1" max="99" inputmode="numeric" value="${v.quantita || 1}"></label>
+      <label class="field">Condizione<select class="select" name="condizione">${[["tutti", "Usato e nuovo"], ["usato", "Solo usato"], ["nuovo", "Solo nuovo"]].map(([k, l]) => `<option value="${k}" ${v.condizione === k ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
+    <label class="toggle-row"><span>Facoltativo<small style="display:block;color:var(--muted);font-weight:500">Conta nel totale solo se lo scegli o lo compri</small></span> <span class="switch"><input type="checkbox" name="facoltativo" ${v.facoltativo ? "checked" : ""}><span></span></span></label>
+    <button class="btn primary block" type="submit">${it ? "Salva" : "Aggiungi"}</button>
+    ${it ? `<button class="btn danger block" type="button" id="pdel">Togli dal progetto</button>` : ""}<button class="btn block" type="button" id="cancel">Annulla</button></form>`);
+  $("#cancel").onclick = () => it ? pieceSheet(it) : closeSheet();
+  if (it) $("#pf").addEventListener("click", e => { const ed = e.target.closest("[data-wedit]"), d = e.target.closest("[data-wdel]");
+    if (ed) return editWatch(watches.find(w => w.id === Number(ed.dataset.wedit)), null, () => { route(); });
+    if (d) saveItem(it, { avvisi: it.avvisi.filter(x => x !== Number(d.dataset.wdel)) }, "Avviso scollegato: resta tra gli Avvisi"); });
+  if (it) $("#pdel").onclick = async () => {
+    const own = mine.filter(w => !proj.items.some(x => x !== it && (x.avvisi || []).includes(w.id)));
+    if (!confirm(`Togliere "${it.nome}" dal progetto?`)) return;
+    const { error } = await sb.from("project_items").delete().eq("id", it.id); if (error) return toast("Non tolto: " + error.message, true);
+    if (own.length && confirm(`Eliminare anche ${own.length === 1 ? "l'avviso che lo cercava" : `i ${own.length} avvisi che lo cercavano`}? Se scegli Annulla ${own.length === 1 ? "resta" : "restano"} tra gli Avvisi.`)) await sb.from("watches").delete().in("id", own.map(w => w.id));
+    proj.items = proj.items.filter(x => x !== it); closeSheet(); toast("Tolto dal progetto"); renderProject(); recalc();
+  };
+  $("#pf").onsubmit = async ev => {
+    ev.preventDefault(); const f = new FormData(ev.target), nome = f.get("nome").trim(), query = list(f.get("query")), link = Number(f.get("avviso")) || null, max = Number(f.get("max")) || null;
+    if (!it && !query.length && !link) return toast("Scrivi cosa cercare oppure scegli un avviso", true);
+    const base = { nome, categoria: (pc && f.get("categoria")) || (it && !(pc && PC_CATS[it.categoria]) ? it.categoria : slugOf(nome)), quantita: Number(f.get("quantita")) || 1, facoltativo: f.has("facoltativo"), condizione: f.get("condizione") };
+    if (!it) { const e = await createPiece(proj.p.id, proj.p.nome, { ...base, query, max, avvisi: link ? [link] : [], posizione: proj.items.length }); if (e) return toast(limitMsg(e), true);
+      const { data } = await sb.from("project_items").select("*").eq("project_id", proj.p.id).order("posizione").order("id"); proj.items = data || proj.items;
+      closeSheet(); wakePc(); toast("Aggiunto: le prime offerte arrivano tra pochi minuti"); renderProject(); return recalc(); }
+    let avvisi = [...(it.avvisi || []), ...(link ? [link] : [])];
+    if (query.length) { const { data, error } = await sb.from("watches").insert(plainWatch(`${proj.p.nome} · ${nome}`, query, max)).select().single(); if (error) return toast(limitMsg(error), true); avvisi.push(data.id); watches.push(data); }
+    if (max && mine.some(w => Number(w.price_max) !== max)) { const { error } = await sb.from("watches").update({ price_max: max }).in("id", mine.map(w => w.id)); if (error) return toast("Massimo non salvato: " + error.message, true); await loadWatches(); }
+    wakePc(); saveItem(it, { ...base, avvisi }, "Pezzo salvato");
+  };
+}
+
+/* ---------- nuovo progetto ---------- */
+function newProjectSheet() {
+  let tipo = "pc";
+  openSheet(`<h2>Nuovo progetto</h2><form class="form" id="nf">
+    <div class="tpls" id="tpls" role="group" aria-label="Da cosa partire">${Object.entries(TEMPLATES).map(([k, t]) => `<button type="button" data-t="${k}" aria-pressed="${k === tipo}"><span aria-hidden="true">${t.ico}</span><b>${t.nome}</b><small>${t.nota}</small></button>`).join("")}</div>
+    <label class="field">Nome <input type="text" name="nome" required placeholder="es. PC di Marco"></label>
+    <label class="field">Budget € <small>tutto compreso; puoi lasciarlo vuoto</small><input type="number" name="budget" min="1" step="1" inputmode="numeric"></label>
+    <div id="npieces"></div>
+    <button class="btn primary block" type="submit">Crea il progetto</button><button class="btn block" type="button" id="cancel">Annulla</button></form>`);
+  const draw = () => { const t = TEMPLATES[tipo]; $("#npieces").innerHTML = t.pezzi.length ? `<p class="note" style="margin:0 0 8px">Scrivi cosa cercare per i pezzi che ti servono; quelli vuoti non si aggiungono. Puoi farlo anche dopo.</p>` + t.pezzi.map(([n, , ex], i) =>
+      `<div class="npiece"><b>${n}</b><input type="text" data-q="${i}" placeholder="es. ${ex}" aria-label="${n}: cosa cercare"><input type="number" data-m="${i}" min="1" inputmode="numeric" placeholder="max €" aria-label="${n}: prezzo massimo"></div>`).join("") : ""; };
+  draw();
+  $("#tpls").onclick = e => { const b = e.target.closest("[data-t]"); if (!b) return; tipo = b.dataset.t; document.querySelectorAll("#tpls button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); draw(); };
+  $("#cancel").onclick = closeSheet;
+  $("#nf").onsubmit = async ev => {
+    ev.preventDefault(); const f = new FormData(ev.target), t = TEMPLATES[tipo], nome = f.get("nome").trim(), btn = ev.target.querySelector("[type=submit]");
+    const todo = t.pezzi.map(([n, cat], i) => ({ nome: n, categoria: cat, posizione: i, query: list(($(`[data-q="${i}"]`) || {}).value), max: Number(($(`[data-m="${i}"]`) || {}).value) || null })).filter(x => x.query.length);
+    btn.disabled = true;
+    const { data, error } = await sb.from("projects").insert({ nome, tipo: tipo === "pc" ? "pc" : tipo, budget: Number(f.get("budget")) || null, regole: t.regole || [], catalogo: t.catalogo || {} }).select("id").single();
+    if (error) { btn.disabled = false; return toast("Non creato: " + error.message, true); }
+    for (const d of todo) { const e = await createPiece(data.id, nome, d); if (e) { toast(limitMsg(e), true); break; } }
+    if (todo.length) wakePc();
+    closeSheet(); toast(todo.length ? "Progetto creato: le prime offerte arrivano tra pochi minuti" : "Progetto creato: ora aggiungi i pezzi");
+    location.hash === `#progetti/${data.id}` ? route() : (location.hash = `progetti/${data.id}`);
+  };
+}
+
+/* ---------- impostazioni del progetto ---------- */
+function projectSettings() {
+  const { p, r } = proj, a = p.alternativa || {}, cats = [...new Map(proj.items.map(i => [i.categoria, i.nome])).entries()];
+  const ready = ((r || {}).regole || []).slice(0, Math.max(0, ((r || {}).regole || []).length - (p.regole || []).length));
+  openSheet(`<h2>Impostazioni</h2><form class="form" id="sf3">
+      <label class="field">Nome <input type="text" name="nome" required value="${esc(p.nome)}"></label>
+      <label class="field">Budget € <input type="number" name="budget" min="1" step="1" inputmode="numeric" value="${p.budget ?? ""}"></label>
+      <label class="field">Alternativa già pronta <small>da confrontare con il totale, es. un PC assemblato</small><input type="text" name="ad" value="${esc(a.descrizione || "")}"></label>
+      <label class="field">Quanto costa € <input type="number" name="ap" min="0" step="0.01" inputmode="decimal" value="${a.prezzo ?? ""}"></label>
+      <button class="btn primary block" type="submit">Salva</button></form>
+    <div class="section-title sm">Voti e compatibilità</div>
+    <button class="btn block" type="button" id="aibtn">✨ Fatti aiutare da un'AI</button>
+    <p class="note">Prepara un testo per Claude o ChatGPT: modelli consigliati con voto, misure e regole di compatibilità. Incolli la risposta qui e DonVasco la usa.</p>
+    <div class="card" id="rules">${ready.length ? `<details class="score" style="padding:12px 16px"><summary>${plural(ready.length, "controllo già pronto", "controlli già pronti")}</summary>${ready.map(x => `<p class="note" style="margin:6px 0">${esc(cap(x.testo))}</p>`).join("")}</details>` : ""}
+      ${(p.regole || []).map((x, i) => `<div class="statusrow"><span class="nm" style="text-transform:none;font-weight:600">${esc(cap(x.x || x.car))} ${{ "<=": "≤", ">=": "≥", "=": "=", richiede: "→" }[x.op] || x.op} ${esc(x.y || x.con || x.valore)}</span><button class="icon-btn" type="button" data-rdel="${i}" aria-label="Elimina regola">${icon("trash")}</button></div>`).join("")}
+      ${!ready.length && !(p.regole || []).length ? `<p class="note" style="padding:12px 16px;margin:0">Nessun controllo: i pezzi si scelgono uno per uno.</p>` : ""}</div>
+    ${cats.length > 1 ? `<details class="score"><summary>Aggiungi un controllo di compatibilità</summary><form class="form" id="rf" style="margin-top:12px">
+      <div class="row2"><label class="field">Di questo pezzo<select class="select" name="da">${cats.map(([c, n]) => `<option value="${esc(c)}">${esc(n)}</option>`).join("")}</select></label><label class="field">la misura<input type="text" name="car" required placeholder="es. attacco"></label></div>
+      <label class="field">deve essere<select class="select" name="op"><option value="=">uguale a</option><option value="<=">al massimo</option><option value=">=">almeno</option></select></label>
+      <div class="row2"><label class="field">di questo<select class="select" name="a">${cats.map(([c, n], i) => `<option value="${esc(c)}" ${i === 1 ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label><label class="field">la misura<input type="text" name="con" required placeholder="es. attacco"></label></div>
+      <button class="btn block" type="submit">Aggiungi il controllo</button><p class="note">Le misure di ogni modello si scrivono con "Dai un voto".</p></form></details>` : ""}
+    <button class="btn danger block" type="button" id="prdel" style="margin-top:18px">Elimina il progetto</button>
+    <button class="btn block" type="button" id="cancel" style="margin-top:8px">Chiudi</button>`);
+  $("#cancel").onclick = closeSheet; $("#aibtn").onclick = aiSheet;
+  $("#sf3").onsubmit = ev => { ev.preventDefault(); const f = new FormData(ev.target), ad = f.get("ad").trim(), ap = Number(f.get("ap")) || null; closeSheet();
+    saveProject({ nome: f.get("nome").trim(), budget: Number(f.get("budget")) || null, alternativa: ad || ap || a.avviso ? { ...a, descrizione: ad, prezzo: ap } : null }, "Salvato"); };
+  $("#rules").onclick = e => { const b = e.target.closest("[data-rdel]"); if (!b) return; closeSheet(); saveProject({ regole: p.regole.filter((_, i) => i !== Number(b.dataset.rdel)) }, "Controllo eliminato"); };
+  if ($("#rf")) $("#rf").onsubmit = ev => { ev.preventDefault(); const f = new FormData(ev.target), name = c => (cats.find(x => x[0] === c) || [])[1] || c, da = f.get("da"), a2 = f.get("a"), car = f.get("car").trim(), con = f.get("con").trim();
+    if (da === a2) return toast("Scegli due pezzi diversi", true);
+    closeSheet(); saveProject({ regole: [...(p.regole || []), { da, car: slugOf(car), op: f.get("op"), a: a2, con: slugOf(con), x: `${car} (${name(da)})`, y: `${con} (${name(a2)})` }] }, "Controllo aggiunto"); };
+  $("#prdel").onclick = async () => {
+    if (!confirm(`Eliminare il progetto "${p.nome}"? Gli avvisi restano.`)) return;
+    const { error } = await sb.from("projects").delete().eq("id", p.id); if (error) return toast("Non eliminato: " + error.message, true);
+    closeSheet(); toast("Progetto eliminato"); proj = null; location.hash === "#progetti" ? route() : (location.hash = "progetti");
+  };
+}
+/* ---------- aiuto di un'AI: testo da copiare e risposta da incollare (nessun costo, nessuna chiave) ---------- */
+function aiPrompt() {
+  const { p, items } = proj, mis = (proj.r || {}).misure || {};
+  const L = items.map(it => { const ws = (it.avvisi || []).map(id => watches.find(w => w.id === id)).filter(Boolean), got = it.comprato;
+    return `- ${it.nome} (categoria "${it.categoria}")${got ? `: GIÀ COMPRATO, ${got.titolo}` : `: cerco "${ws.flatMap(w => w.queries || []).slice(0, 2).join('", "')}"${ws.length ? `, massimo ${eur(Math.max(...ws.map(w => w.price_max)))}` : ""}`}${(mis[it.categoria] || []).length ? `; misure che servono: ${mis[it.categoria].map(m => `${m.car} (${m.nome}${m.unita ? ", in " + m.unita : ""}${(m.valori || []).length ? `; scrivi uno di questi: ${m.valori.join(", ")}` : ""})`).join(", ")}` : ""}`; });
+  const ready = ((proj.r || {}).regole || []).map(x => x.testo);
+  return `Sto comprando i pezzi per un progetto, usati o nuovi, e un mio programma sceglie la combinazione migliore. Mi servono i dati per farlo scegliere bene.
+
+Progetto: ${p.nome}${p.budget ? `, budget ${eur(p.budget)}` : ""}
+Pezzi:
+${L.join("\n") || "- ancora nessuno: proponili tu"}
+
+Cosa devi darmi:
+1. "modelli": per ogni categoria da comprare, da 6 a 12 modelli reali e facili da trovare in Italia entro il massimo o poco sopra, con un voto da 0 a 10 (7 = va bene per questo progetto, 9 = tra i migliori, sotto 5 = da evitare), una frase con il perché e le caratteristiche che servono alla compatibilità. Il nome deve contenere solo le parole che stanno nei titoli degli annunci. Se un dato non lo sai con certezza, non scriverlo.
+2. "regole": i controlli di compatibilità tra le categorie (attacchi, misure, pesi, potenze, versioni). "op" può essere "=", "<=" o ">=".${ready.length ? ` Questi ci sono già, non ripeterli: ${ready.join("; ")}.` : ""}
+3. "pezzi": solo se manca un pezzo indispensabile, con nome, categoria, cosa cercare e prezzo massimo ragionevole.
+
+Rispondi SOLO con un blocco JSON fatto così, senza altro testo:
+{"modelli":{"categoria":[{"nome":"Marca Modello","voto":8,"perche":"...","caratteristiche":{"misura_mm":55}}]},"regole":[{"da":"categoria1","car":"misura_mm","op":"<=","a":"categoria2","con":"misura_max_mm","unita":"mm","x":"nome a parole della prima misura","y":"nome a parole della seconda"}],"pezzi":[{"nome":"...","categoria":"...","cerca":"...","prezzo_massimo":100}]}`;
+}
+function readAi(text) {      /* la risposta dell'AI, controllata campo per campo: ciò che non torna si scarta */
+  const m = String(text).replace(/[\u201c\u201d]/g, '"').match(/\{[\s\S]*\}/); if (!m) throw new Error("non trovo il blocco JSON nella risposta");
+  let d; try { d = JSON.parse(m[0]); } catch { throw new Error("il JSON è incompleto: copia tutta la risposta"); }
+  const catalogo = {}, str = (v, n = 160) => String(v ?? "").trim().slice(0, n);
+  for (const [cat, xs] of Object.entries(d.modelli || {})) { const ok = (Array.isArray(xs) ? xs : []).filter(x => x && x.nome).slice(0, 40).map(x => { const v = Number(String(x.voto).replace(",", "."));
+      const car = {}; for (const [k, y] of Object.entries(x.caratteristiche || {})) if (["string", "number", "boolean"].includes(typeof y) || Array.isArray(y)) car[slugOf(k)] = Array.isArray(y) ? y.map(z => typeof z === "number" ? z : str(z, 40)) : typeof y === "string" ? str(y, 60) : y;
+      return { nome: str(x.nome, 80), voto: v >= 0 && v <= 10 ? v : null, perche: str(x.perche), caratteristiche: car, da: "ai" }; });
+    if (ok.length) catalogo[slugOf(cat)] = { modelli: ok }; }
+  const regole = (Array.isArray(d.regole) ? d.regole : []).filter(r => r && r.da && r.car && ["=", "<=", ">="].includes(r.op) && r.a && r.con).slice(0, 20)
+    .map(r => ({ da: slugOf(r.da), car: slugOf(r.car), op: r.op, a: slugOf(r.a), con: slugOf(r.con), x: str(r.x || r.car, 60), y: str(r.y || r.con, 60), ...(r.unita ? { unita: str(r.unita, 8) } : {}) }));
+  const pezzi = (Array.isArray(d.pezzi) ? d.pezzi : []).filter(x => x && x.nome && x.cerca).slice(0, 12).map(x => ({ nome: str(x.nome, 40), categoria: slugOf(x.categoria || x.nome), query: [str(x.cerca, 80)], max: Number(x.prezzo_massimo) || null }));
+  return { catalogo, regole, pezzi };
+}
+function aiSheet() {
+  openSheet(`<h2>Fatti aiutare da un'AI</h2>
+    <p class="note"><b>1.</b> Copia il testo e incollalo in Claude o ChatGPT.</p>
+    <button class="btn primary block" type="button" id="ai-copy">${icon("copy")} Copia il testo</button>
+    <p class="note" style="margin-top:16px"><b>2.</b> Copia tutta la risposta e incollala qui.</p>
+    <textarea id="ai-in" class="area" rows="6" aria-label="Risposta dell'AI" placeholder='{"modelli": …}'></textarea>
+    <button class="btn block" type="button" id="ai-read" style="margin-top:8px">Controlla la risposta</button>
+    <div id="ai-out" aria-live="polite"></div>
+    <button class="btn block" type="button" id="cancel" style="margin-top:8px">Indietro</button>`);
+  $("#cancel").onclick = projectSettings;
+  $("#ai-copy").onclick = async () => { await copyText(aiPrompt()); toast("Copiato: incollalo in Claude o ChatGPT"); };
+  $("#ai-read").onclick = () => {
+    let d; try { d = readAi($("#ai-in").value); } catch (e) { $("#ai-out").innerHTML = `<div class="err-box" style="margin-top:12px">Non riesco a leggerla: ${esc(e.message)}.</div>`; return; }
+    const have = new Set(proj.items.map(i => i.categoria)), pezzi = d.pezzi.filter(x => !have.has(x.categoria)), n = Object.values(d.catalogo).reduce((s, c) => s + c.modelli.length, 0);
+    const old = new Set((proj.p.regole || []).map(r => [r.da, r.car, r.op, r.a, r.con].join())), regole = d.regole.filter(r => !old.has([r.da, r.car, r.op, r.a, r.con].join()));
+    if (!n && !regole.length && !pezzi.length) { $("#ai-out").innerHTML = `<div class="err-box" style="margin-top:12px">Nella risposta non c'è niente di nuovo da usare.</div>`; return; }
+    $("#ai-out").innerHTML = `<div class="card hint" style="margin-top:12px"><b>Trovati ${plural(n, "modello", "modelli")} con voto e ${plural(regole.length, "controllo", "controlli")} di compatibilità.</b>
+      ${pezzi.length ? `<p class="note">Propone anche ${plural(pezzi.length, "pezzo", "pezzi")}:</p>${pezzi.map((x, i) => `<label class="chip trp"><input type="checkbox" data-ap="${i}" checked> ${esc(x.nome)}${x.max ? ` · max ${eur(x.max)}` : ""}</label> `).join("")}` : ""}
+      <p class="note">Sono pareri di un'AI: li vedi segnati come "voto stimato" e puoi cambiarli uno per uno. I voti che hai dato tu non si toccano.</p>
+      <button class="btn primary block" type="button" id="ai-use">Usa questi dati</button></div>`;
+    $("#ai-use").onclick = async () => {
+      const add = pezzi.filter((_, i) => ($(`[data-ap="${i}"]`) || {}).checked);
+      for (const [i, x] of add.entries()) { const e = await createPiece(proj.p.id, proj.p.nome, { ...x, posizione: proj.items.length + i }); if (e) { toast(limitMsg(e), true); break; } }
+      if (add.length) wakePc();
+      proj.models = null; closeSheet(); saveProject({ catalogo: mergeCatalog(proj.p.catalogo, d.catalogo), regole: [...(proj.p.regole || []), ...regole] }, "Dati salvati: ricalcolo i consigli");
+    };
+  };
+}
+/* ---------- da Cerca e dagli Avvisi: aggiungi a un progetto ---------- */
+async function toProjectSheet({ query, max, watch, watchRow, key }) {
+  const { data, error } = await sb.from("projects").select("id,nome,tipo").eq("archiviato", false).order("id");
+  if (noTables(error)) return toast("Prima attiva i Progetti dalla loro scheda", true);
+  if (error) return toast("Progetti non letti: " + error.message, true);
+  if (!data.length) { toast("Prima crea un progetto"); location.hash = "progetti"; return; }
+  const { data: items } = await sb.from("project_items").select("id,project_id,nome,avvisi,categoria,posizione").order("posizione");
+  const here = watchRow && (items || []).find(i => (i.avvisi || []).includes(watchRow.id)), first = here ? here.project_id : data[0].id;      // l'avviso cerca già un pezzo: è lui
+  const opts = pid => (items || []).filter(i => i.project_id === pid).map(i => `<option value="${i.id}" ${here === i ? "selected" : ""}>${esc(i.nome)}</option>`).join("");
+  openSheet(`<h2>Aggiungi a un progetto</h2><form class="form" id="tf">
+    ${key ? `<p class="note" style="margin:0">Questo annuncio diventa quello scelto per il pezzo: gli altri pezzi si adattano.</p>` : ""}
+    <label class="field">Progetto<select class="select" name="pid">${data.map(p => `<option value="${p.id}" ${p.id === first ? "selected" : ""}>${esc(p.nome)}</option>`).join("")}</select></label>
+    <label class="field">Pezzo<select class="select" name="piece"><option value="">nuovo pezzo</option>${opts(first)}</select></label>
+    <label class="field" id="tn" ${here ? "hidden" : ""}>Nome del pezzo<input type="text" name="nome" value="${esc(cap(query || shortName((watchRow || {}).name || "")).slice(0, 40))}"></label>
+    ${watchRow ? "" : `<label class="field">Prezzo massimo € <input type="number" name="max" min="1" step="1" inputmode="numeric" value="${max || ""}"></label>`}
+    <button class="btn primary block" type="submit">Aggiungi</button><button class="btn block" type="button" id="cancel">Annulla</button></form>`);
+  const f = $("#tf"); $("#cancel").onclick = closeSheet;
+  f.elements.pid.onchange = () => { f.elements.piece.innerHTML = `<option value="">nuovo pezzo</option>` + opts(Number(f.elements.pid.value)); $("#tn").hidden = false; };
+  f.elements.piece.onchange = () => { $("#tn").hidden = !!f.elements.piece.value; };
+  f.onsubmit = async ev => {
+    ev.preventDefault(); const pid = Number(f.elements.pid.value), p = data.find(x => x.id === pid), it = (items || []).find(i => i.id === Number(f.elements.piece.value)), nome = f.elements.nome.value.trim() || "Pezzo", mx = f.elements.max ? Number(f.elements.max.value) || null : null;
+    let e;
+    if (it) { let id = watchRow && watchRow.id;
+      if (!id) { const r = await sb.from("watches").insert(plainWatch(`${p.nome} · ${it.nome}`, watch.queries, mx, watchExtra(watch))).select().single(); e = r.error; id = r.data && r.data.id; }
+      if (!e) e = (await sb.from("project_items").update({ avvisi: [...new Set([...(it.avvisi || []), id])], ...(key ? { scelta: key } : {}) }).eq("id", it.id)).error;
+    } else {
+      e = await createPiece(pid, p.nome, { nome, max: mx, posizione: 99, scelta: key || null, categoria: p.tipo === "pc" ? guessPc(`${nome} ${query || ""} ${(watchRow || {}).queries || ""}`) || slugOf(nome) : slugOf(nome), ...(watchRow ? { avvisi: [watchRow.id] } : { query: watch.queries, watch: watchExtra(watch) }) });
+    }
+    if (e) return toast(limitMsg(e), true);
+    closeSheet(); wakePc(); toast(`Aggiunto a ${p.nome}`); location.hash = `progetti/${pid}`;
+  };
+}
+const watchExtra = w => ({ price_min: w.price_min || 0, exclude: [...new Set([...(w.exclude || []), "@pertinente"])], ...(w.sources ? { sources: w.sources } : {}) });
+const guessPc = t => { const n = norm(t); const m = [["gpu", /\b(rtx|gtx|rx \d|radeon|geforce|scheda video|gpu)/], ["cpu", /\b(ryzen|i[3579] ?\d|core ultra|processore|cpu|\d{4}x3d)/], ["scheda_madre", /\b([abxhz]\d{3}[em]?|scheda madre|motherboard)\b/], ["ram", /\b(ddr[45]|ram)\b/],
+  ["ssd", /\b(ssd|nvme|m2)\b/], ["alimentatore", /\b(alimentatore|psu|\d{3,4}w)\b/], ["dissipatore", /\b(dissipatore|cooler|aio)\b/], ["case", /\b(case|cabinet|tower)\b/]].find(([, rx]) => rx.test(n)); return m ? m[0] : null; };
+
+/* ---------- esporta come testo (per una chat, anche con un'AI) ---------- */
+function projectText(opt) {
+  const { p, items, r } = proj, t = r.totali, L = [], when = new Date(proj.at).toLocaleString("it-IT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  const vote = x => x.qualita != null ? `, voto ${num(x.qualita)}/10` : "";
+  L.push(`${p.nome} (dati del ${when})`, `Totale ${eur(t.totale)}: spesi ${eur(t.speso)}, da spendere ${eur(t.resta)}${t.budget != null ? `, budget ${eur(t.budget)}` : ""}${t.completo ? "" : ` · mancano: ${t.mancano.join(", ")}`}`);
+  if (t.nuovo) L.push(`Gli stessi oggetti nuovi: ${eur(t.nuovo.nuovo)} contro ${eur(t.nuovo.tuo)}${t.nuovo.senza.length ? ` (senza ${t.nuovo.senza.join(", ")})` : ""}${t.nuovo.indicativi ? `, ${t.nuovo.indicativi} prezzi indicativi` : ""}`);
+  if (r.alternativa && r.alternativa.prezzo) L.push(`Già pronto: ${r.alternativa.descrizione} a ${eur(r.alternativa.prezzo)}`);
   L.push("");
-  b.componenti.forEach((c, i) => {
-    const k = c.consiglio || {}, r = k.consigliato;
-    L.push(`${i + 1}. ${shortName(c.nome)} — budget ${eur(c.budget)}`);
-    if (r) {
-      L.push(k.comprato ? `   Già comprato: ${r.title || ""} — ${eur(r.pay)}` : line(r, r.scelto ? "   Scelto da me: " : "   Consigliato: "));
-      if (r.url) L.push(`   Link: ${r.url}`);
-      if (opt.why) L.push(`   Perché: ${r.why}`);
-      if (opt.why && r.qualita != null) L.push(`   Qualità ${num(r.qualita)}/10${r.modello ? " (" + r.modello + ")" : ""} · rischio stimato ${eur(r.risk_eur)} · punteggio di convenienza ${eur(r.effective)}`);
-    } else if (c.best) {
-      L.push(`   Nessun consigliato. Prezzo più basso: ${c.best.title || ""} — ${eur(c.best.price)} (${c.best.source})`);
-      L.push(`   Link: ${c.best.url}`);
-    } else L.push("   Nessun annuncio confermato in vendita");
-    if (k.influenza && !(opt.why && r)) L.push(`   Nota: ${k.influenza}`);
-    if (k.compatibilita) L.push(`   Attenzione: ${k.compatibilita}`);
-    if (k.avviso) L.push(`   Nota: ${k.avviso}`);
-    if (opt.alt) (k.alternative || []).slice(0, 3).forEach(a => {
-      L.push(line(a, "   - Alternativa: "));
-      L.push(`     ${a.url}`);
-      if (opt.why) L.push(`     ${a.why}`);
-    });
-    L.push("");
-  });
-  L.push("Annunci ricontrollati da DonVasco ogni poche ore: verifica comunque il link. Qualità e rischio sono stime di DonVasco.");
+  items.forEach((it, i) => { const row = rowOf(it), k = row.consiglio || {}, rec = k.consigliato, n = row.nuovo;
+    L.push(`${i + 1}. ${it.nome}${it.quantita > 1 ? ` x${it.quantita}` : ""}${row.massimo ? ` (massimo ${eur(row.massimo)})` : ""}`);
+    if (rec) { L.push(`   ${k.comprato ? "Già comprato" : rec.scelto ? "Scelto da me" : "Consigliato"}: ${rec.title || ""}, ${eur(rec.pay)}${k.comprato ? "" : ` (${rec.source}${vote(rec)})`}`); if (rec.url) L.push(`   ${rec.url}`);
+      if (opt.why && rec.why && !k.comprato) L.push(`   Perché: ${rec.why}`); }
+    else L.push("   Nessuna offerta sicura");
+    if (n) L.push(`   Nuovo: ${n.tipo === "stesso" ? `${eur(n.prezzo)} (${n.source})` : `circa ${eur(n.prezzo)}`}`);
+    (k.compatibilita || []).forEach(c => L.push(`   Attenzione: ${c.testo}`));
+    if (opt.alt) (k.alternative || []).slice(0, 3).forEach(a => L.push(`   - Alternativa: ${a.title}, ${eur(a.pay)} (${a.source}${vote(a)})`, `     ${a.url}`));
+    L.push(""); });
+  L.push("Annunci ricontrollati da DonVasco ogni poche ore: apri comunque il link. Voti e rischio sono stime.");
   return L.join("\n");
 }
-function exportSheet(b, updated) {
-  openSheet(`<h2>Esporta la build</h2>
-    <p class="note">Testo con pezzi, prezzi e link, da incollare in una chat o da mandare a un'AI per un parere.</p>
-    <div class="chips" style="flex-wrap:wrap;margin:10px 0">
-      <label class="chip"><input type="checkbox" id="ex-alt" checked> Alternative</label>
-      <label class="chip"><input type="checkbox" id="ex-why" checked> Spiegazioni</label>
-    </div>
+function exportSheet() {
+  openSheet(`<h2>Esporta il progetto</h2><p class="note">Testo con pezzi, prezzi e link, da incollare in una chat o da mandare a un'AI per un parere.</p>
+    <div class="chips" style="flex-wrap:wrap;margin:10px 0"><label class="chip"><input type="checkbox" id="ex-alt"> Alternative</label><label class="chip"><input type="checkbox" id="ex-why"> Spiegazioni</label></div>
     <pre class="qs" id="ex-text" style="max-height:45vh;overflow:auto;white-space:pre-wrap;font-size:13px"></pre>
     <button class="btn primary block" type="button" id="ex-copy">${icon("copy")} Copia</button>
     ${navigator.share ? `<button class="btn block" type="button" id="ex-share">${icon("share")} Condividi…</button>` : ""}`);
-  const render = () => { $("#ex-text").textContent = buildText(b, updated, { alt: $("#ex-alt").checked, why: $("#ex-why").checked }); };
-  $("#ex-alt").onchange = render; $("#ex-why").onchange = render; render();
-  $("#ex-copy").onclick = async () => {
-    const text = $("#ex-text").textContent;
-    try { await navigator.clipboard.writeText(text); }
-    catch { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
-    toast("Build copiata: incollala dove vuoi");
-  };
-  if ($("#ex-share")) $("#ex-share").onclick = () => navigator.share({ title: b.nome, text: $("#ex-text").textContent }).catch(() => {});
+  const draw = () => { $("#ex-text").textContent = projectText({ alt: $("#ex-alt").checked, why: $("#ex-why").checked }); };
+  $("#ex-alt").onchange = $("#ex-why").onchange = draw; draw();
+  $("#ex-copy").onclick = async () => { await copyText($("#ex-text").textContent); toast("Copiato: incollalo dove vuoi"); };
+  if ($("#ex-share")) $("#ex-share").onclick = () => navigator.share({ title: proj.p.nome, text: $("#ex-text").textContent }).catch(() => {});
 }
 /* "Chiedi un parere": l'annuncio con i numeri del mercato di DonVasco, pronto da incollare in Claude o ChatGPT */
 async function askSheet(l) {
@@ -1349,488 +1854,6 @@ function openSheet(html) {
   $("#sw").onclick = e => { if (e.target.id === "sw") closeSheet(); };
   document.addEventListener("keydown", function esck(e) { if (e.key === "Escape") { closeSheet(); document.removeEventListener("keydown", esck); } });
 }
-const recOf = c => c.consiglio && c.consiglio.consigliato;
-const STATO = { verificato: ["verificato", "deal"], tuo: ["aggiunto da te", "deal"], stima: ["stima", "warn"], provvisorio: ["provvisorio", "warn"],
-  sconsigliato: ["sconsigliato", "bad"], bloccato: ["bloccato", "bad"], da_verificare: ["da verificare", "warn"] };
-const num = v => String(v).replace(".", ",");
-function scoreHtml(x) {
-  /* punteggio di convenienza: non è un prezzo, serve solo a confrontare gli annunci (più basso = meglio) */
-  if (!["verificato", "stima", "provvisorio", "tuo"].includes(x.stato)) return "";
-  const qv = x.quality_eur || 0;
-  const qLine = x.utile == null ? "qualità non valutata: nessuno sconto"
-    : `${num(x.utile)} punti utili alla build; ogni punto sopra il 5 vale ${eur(x.euro_punto)}` +
-      (x.qualita != null && x.qualita > x.sufficiente ? ` (oltre ${num(x.sufficiente)} conta solo in parte)` : "");
-  return `<details class="score"><summary>Punteggio di convenienza <b>${eur(x.effective)}</b> <span class="note">più basso = meglio · tocca per il calcolo</span></summary>
-    <table>
-      <tr><td>Prezzo che paghi</td><td>${eur(x.pay)}</td></tr>
-      <tr><td>+ rischio stimato<small>${num(x.rischio_pct)}% del prezzo. È un'ipotesi di DonVasco (canale, delicatezza del pezzo, valore), non una perdita misurata su dati storici: serve a confrontare, non a prevedere</small></td><td>${eur(x.risk_eur)}</td></tr>
-      ${x.garanzia_eur ? `<tr><td>− valore della garanzia<small>nuovo da negozio: 2 anni e reso</small></td><td>${eur(x.garanzia_eur)}</td></tr>` : ""}
-      <tr><td>${qv >= 0 ? "−" : "+"} valore della qualità<small>${esc(qLine)}</small></td><td>${eur(Math.abs(qv))}</td></tr>
-      <tr class="tot"><td>Punteggio</td><td>${eur(x.effective)}</td></tr>
-    </table>
-    <p class="note">Non è quanto paghi: serve solo a confrontare gli annunci tra loro.</p></details>`;
-}
-const CANDS = {};
-function candCard(x, label, cls) {
-  CANDS[x.key] = x;
-  const st = STATO[x.stato] || [x.stato || "", ""];
-  const q = x.qualita == null ? "qualità non valutata" : `qualità ${num(x.qualita)}/10` +
-    (x.utile != null && Math.abs(x.utile - x.qualita) >= 0.1 ? ` · utile alla build ${num(x.utile)}` : "");
-  return `<div class="card cand ${cls}">
-    <span class="note">${x.scelto ? "✋ Scelto da te" : label} · ${esc(x.source)} <span class="badge ${st[1]}">${esc(st[0])}</span></span>
-    <a class="title" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.title || "")} ${icon("ext")}</a>
-    <div class="cline"><span class="price">${eur(x.pay)}</span>${seenLine(x)}</div>
-    <dl class="facts"><dt>Modello</dt><dd>${esc(x.modello || (x.identificato === false ? "non riconosciuto" : "configurazione dal titolo"))}${x.fonte ? ` <span class="note">(fonte: ${esc(x.fonte)})</span>` : ""}</dd>
-      <dt>Qualità</dt><dd>${esc(q)}</dd>
-      <dt>Offerta</dt><dd>${esc(x.offerta || x.channel || "")} · rischio stimato ~${eur(x.risk_eur)}</dd></dl>
-    ${x.verdetto ? `<div class="verdetto ${x.verdetto}">${{ acquistabile: "✅ Acquistabile", da_verificare: "🔎 Da verificare", escludere: "⛔ Da escludere" }[x.verdetto]}${(x.motivi || []).length && x.verdetto !== "acquistabile" ? `: ${esc(x.motivi.join("; "))}` : ""}</div>` : ""}
-    ${(x.verifiche || []).map(v => `<div class="verdetto da_verificare">❓ ${esc(v)}</div>`).join("")}
-    <p class="why">${esc(x.why)}</p>
-    ${x.scelto ? `<button class="btn block" type="button" data-unpick="1" style="margin-top:10px">Torna al consiglio automatico</button>`
-      : x.stato !== "bloccato" && cls !== "rec" ? `<button class="btn block" type="button" data-pick="${esc(x.key)}" style="margin-top:10px">${icon("check")} Scegli questo</button>` : ""}
-    ${x.identificato === false && x.categoria && x.categoria !== "ram" && buildData && buildData.catalogo
-      ? `<button class="btn block" type="button" data-addcat="${esc(x.key)}" style="margin-top:10px">${icon("plus")} Aggiungi al catalogo</button>` : ""}
-    ${scoreHtml(x)}
-    ${x.domande ? `<details class="score"><summary>Domande da fare al venditore <span class="note">tocca per vederle e copiarle</span></summary>
-      <pre class="qs">${esc(x.domande)}</pre>
-      <button class="btn block" type="button" data-copy="${esc(x.domande)}">Copia il messaggio</button>
-      <p class="note">DonVasco non scrive ai venditori: copia e incolla tu nella chat dell'annuncio.</p></details>` : ""}</div>`;
-}
-/* ---------- compatibilità nella pagina (stesse regole del PC: recommend.fits e psu_check) ---------- */
-const GPU_MAX_KNOWN = 345, COOLER_MAX_KNOWN = 168;
-const catOf = c => (c.consiglio || {}).categoria;
-function selOf(c) {   /* il pezzo scelto per questo componente: annuncio consigliato o modello scelto da te */
-  const k = c.consiglio || {};
-  if (k.consigliato) return { compat: k.consigliato.compat || {}, nome: k.consigliato.modello || k.consigliato.title || "" };
-  if (k.modello_scelto) return { compat: k.modello_scelto.compat || {}, nome: k.modello_scelto.nome };
-  return null;
-}
-const needW = b => ((b.componenti[0] || {}).combinazione || {}).consumo_w || 680;
-/* una coppia: [stato, motivo]; stato ok · warn (funziona, ma controlla) · unk (non verificabile) · no */
-function pairCheck(ca, a, cb, b, need) {
-  if (ca !== "case" && cb === "case") return pairCheck(cb, b, ca, a, need);
-  if (ca === "case") {
-    if (cb === "gpu") { const L = b.lunghezza_mm, M = a.gpu_max_mm;
-      if (M == null) return ["unk", "spazio per la GPU nel case non noto"];
-      if (L == null) return M >= GPU_MAX_KNOWN ? ["ok", ""] : ["unk", `lunghezza della GPU non nota, spazio nel case ${M} mm`];
-      return L <= M ? ["ok", `GPU ${L} mm, spazio ${M} mm`] : ["no", `GPU ${L} mm, nel case ne entrano ${M}`]; }
-    if (cb === "dissipatore") { const H = b.altezza_mm, M = a.dissipatore_max_mm;
-      if (M == null) return ["unk", "altezza massima del dissipatore nel case non nota"];
-      if (H == null) return M >= COOLER_MAX_KNOWN ? ["ok", ""] : ["unk", `altezza del dissipatore non nota, massimo ${M} mm`];
-      return H <= M ? ["ok", `dissipatore ${H} mm, massimo ${M}`] : ["no", `dissipatore ${H} mm, nel case ne entrano ${M}`]; }
-    if (cb === "scheda_madre") { const f = b.formato, ok = a.formati;
-      if (!ok || !ok.length) return ["unk", "formati di scheda madre del case non noti"];
-      if (!f) return ["unk", "formato della scheda madre non indicato"];
-      return ok.includes(f) ? ["ok", ""] : ["no", `scheda ${f.toUpperCase()}, il case accetta ${ok.map(x => x.toUpperCase()).join(", ")}`]; }
-    return ["ok", ""];
-  }
-  if (ca !== "alimentatore" && cb === "alimentatore") return pairCheck(cb, b, ca, a, need);
-  if (ca === "alimentatore" && cb === "gpu") {
-    const w = a.watt;
-    if (!w) return ["unk", `potenza dell'alimentatore non indicata (servono almeno ${need} W)`];
-    if (w < need) return ["no", `${w} W, la build ne chiede almeno ${need}`];
-    const warn = [];
-    if (b.alimentatore_consigliato_w && w < b.alimentatore_consigliato_w) warn.push(`il produttore della GPU consiglia ${b.alimentatore_consigliato_w} W`);
-    if (b.alimentazione && /12v/i.test(b.alimentazione) && !a.atx3) warn.push(`la GPU usa il connettore ${b.alimentazione}: serve un alimentatore ATX 3.x o l'adattatore`);
-    return warn.length ? ["warn", warn.join("; ")] : ["ok", ""];
-  }
-  return ["ok", ""];
-}
-const RANK = { ok: 0, warn: 1, unk: 2, no: 3 };
-/* un candidato (spec `compat`) per il componente `c`, contro i pezzi scelti per gli altri componenti */
-function checkWith(b, c, compat) {
-  const cat = catOf(c), need = needW(b), out = { state: "ok", msgs: [], items: [] };
-  if (cat === "alimentatore" && compat.watt && compat.watt < need) { out.state = "no"; out.msgs.push(`${compat.watt} W, la build ne chiede almeno ${need}`); }
-  for (const o of b.componenti) {
-    if (o === c) continue;
-    const s = selOf(o); if (!s) continue;
-    const [st, why] = pairCheck(cat, compat || {}, catOf(o), s.compat || {}, need);
-    if (st === "ok") continue;
-    if (RANK[st] > RANK[out.state]) out.state = st;
-    if (why) out.items.push([RANK[st], `${shortName(o.nome)}: ${why}`]);
-  }
-  out.msgs.push(...out.items.sort((a, b) => b[0] - a[0]).map(x => x[1]));   // prima il problema più grave
-  return out;
-}
-const CMP_BADGE = { ok: ["✅ compatibile", "deal"], warn: ["⚠️ compatibile, controlla", "warn"], unk: ["❔ da verificare", "warn"], no: ["❌ non compatibile", "bad"] };
-const cmpBadge = r => `<span class="badge ${CMP_BADGE[r.state][1]}">${CMP_BADGE[r.state][0]}</span>`;
-function liveCompat(b, c) { const s = selOf(c); return s ? checkWith(b, c, s.compat) : null; }
-
-/* ---------- comparatore: tutti gli annunci di un pezzo affiancati ---------- */
-let cmpSort = "score";
-function partCompareSheet(c) {
-  curPart = c;
-  const k = c.consiglio || {}, all = k.confronto || [], cur = recOf(c);
-  const sorted = [...all].sort(cmpSort === "price" ? (a, b) => a.pay - b.pay
-    : cmpSort === "quality" ? (a, b) => (b.qualita ?? -1) - (a.qualita ?? -1) || a.pay - b.pay
-    : (a, b) => ({ acquistabile: 0, da_verificare: 1 }[a.verdetto] ?? 2) - ({ acquistabile: 0, da_verificare: 1 }[b.verdetto] ?? 2) || a.effective - b.effective);
-  const V = { acquistabile: ["✅ acquistabile", "deal"], da_verificare: ["🔎 da verificare", "warn"], escludere: ["⛔ da escludere", "bad"] };
-  const rows = sorted.map(x => { CANDS[x.key] = x; const r = checkWith(buildData, c, x.compat || {}), v = V[x.verdetto] || ["", "plain"];
-    const isSel = cur && cur.key === x.key;
-    return `<div class="card cmp-row ${isSel ? "sel" : ""}">
-      <div class="top"><span class="price">${eur(x.pay)}</span><a class="t" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.title || "")} ${icon("ext")}</a></div>
-      <div class="meta"><span class="badge plain">${esc(x.source)}</span><span class="badge ${v[1]}">${v[0]}</span>
-        <span class="badge plain">${x.qualita == null ? "qualità ?" : "qualità " + num(x.qualita) + "/10"}</span>${cmpBadge(r)}
-        ${x.fuori_budget ? `<span class="badge warn">sopra il budget</span>` : ""}</div>
-      <div class="why2">${esc(x.modello || "modello non riconosciuto")} · punteggio ${eur(x.effective)}${(x.motivi || []).length && x.verdetto !== "acquistabile" ? " · " + esc(x.motivi.join("; ")) : ""}${r.msgs.length ? "<br>" + esc(r.msgs.join(" · ")) : ""}</div>
-      <div class="acts">${isSel ? `<span class="btn" style="pointer-events:none">✓ Scelto</span>` : x.verdetto === "escludere" ? "" : `<button class="btn" type="button" data-cpick="${esc(x.key)}">${icon("check")} Scegli</button>`}</div>
-    </div>`; }).join("");
-  openSheet(`<h2>Confronta · ${esc(shortName(c.nome))}</h2>
-    <p class="note" style="margin:0 0 10px">${all.length} annunci confermati in vendita, fino a 1,5 volte il budget. La compatibilità è con i pezzi scelti ora per gli altri componenti.</p>
-    <div class="seg" id="csort" style="margin-bottom:12px">${[["score", "Convenienza"], ["price", "Prezzo"], ["quality", "Qualità"]].map(([v, l]) => `<button type="button" data-s="${v}" aria-pressed="${cmpSort === v}">${l}</button>`).join("")}</div>
-    ${rows || `<div class="card empty" style="padding:18px"><b>Nessun annuncio</b>Il confronto arriva dal PC al prossimo giro.</div>`}
-    <button class="btn block" type="button" id="cback" style="margin-top:8px">Indietro</button>`);
-  $("#csort").onclick = e => { const bt = e.target.closest("[data-s]"); if (bt) { cmpSort = bt.dataset.s; partCompareSheet(c); } };
-  $("#cback").onclick = () => partSheet(c);
-}
-document.addEventListener("click", e => {
-  const bt = e.target.closest("[data-cpick]"); if (!bt || !curPart) return;
-  const x = (curPart.consiglio.confronto || []).find(a => a.key === bt.dataset.cpick);
-  if (x) pickItem(curPart, x);
-});
-
-/* ---------- modello preciso: lo fissi anche se non c'è ancora un'offerta ---------- */
-function modelSheet(c) {
-  curPart = c;
-  const cat = catOf(c), list = (buildData.catalogo || {})[cat] || [];
-  const chosen = (c.consiglio || {}).modello_scelto;
-  const offers = id => (c.consiglio.confronto || []).filter(x => x.model_id === id && x.verdetto !== "escludere");
-  const rows = [...list].sort((a, b) => (b.qualita ?? -1) - (a.qualita ?? -1)).map(m => {
-    const r = checkWith(buildData, c, m.compat || {}), st = STATO[m.stato] || [m.stato || "", "plain"], of = offers(m.id);
-    const best = of.length ? Math.min(...of.map(x => x.pay)) : null;
-    return `<div class="card cmp-row ${chosen && chosen.id === m.id ? "sel" : ""}" data-n="${esc(m.nome.toLowerCase())}">
-      <div class="top"><b class="t">${esc(m.nome)}</b></div>
-      <div class="meta"><span class="badge plain">${m.qualita == null ? "qualità ?" : "qualità " + num(m.qualita) + "/10"}</span><span class="badge ${st[1]}">${esc(st[0])}</span>${cmpBadge(r)}
-        <span class="badge ${best != null ? "deal" : "plain"}">${best != null ? `${of.length === 1 ? "1 annuncio" : of.length + " annunci"}, da ${eur(best)}` : "nessun annuncio ora"}</span></div>
-      ${m.nota && m.nota !== m.nome ? `<div class="why2">${esc(m.nota)}</div>` : ""}${r.msgs.length ? `<div class="why2">${esc(r.msgs.join(" · "))}</div>` : ""}
-      <div class="acts">${chosen && chosen.id === m.id ? `<span class="btn" style="pointer-events:none">✓ Scelto</span>` : `<button class="btn" type="button" data-mpick="${esc(m.id)}">🎯 Voglio questo</button>`}</div></div>`; }).join("");
-  openSheet(`<h2>Modello preciso · ${esc(shortName(c.nome))}</h2>
-    <p class="note" style="margin:0 0 10px">Fissa il modello che vuoi, anche se non c'è ancora un'offerta: DonVasco lo cerca a ogni giro, la build usa le sue misure per la compatibilità e gli altri pezzi si adattano.</p>
-    <label class="field" style="margin-bottom:12px">Cerca nel catalogo<input id="mq" type="text" placeholder="es. Nitro, Lancool, RM850" autocomplete="off"></label>
-    <div id="mlist">${rows || `<div class="card empty" style="padding:18px"><b>Nessun modello</b>Il catalogo per questo pezzo è vuoto.</div>`}</div>
-    <p class="note" id="mnone" hidden>Nessun modello con queste parole. Se manca, aggiungilo al catalogo da un suo annuncio (tasto "Aggiungi al catalogo").</p>
-    <button class="btn block" type="button" id="mback" style="margin-top:8px">Indietro</button>`);
-  $("#mq").oninput = e => { const q = e.target.value.trim().toLowerCase(); let n = 0;
-    document.querySelectorAll("#mlist [data-n]").forEach(el => { const ok = !q || q.split(/\s+/).every(w => el.dataset.n.includes(w)); el.hidden = !ok; n += ok; });
-    $("#mnone").hidden = n > 0; };
-  $("#mback").onclick = () => partSheet(c);
-}
-document.addEventListener("click", e => {
-  const bt = e.target.closest("[data-mpick]"); if (!bt || !curPart) return;
-  const m = ((buildData.catalogo || {})[catOf(curPart)] || []).find(x => x.id === bt.dataset.mpick);
-  if (m) pickModel(curPart, m);
-});
-async function pickModel(c, m) {
-  const err = await saveChoice(c.nome, "modello:" + m.id);
-  if (err) return toast("Non salvato: " + err.message, true);
-  const k = c.consiglio, auto = k.scelta ? k.automatico : k.consigliato;
-  const of = (k.confronto || []).filter(x => x.model_id === m.id && x.verdetto !== "escludere")
-    .sort((a, b) => (a.verdetto !== "acquistabile") - (b.verdetto !== "acquistabile") || a.effective - b.effective);
-  k.automatico = auto; k.scelta = true; k.in_attesa = true;
-  k.modello_scelto = { id: m.id, nome: m.nome, compat: m.compat || {} };
-  delete k.influenza; delete k.compatibilita; delete k.scelta_persa; delete k.attesa_modello;
-  k.alternative = [auto && !of.some(x => x.key === auto.key) ? { ...auto, automatico: true, why: "Consiglio automatico. " + (auto.why || "") } : null,
-    ...(k.alternative || []).filter(a => !a.automatico && (!auto || a.key !== auto.key))].filter(Boolean).slice(0, 6);
-  if (of.length) k.consigliato = { ...of[0], scelto: true, why: `Modello scelto da te (${m.nome}): il migliore dei suoi annunci.` };
-  else { k.consigliato = null; k.attesa_modello = `Hai scelto ${m.nome}: nessun annuncio di questo modello negli ultimi giorni. DonVasco lo cerca a ogni giro e intanto controlla che gli altri pezzi siano compatibili`; }
-  localTotals(buildData); renderBuild(buildData, buildUpdated); partSheet(c);
-  toast(of.length ? "Modello scelto: totale aggiornato" : "Modello scelto: lo cerco a ogni giro");
-}
-
-function adviceHtml(c) {
-  const k = c.consiglio; if (!k) return "";
-  const parts = [];
-  const nModels = ((buildData && buildData.catalogo || {})[k.categoria] || []).length;
-  if (k.comprato) {
-    parts.push(`<div class="card hint">✅ <b>Già comprato</b>: ${esc(k.comprato.titolo)} a <b>${eur(k.comprato.prezzo)}</b>.
-      DonVasco non lo cerca più e adatta gli altri pezzi alle sue misure.
-      <button class="btn block" type="button" id="pnotbought" style="margin-top:10px">Annulla: non l'ho comprato</button></div>`);
-    return parts.join("");
-  }
-  parts.push(`<div class="row2" style="margin-bottom:12px"><button class="btn" type="button" id="pcmp">⚖️ Confronta (${(k.confronto || []).length})</button>${nModels ? `<button class="btn" type="button" id="pmod">🎯 Modello preciso</button>` : ""}</div>
-    <button class="btn block" type="button" id="pbought" style="margin-bottom:12px">✅ L'ho comprato</button>`);
-  const live = buildData ? liveCompat(buildData, c) : null;
-  if (live && live.state !== "ok") parts.push(`<div class="card hint ${live.state === "no" ? "warn" : ""}">${CMP_BADGE[live.state][0]} con gli altri pezzi scelti: ${esc(live.msgs.join(" · "))}${live.state === "no" ? ". Al prossimo giro DonVasco cambia i pezzi che non hai scelto tu per farli stare insieme; quelli scelti da te restano." : ""}</div>`);
-  if (live && live.state === "no") {   /* modelli del catalogo che stanno con gli altri pezzi scelti: da fissare con un tocco */
-    const fit = ((buildData.catalogo || {})[k.categoria] || []).filter(m => checkWith(buildData, c, m.compat || {}).state === "ok")
-      .sort((a, b) => (b.qualita ?? -1) - (a.qualita ?? -1)).slice(0, 3);
-    if (fit.length) parts.push(`<div class="card hint">Modelli del catalogo compatibili con gli altri pezzi:${fit.map(m => `<button class="btn block" type="button" data-mpick="${esc(m.id)}" style="margin-top:8px">🎯 ${esc(m.nome)}${m.qualita != null ? ` · ${num(m.qualita)}/10` : ""}</button>`).join("")}</div>`);
-  }
-  if (k.modello_scelto) parts.push(`<div class="card hint">🎯 Modello scelto da te: <b>${esc(k.modello_scelto.nome)}</b>${k.attesa_modello ? `<br>${esc(k.attesa_modello)}` : ""}
-    <button class="btn block" type="button" data-unpick="1" style="margin-top:10px">Torna al consiglio automatico</button></div>`);
-  if (k.in_attesa) parts.push(`<div class="card hint">🔄 Scelta salvata: al prossimo giro DonVasco ricontrolla la compatibilità con gli altri pezzi (case, dissipatore, alimentatore) e li adatta se serve.</div>`);
-  if (k.influenza) parts.push(`<div class="card hint">🔗 ${esc(k.influenza)}</div>`);
-  if (k.compatibilita && !live) parts.push(`<div class="card hint warn">⚠️ ${esc(k.compatibilita)}</div>`);
-  if (k.scelta_persa) parts.push(`<div class="card hint warn">⚠️ ${esc(k.scelta_persa)}</div>`);
-  if (k.avviso) parts.push(`<div class="card hint">ℹ️ ${esc(k.avviso)}</div>`);
-  if (k.consigliato) parts.push(candCard(k.consigliato, "Consigliato", "rec"));
-  else if (k.modello_scelto) {}
-  else parts.push(`<div class="card empty" style="padding:18px"><b>Nessun annuncio acquistabile</b>Ci sono solo annunci da verificare, sconsigliati o sopra il budget.</div>`);
-  if (k.potenziale) parts.push(`<div class="section-title" style="margin:14px 0 8px">Affare da verificare</div>` + candCard(k.potenziale, "Potenziale", "alt"));
-  if (k.fuori_budget) parts.push(candCard(k.fuori_budget, "Fuori budget", "alt"));
-  if ((k.alternative || []).length) parts.push(`<div class="section-title" style="margin:14px 0 8px">Alternative</div>` + k.alternative.map(a => candCard(a, a.automatico ? "Consiglio automatico" : a.escluso_dalla_combinazione ? "Escluso da questa combinazione" : "Alternativa", "alt")).join(""));
-  const others = (k.esclusi || []).filter(a => !k.potenziale || a.key !== k.potenziale.key);
-  if (others.length) parts.push(`<div class="section-title" style="margin:14px 0 8px">Da verificare o da escludere</div>` + others.map(a => candCard(a, a.verdetto === "escludere" ? "Da escludere" : "Da verificare", "bad")).join(""));
-  return `<div class="advice">${parts.join("")}<p class="note" style="margin:8px 0 14px">Si consigliano solo annunci acquistabili (identificati, completi, compatibili, a prezzo plausibile). Tra questi vince il punteggio di convenienza più basso: prezzo + rischio stimato − valore della qualità utile alla build − valore della garanzia del nuovo. "Stima" = giudizio da verificare; "verificato" = con fonte. Catalogo in build_models.yaml, pesi in build.yaml.</p></div>`;
-}
-function partSheet(c) {
-  curPart = c;
-  const ok = c.best && c.best.price <= c.budget;
-  openSheet(`<h2>${esc(shortName(c.nome))}</h2>
-    ${adviceHtml(c)}
-    ${c.best ? `<a class="card lcard" href="${esc(safeUrl(c.best.url))}" target="_blank" rel="noopener" style="margin-bottom:14px">
-        <div class="body"><span class="note">Prezzo più basso adesso · ${esc(c.best.source)}</span>
-        <div class="title">${esc(c.best.title || "")}</div>
-        <div><span class="price" style="font-size:28px">${eur(c.best.price)}</span> <span class="badge ${ok ? "deal" : "warn"}">${ok ? "entro il budget" : "sopra il budget"}</span></div>
-        <span class="btn primary">Apri l'annuncio ${icon("ext")}</span></div></a>
-      ${c.best.key && c.watch_id ? `<button class="btn block" type="button" id="drop" style="margin:-4px 0 14px">${icon("trash")} Venduto o non valido: togli dalla build</button>` : ""}`
-      : `<div class="card empty" style="padding:24px;margin-bottom:14px"><b>Nessun annuncio confermato in vendita</b>DonVasco lo cerca su tutti i siti a ogni giro.</div>`}
-    <div class="tiles" style="margin-top:0">
-      <div class="card tile"><b class="num">${eur(c.median)}</b><span>prezzo tipico (30 gg)</span></div>
-      <div class="card tile"><b class="num">${eur(c.riferimento)}</b><span>prezzo nuovo di riferimento</span></div></div>
-    <form class="form" id="bf">
-      <label class="field">Budget per questo pezzo € <small>ti avviso quando trovo annunci fino a questa cifra</small>
-        <input type="number" name="budget" min="1" step="5" inputmode="numeric" value="${c.budget}" required></label>
-      ${c.watch_id ? `<button class="btn primary block" type="submit">Salva budget</button>` : `<p class="note">Avviso non ancora creato sul PC: riavvia DonVasco.</p>`}
-    </form>
-    ${c.watch_id ? `<div class="row2" style="margin-top:12px"><a class="btn" href="#annunci/${c.watch_id}">Annunci</a><a class="btn" href="#mercato/${c.watch_id}">Prezzi</a></div>` : ""}
-    <button class="btn block" type="button" id="cancel" style="margin-top:12px">Chiudi</button>`);
-  if ($("#pcmp")) $("#pcmp").onclick = () => partCompareSheet(c);
-  if ($("#pbought")) $("#pbought").onclick = () => boughtSheet(c);
-  if ($("#pnotbought")) $("#pnotbought").onclick = () => notBought(c);
-  if ($("#pmod")) $("#pmod").onclick = () => modelSheet(c);
-  $("#cancel").onclick = closeSheet;
-  const drop = $("#drop");
-  if (drop) drop.onclick = async () => {
-    /* stesso dato del 🗑 negli Annunci (feedback "no"): il PC lo esclude dal miglior prezzo e ricalcola la build */
-    const k = c.best.key, w = c.watch_id;
-    let { data, error } = await sb.from("listings").update({ feedback: "no" }).eq("key", k).eq("watch_id", w).select("id");
-    if (!error && !(data || []).length)
-      ({ error } = await sb.from("listings").insert({ key: k, watch_id: w, source: c.best.source, title: c.best.title,
-        price: c.best.price, url: c.best.url, feedback: "no", notified_at: new Date().toISOString() }));
-    if (error) return toast("Non tolto: " + error.message, true);
-    closeSheet(); toast("Tolto dalla build: il PC ricalcola il miglior prezzo entro pochi minuti");
-  };
-  document.querySelectorAll("#sheet-root a[href^='#']").forEach(a => a.addEventListener("click", closeSheet));
-  if (c.watch_id) $("#bf").onsubmit = async ev => {
-    ev.preventDefault(); const budget = Number(new FormData(ev.target).get("budget"));
-    const { error } = await sb.from("watches").update({ price_max: budget }).eq("id", c.watch_id);
-    if (error) return toast("Non salvato: " + error.message, true);
-    closeSheet(); toast(`Budget ${shortName(c.nome)}: ${eur(budget)}. Il PC lo applica al prossimo giro`);
-    c.budget = budget; pageBuild();
-  };
-}
-/* ---------- catalogo: un modello non riconosciuto lo indichi tu ---------- */
-const CAT_LABEL = { cpu: "processore", gpu: "scheda video", scheda_madre: "scheda madre", ssd: "SSD", dissipatore: "dissipatore", alimentatore: "alimentatore", case: "case" };
-const STOP = new Set("case pc mid tower atx matx micro mini itx scheda video madre alimentatore dissipatore ssd nvme m2 m gb tb rgb argb gaming nero nera bianco bianca black white con per e di da the and nuovo nuova usato usata vendo come cpu gpu ram ddr5 cooler fan ventole ventola vetro temperato wifi radeon rx 9070 xt amd".split(" "));
-function suggestWords(title) {
-  const toks = (title.toLowerCase().match(/[a-z0-9]+/g) || []).filter(t => !STOP.has(t) && t.length > 1);
-  const pick = toks.filter(t => /\d/.test(t)).concat(toks.filter(t => !/\d/.test(t)));
-  return [...new Set(pick)].slice(0, 2).join(" ");
-}
-function specFields(cat) {
-  const n = (name, label, hint) => `<label class="field">${label} <small>${hint}</small><input type="number" name="${name}" min="1" max="999" inputmode="numeric"></label>`;
-  if (cat === "gpu") return n("lunghezza_mm", "Lunghezza della scheda video (mm)", "dalla scheda tecnica, serve per il case");
-  if (cat === "dissipatore") return n("altezza_mm", "Altezza del dissipatore (mm)", "serve per il case");
-  if (cat === "case") return n("gpu_max_mm", "Spazio per la scheda video (mm)", "lunghezza massima") + n("dissipatore_max_mm", "Altezza massima del dissipatore (mm)", "") +
-    `<div class="field">Schede madri accettate <div class="chips" style="flex-wrap:wrap">${["atx", "matx", "itx"].map(f => `<label class="chip"><input type="checkbox" name="formati" value="${f}" checked> ${f.toUpperCase()}</label>`).join("")}</div></div>`;
-  return "";
-}
-function catalogSheet(x) {
-  const cat = x.categoria, list = (buildData.catalogo || {})[cat] || [];
-  openSheet(`<h2>Aggiungi al catalogo</h2>
-    <p class="note">${esc(x.title || "")}</p>
-    <form class="form" id="cf">
-      <label class="field">Nome del modello <small>${esc(CAT_LABEL[cat] || cat)}</small>
-        <input type="text" name="modello" required value="${esc((x.title || "").slice(0, 60))}"></label>
-      <label class="field">Parole che lo riconoscono <small>devono esserci tutte nel titolo; più modi di scriverlo: separali con una virgola</small>
-        <input type="text" name="alias" required value="${esc(suggestWords(x.title || ""))}" autocapitalize="off"></label>
-      <label class="field">Uguale o simile a <small>prende voto e misure da un modello già valutato</small>
-        <select name="simile_a" class="select" style="width:100%;margin-top:6px"><option value="">nessuno: do io il voto</option>${list.map(m => `<option value="${esc(m.id)}">${esc(m.nome)}${m.qualita != null ? ` · ${num(m.qualita)}/10` : ""}</option>`).join("")}</select></label>
-      <label class="field">Voto da 0 a 10 <small>se lasci vuoto usa quello del modello simile</small>
-        <input type="number" name="qualita" min="0" max="10" step="0.5" inputmode="decimal"></label>
-      ${specFields(cat)}
-      <button class="btn primary block" type="submit">Aggiungi</button>
-      <button class="btn block" type="button" id="cancel">Annulla</button>
-    </form>`);
-  $("#cancel").onclick = closeSheet;
-  $("#cf").onsubmit = async ev => {
-    ev.preventDefault(); const f = new FormData(ev.target);
-    const alias = String(f.get("alias")).toLowerCase().split(",").map(g => g.trim().split(/\s+/).filter(Boolean).join("+")).filter(Boolean).join(", ");
-    const q = f.get("qualita") === "" ? null : Number(f.get("qualita"));
-    if (!alias) return toast("Scrivi almeno una parola che lo riconosce", true);
-    if (q == null && !f.get("simile_a")) return toast("Dai un voto o scegli un modello simile", true);
-    const spec = {};
-    for (const k of ["lunghezza_mm", "altezza_mm", "gpu_max_mm", "dissipatore_max_mm"]) if (f.get(k)) spec[k] = Number(f.get(k));
-    if (cat === "case") spec.formati = f.getAll("formati");
-    const { error } = await sb.from("catalog_entries").insert({ categoria: cat, modello: String(f.get("modello")).trim(), alias,
-      simile_a: f.get("simile_a") || null, qualita: q, spec, esempio: x.title });
-    if (error) return toast(/catalog_entries/.test(error.message) ? "Manca la tabella catalog_entries su Supabase: esegui lo script aggiornato" : "Non aggiunto: " + error.message, true);
-    closeSheet(); toast("Aggiunto al catalogo: il PC lo usa dal prossimo giro");
-  };
-}
-async function myCatalog(el) {
-  const { data, error } = await sb.from("catalog_entries").select("id,categoria,modello,alias,qualita,simile_a").order("id", { ascending: false });
-  if (error) { el.innerHTML = ""; return; }
-  el.innerHTML = !data.length ? `<p class="note">Nessun modello aggiunto da te.</p>` : data.map(r => `<div class="statusrow"><span class="nm" style="text-transform:none">${esc(r.modello)}<br><span class="note">${esc(CAT_LABEL[r.categoria] || r.categoria)} · «${esc(r.alias)}»${r.qualita != null ? ` · ${num(r.qualita)}/10` : r.simile_a ? " · come un modello noto" : ""}</span></span><button class="icon-btn" type="button" data-delcat="${r.id}" aria-label="Elimina">${icon("trash")}</button></div>`).join("");
-  el.onclick = async e => {
-    const b = e.target.closest("[data-delcat]"); if (!b) return;
-    const { error } = await sb.from("catalog_entries").delete().eq("id", Number(b.dataset.delcat));
-    if (error) return toast("Non eliminato: " + error.message, true);
-    toast("Eliminato: il PC lo dimentica dal prossimo giro"); myCatalog(el);
-  };
-}
-/* ---------- scelta manuale di un pezzo ---------- */
-function localTotals(b) {
-  const t = b.totali, recs = b.componenti.map(c => (c.consiglio || {}).consigliato);
-  t.consigliato_completo = recs.every(Boolean);
-  t.consigliato = Math.round(recs.reduce((s, r) => s + (r ? r.pay : 0), 0) * 100) / 100;
-  t.scelte = b.componenti.filter(c => c.consiglio && c.consiglio.scelta).map(c => c.nome);
-  const okStato = ["verificato", "tuo", "stima"];
-  t.provvisori = b.componenti.filter(c => { const r = (c.consiglio || {}).consigliato; return r && (!okStato.includes(r.stato) || c.consiglio.compatibilita); }).map(c => c.nome);
-  t.validato = t.provvisori.length === 0;
-  const pots = b.componenti.map(c => { const k = c.consiglio || {}; const v = [k.consigliato, k.potenziale].filter(Boolean).map(x => x.pay); return v.length ? Math.min(...v) : null; });
-  t.potenziale_completo = pots.every(p => p != null);
-  t.potenziale = Math.round(pots.reduce((s, p) => s + (p || 0), 0) * 100) / 100;
-  t.da_verificare = b.componenti.filter(c => (c.consiglio || {}).potenziale || !(c.consiglio || {}).consigliato).map(c => c.nome);
-}
-/* ---------- "L'ho comprato" (D89): il pezzo entra nella build con il prezzo pagato ---------- */
-async function boughtSheet(c) {
-  curPart = c;
-  const k = c.consiglio || {}, cat = k.categoria, models = (buildData.catalogo || {})[cat] || [];
-  const r = recOf(c);
-  openSheet(`<h2>L'ho comprato · ${esc(shortName(c.nome))}</h2>
-    <p class="note" style="margin:0 0 10px">Scegli l'annuncio da cui l'hai comprato (ci sono anche quelli già venduti) oppure scrivilo tu.</p>
-    <div id="blist">${skeleton(1)}</div>
-    <label class="field">Cosa hai comprato<input id="bt" type="text" value="${esc(r ? r.title : "")}" autocomplete="off"></label>
-    <label class="field">Prezzo pagato (€), spedizione compresa<input id="bp" type="number" inputmode="decimal" step="0.01" min="0" value="${r ? r.pay : ""}"></label>
-    ${models.length ? `<label class="field">Modello (per la compatibilità)<select class="select" id="bm" style="width:100%;margin-top:6px"><option value="">Riconoscilo dal nome</option>${models.map(m => `<option value="${esc(m.id)}" ${r && r.model_id === m.id ? "selected" : ""}>${esc(m.nome)}</option>`).join("")}</select></label>` : ""}
-    <input id="bu" type="hidden" value="${esc(r ? r.url || "" : "")}">
-    <button class="btn primary block" type="button" id="bsave">${icon("check")} Segna come comprato</button>
-    <button class="btn block" type="button" id="bback" style="margin-top:8px">Indietro</button>`);
-  $("#bback").onclick = () => partSheet(c);
-  $("#bsave").onclick = () => saveBought(c);
-  const { data } = await sb.from("listings").select("key,title,price,url,source,gone_at,notified_at").eq("watch_id", c.watch_id)
-    .order("notified_at", { ascending: false }).limit(15);
-  const conf = (k.confronto || []).slice(0, 5).map(x => ({ title: x.title, price: x.pay, url: x.url, source: x.source, model_id: x.model_id }));
-  const seen = new Set(), all = [...(data || []), ...conf].filter(x => { const id = x.url || x.title; if (seen.has(id)) return false; seen.add(id); return true; });
-  $("#blist").innerHTML = all.length ? `<div class="card mlist" style="margin-bottom:12px">${all.map((x, i) => `<a href="#" data-bi="${i}">
-      <span class="t">${esc(x.title || "")}<small>${esc(x.source || "")}${x.gone_at ? " · venduto" : ""}${x.notified_at ? " · " + ago(x.notified_at) : ""}</small></span>
-      <span class="price">${eur(x.price)}</span></a>`).join("")}</div>` : "";
-  $("#blist").onclick = e => { const a = e.target.closest("[data-bi]"); if (!a) return; e.preventDefault();
-    const x = all[+a.dataset.bi]; $("#bt").value = x.title || ""; $("#bp").value = x.price ?? ""; $("#bu").value = x.url || "";
-    if ($("#bm")) $("#bm").value = x.model_id && models.some(m => m.id === x.model_id) ? x.model_id : "";
-    $("#bp").focus(); };
-}
-async function saveBought(c) {
-  const titolo = $("#bt").value.trim(), prezzo = parseFloat(String($("#bp").value).replace(",", "."));
-  if (!titolo || !(prezzo >= 0)) return toast("Scrivi cosa hai comprato e quanto l'hai pagato", true);
-  const modello = $("#bm") ? $("#bm").value || null : null, url = $("#bu").value || "";
-  const err = await saveChoice(c.nome, "comprato:" + JSON.stringify({ titolo, prezzo, modello, url }));
-  if (err) return toast("Non salvato: " + err.message, true);
-  const k = c.consiglio, m = modello && ((buildData.catalogo || {})[k.categoria] || []).find(x => x.id === modello);
-  k.automatico = k.scelta ? k.automatico : k.consigliato; k.scelta = true; k.in_attesa = true;
-  k.comprato = { titolo, prezzo, modello, url };
-  k.consigliato = { key: "comprato", title: titolo, source: "comprato", url, price: prezzo, pay: prezzo, effective: prezzo,
-    comprato: true, scelto: true, stato: "tuo", model_id: modello, compat: m ? m.compat || {} : (k.consigliato || {}).compat || {} };
-  delete k.modello_scelto; delete k.attesa_modello; delete k.compatibilita; delete k.influenza;
-  c.best = { price: prezzo, source: "comprato", title: titolo, url };
-  localTotals(buildData); renderBuild(buildData, buildUpdated); closeSheet();
-  toast("Segnato come comprato: gli altri pezzi si adattano al prossimo giro");
-}
-async function notBought(c) {
-  const err = await saveChoice(c.nome, null);
-  if (err) return toast("Non salvato: " + err.message, true);
-  const k = c.consiglio;
-  k.consigliato = k.automatico || null; delete k.comprato; delete k.scelta; delete k.automatico;
-  localTotals(buildData); renderBuild(buildData, buildUpdated); partSheet(c);
-  toast("Tolto: DonVasco torna a cercarlo dal prossimo giro");
-}
-async function saveChoice(nome, key) {
-  const { data, error: e1 } = await sb.from("build_settings").select("scelte").eq("id", 1).maybeSingle();
-  if (e1) return e1;
-  const sc = { ...((data && data.scelte) || {}) };
-  if (key) sc[nome] = key; else delete sc[nome];
-  const { error } = await sb.from("build_settings").upsert({ id: 1, scelte: sc });
-  return error;
-}
-async function pickItem(c, x) {
-  const err = await saveChoice(c.nome, x.key);
-  if (err) return toast(/scelte/.test(err.message) ? "Manca la colonna \"scelte\" su Supabase: esegui lo script aggiornato" : "Non salvato: " + err.message, true);
-  const k = c.consiglio, auto = k.scelta ? k.automatico : k.consigliato;
-  const prev = k.consigliato;
-  let alts = (k.alternative || []).filter(a => a.key !== x.key && !a.automatico && (!auto || a.key !== auto.key));
-  if (prev && prev.scelto && (!auto || prev.key !== auto.key)) alts.unshift({ ...prev, scelto: false, why: "Scelto prima da te" });
-  if (auto && auto.key !== x.key) alts.unshift({ ...auto, automatico: true, why: "Consiglio automatico. " + (auto.why || "") });
-  k.automatico = auto; k.scelta = true; k.in_attesa = true;
-  delete k.influenza; delete k.compatibilita; delete k.scelta_persa; delete k.modello_scelto; delete k.attesa_modello;
-  k.consigliato = { ...x, scelto: true, automatico: false, why: "Scelto da te. DonVasco ricontrolla compatibilità e altri pezzi al prossimo giro." };
-  k.alternative = alts.slice(0, 6);
-  k.esclusi = (k.esclusi || []).filter(a => a.key !== x.key);
-  if (k.fuori_budget && k.fuori_budget.key === x.key) k.fuori_budget = null;
-  localTotals(buildData); renderBuild(buildData, buildUpdated); partSheet(c);
-  toast("Scelto: totale aggiornato");
-}
-async function unpickItem(c) {
-  const err = await saveChoice(c.nome, null);
-  if (err) return toast("Non salvato: " + err.message, true);
-  const k = c.consiglio, mine = k.consigliato;
-  if (k.automatico) {
-    k.consigliato = { ...k.automatico, automatico: false };
-    k.alternative = [mine ? { ...mine, scelto: false, why: "Scelto prima da te" } : null, ...(k.alternative || []).filter(a => !a.automatico && (!mine || a.key !== mine.key))].filter(Boolean).slice(0, 6);
-  } else k.consigliato = mine ? { ...mine, scelto: false } : null;
-  delete k.modello_scelto; delete k.attesa_modello;
-  delete k.scelta; delete k.automatico; delete k.influenza; delete k.compatibilita; k.in_attesa = true;
-  localTotals(buildData); renderBuild(buildData, buildUpdated); partSheet(c);
-  toast("Tornato al consiglio automatico");
-}
-document.addEventListener("click", e => {
-  const p = e.target.closest("[data-pick]"), u = e.target.closest("[data-unpick]");
-  if (!curPart || !(p || u)) return;
-  if (u) return unpickItem(curPart);
-  const k = curPart.consiglio || {};
-  const x = [k.consigliato, k.fuori_budget, ...(k.alternative || []), ...(k.esclusi || []), ...(k.confronto || [])].find(a => a && a.key === p.dataset.pick);
-  if (x) pickItem(curPart, x);
-});
-document.addEventListener("click", e => {
-  const b = e.target.closest("[data-addcat]"); if (!b) return;
-  const x = CANDS[b.dataset.addcat]; if (x) catalogSheet(x);
-});
-function buildSettingsSheet(b) {
-  openSheet(`<h2>Impostazioni build</h2>
-    <form class="form" id="sf2">
-      <label class="field">Preassemblato di riferimento <small>l'offerta da battere</small>
-        <input type="text" name="descr" value="${esc(b.riferimento.descrizione)}" required></label>
-      <label class="field">Prezzo del preassemblato € <input type="number" name="ref" step="0.01" min="1" inputmode="decimal" value="${b.riferimento.prezzo}" required></label>
-      <label class="field">Soglia per assemblare € <small>sotto questo totale dei pezzi conviene comprarli separati</small>
-        <input type="number" name="soglia" step="10" min="1" inputmode="numeric" value="${b.soglia}" required></label>
-      <label class="toggle-row">Ridistribuisci i budget dei pezzi sulla soglia <span class="switch"><input type="checkbox" name="redistribute"><span></span></span></label>
-      <p class="note">Ogni pezzo riceve una quota della soglia proporzionale al suo prezzo nuovo di riferimento.</p>
-      <button class="btn primary block" type="submit">Salva</button>
-      <button class="btn block" type="button" id="cancel">Annulla</button>
-    </form>
-    <div class="section-title" style="margin-top:18px">Modelli aggiunti da te</div>
-    <div class="card" id="mycat"><p class="note" style="padding:12px 16px">Carico…</p></div>`);
-  myCatalog($("#mycat"));
-  $("#cancel").onclick = closeSheet;
-  $("#sf2").onsubmit = async ev => {
-    ev.preventDefault(); const f = new FormData(ev.target);
-    const row = { id: 1, riferimento_descrizione: f.get("descr").trim(), riferimento_prezzo: Number(f.get("ref")), soglia: Number(f.get("soglia")), updated_at: new Date().toISOString() };
-    const { error } = await sb.from("build_settings").upsert(row);
-    if (error) return toast("Non salvato: " + error.message, true);
-    if (f.has("redistribute")) {
-      const tot = b.componenti.reduce((a, c) => a + Number(c.riferimento || 0), 0);
-      for (const c of b.componenti) {
-        if (!c.watch_id || !tot) continue;
-        const nb = Math.max(5, Math.round(Number(c.riferimento) * row.soglia / tot / 5) * 5);
-        const { error: e2 } = await sb.from("watches").update({ price_max: nb }).eq("id", c.watch_id);
-        if (e2) return toast("Budget non aggiornati: " + e2.message, true);
-      }
-    }
-    closeSheet(); toast("Impostazioni salvate: la build si aggiorna al prossimo giro del PC");
-  };
-}
-
 /* ---------------- Confronto col nuovo ---------------- */
 /* il titolo dell'annuncio come punto di partenza: si toglie il superfluo e si corregge il modello a mano */
 const cmpQuery = t => norm(t).split(" ").filter(w => !/^(vendo|nuovo|nuova|usato|usata|come|perfetto|perfetta|ottimo|ottime|condizioni|scatola|garanzia|con|e|di|da|in|per|il|la)$/.test(w)).slice(0, 6).join(" ");
@@ -1989,13 +2012,14 @@ async function pageCerca() {
         ${per ? `<p class="note" style="margin:2px 0 0">${esc(per)}</p>` : ""}${!res.per_fonte ? `<p class="note" style="margin:2px 0 0">⚠️ Il PC non è ancora aggiornato: i risultati possono essere imprecisi. Riprova tra qualche minuto.</p>` : ""}</div></div>
       ${items.length > 1 ? `<div class="seg" id="s-sort" role="group" aria-label="Ordina"><button type="button" data-o="best" aria-pressed="${order !== "price"}">Più pertinenti</button><button type="button" data-o="price" aria-pressed="${order === "price"}">Prezzo più basso</button></div>` : ""}
       <div class="card s-watch"><span>${items.length ? "Prezzo non giusto?" : "Continuo a cercarlo io?"}</span>
-        <button class="btn primary" type="button" id="to-watch">🔔 Crea un avviso</button></div>
+        <span class="acts2"><button class="btn primary" type="button" id="to-watch">🔔 Crea un avviso</button><button class="btn" type="button" id="to-proj">🧩 In un progetto</button></span></div>
       <div class="feed" id="s-list">${sorted().map(card).join("")}</div>
       ${others.length ? `<button class="btn block" type="button" id="s-more" aria-expanded="false">Mostra ${others.length} ${rest}</button><div class="feed" id="s-others" hidden></div>` : ""}
       ${(res.lingue || []).length ? `<p class="note">🌍 Su Vinted ed eBay cercato anche come: ${esc(res.lingue.map(x => `${x.text} (${x.lang.toUpperCase()})`).join(", "))}</p>` : ""}
       ${res.scartati ? `<p class="note">${res.scartati} ${res.scartati === 1 ? "annuncio scartato perché parla" : "annunci scartati perché parlano"} d'altro.</p>` : ""}
       ${(res.errors || []).length ? `<p class="note">Non hanno risposto: ${esc(res.errors.map(nice).join(", "))}</p>` : ""}`;
     $("#to-watch").onclick = toWatch;
+    $("#to-proj").onclick = () => { const w = watchFromSearch(query, p.min, p.max, res); toProjectSheet({ query: p.testo || query, max: p.max || "", watch: w }); };
     if ($("#s-sort")) $("#s-sort").onclick = e => { const b = e.target.closest("button"); if (!b) return; order = b.dataset.o;
       try { localStorage.setItem("dv-sort", order); } catch {}
       document.querySelectorAll("#s-sort button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
